@@ -13,8 +13,6 @@ public:
                          const std::vector<Collider>& obstacles) const;
     bool IsFirstTarget(const Collider& terminal, const glm::vec3& eye, const glm::vec3& direction,
                        const std::vector<Collider>& obstacles, float weaponDistance) const;
-    bool Open(bool safe, const Collider& terminal, const glm::vec3& eye, const glm::vec3& direction,
-              const std::vector<Collider>& obstacles, float weaponDistance = -1.0f);
     bool Open();
     bool Close();
     void Orbit(float mouseX, float mouseY);

@@ -63,7 +63,7 @@ public:
     void Update(double realDeltaTime, double gameDeltaTime, float strafeAmount = 0.f);
     void Draw(int width, int height,
               const CampaignEnvironment* environment = nullptr,
-              bool showHud = true, const Camera* playerCamera = nullptr) const;
+              const Camera* playerCamera = nullptr) const;
     void Clear();
 
     void SetCorridorMode(bool enabled);
@@ -223,7 +223,6 @@ private:
     void DrawCollisionBoxes(const glm::mat4& viewProjection) const;
     void DrawBullets(const glm::mat4& projection, const glm::mat4& view) const;
     void DrawWeaponFragments(const glm::mat4& viewProjection) const;
-    void DrawBossHud(int width, int height) const;
     void DrawDamageFeedback(int width, int height) const;
     bool InitTerminal(const std::filesystem::path& root);
     glm::vec3 TerminalPosition() const;
@@ -237,12 +236,19 @@ private:
         {63003, 0.f, -.145f}
     }};
     combat::Collider TerminalCollider() const;
-    bool TerminalTarget() const;
     bool TerminalTarget(const glm::vec3& direction) const;
     void DrawAnalysis(int width, int height) const;
+    enum class Interaction
+    {
+        None,
+        DoorLocked,
+        OpenDoor,
+        TerminalLocked,
+        Analyze,
+        PickUpWeapon
+    };
+    Interaction FindInteraction(const glm::vec3& direction) const;
     bool Interact(const glm::vec3& direction);
-    combat::WeaponInteraction InteractionHint() const;
-    void DrawHud(int width, int height) const;
     void DrawBox(const glm::mat4& viewProjection, const glm::vec3& minimum, const glm::vec3& maximum,
                  const glm::vec3& color) const;
     combat::CombatTime time;

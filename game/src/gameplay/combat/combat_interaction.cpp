@@ -65,15 +65,40 @@ bool CombatScene::ExitTarget(const glm::vec3& direction) const
            hit.objectId == door->Collider().id;
 }
 
+CombatScene::Interaction CombatScene::FindInteraction(const glm::vec3& direction) const
+{
+    if (DeathStarted() || BattleResult() == combat::EncounterResult::Failed)
+        return Interaction::None;
+
+    if (ExitTarget(direction))
+    {
+        const auto state = ActiveExit()->State();
+        if (state == DoorState::Locked)
+            return Interaction::DoorLocked;
+        if (state == DoorState::Closed)
+            return Interaction::OpenDoor;
+        return Interaction::None;
+    }
+    if (TerminalTarget(direction))
+        return CanAnalyze() ? Interaction::Analyze : Interaction::TerminalLocked;
+    if (activeBattle->InteractionHint(PlayerEye(), direction) == combat::WeaponInteraction::Pickup)
+        return Interaction::PickUpWeapon;
+    return Interaction::None;
+}
+
 bool CombatScene::Interact(const glm::vec3& direction)
 {
-    if (ExitTarget(direction))
-        return ActiveExit()->Open();
-    if (TerminalTarget(direction))
+    switch (FindInteraction(direction))
     {
-        return analysis.Open(CanAnalyze(), TerminalCollider(), PlayerEye(), direction, encounter.Colliders());
+    case Interaction::OpenDoor:
+        return ActiveExit()->Open();
+    case Interaction::Analyze:
+        return analysis.Open();
+    case Interaction::PickUpWeapon:
+        return activeBattle->Interact(PlayerEye(), direction);
+    default:
+        return false;
     }
-    return activeBattle->Interact(PlayerEye(), direction);
 }
 
 glm::vec3 CombatScene::TerminalPosition() const
@@ -96,11 +121,6 @@ combat::Collider CombatScene::TerminalCollider() const
     return box;
 }
 
-bool CombatScene::TerminalTarget() const
-{
-    return TerminalTarget(PlayerForward());
-}
-
 bool CombatScene::TerminalTarget(const glm::vec3& direction) const
 {
     if (!corridorMode || IsBossMode() || IsCoreMode())
@@ -110,15 +130,6 @@ bool CombatScene::TerminalTarget(const glm::vec3& direction) const
     return analysis.IsFirstTarget(
         TerminalCollider(), PlayerEye(), direction, encounter.Colliders(),
         Inventory().InteractionDistance(PlayerEye(), direction, encounter.Colliders()));
-}
-
-combat::WeaponInteraction CombatScene::InteractionHint() const
-{
-    if (TerminalTarget())
-    {
-        return combat::WeaponInteraction::None;
-    }
-    return activeBattle->InteractionHint(PlayerEye(), PlayerForward());
 }
 
 } // namespace aegis

@@ -39,13 +39,6 @@ bool AnalysisSession::IsFirstTarget(const Collider& terminal, const glm::vec3& e
     return targetDistance >= 0 && (weaponDistance < 0 || targetDistance <= weaponDistance);
 }
 
-bool AnalysisSession::Open(bool safe, const Collider& terminal, const glm::vec3& eye,
-                           const glm::vec3& direction, const std::vector<Collider>& obstacles,
-                           float weaponDistance)
-{
-    return safe && IsFirstTarget(terminal, eye, direction, obstacles, weaponDistance) && Open();
-}
-
 bool AnalysisSession::Open()
 {
     if (active)

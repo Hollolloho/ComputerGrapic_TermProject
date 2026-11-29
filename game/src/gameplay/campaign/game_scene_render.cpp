@@ -11,7 +11,7 @@ void GameScene::Draw(int width, int height, const Camera* playerCamera) const
     }
     if (AnalysisActive())
     {
-        combatScene.Draw(width, height, &environment, false, playerCamera);
+        combatScene.Draw(width, height, &environment, playerCamera);
         UiPage page;
         page.panel = false;
         page.title = L"S-07 분석";
@@ -27,7 +27,7 @@ void GameScene::Draw(int width, int height, const Camera* playerCamera) const
     }
     else
     {
-        combatScene.Draw(width, height, &environment, false, playerCamera);
+        combatScene.Draw(width, height, &environment, playerCamera);
     }
     menu.Draw(Page(), width, height);
 }

@@ -255,7 +255,7 @@ void CombatScene::DrawBox(const glm::mat4& viewProjection, const glm::vec3& mini
 
 void CombatScene::Draw(int width, int height,
                        const CampaignEnvironment* environment,
-                       bool showHud, const Camera* playerCamera) const
+                       const Camera* playerCamera) const
 {
     if (width <= 0 || height <= 0)
     {
@@ -340,10 +340,6 @@ void CombatScene::Draw(int width, int height,
     glClear(GL_COLOR_BUFFER_BIT);
     glScissor(width / 2 - 1, height / 2 - 8, 3, 17);
     glClear(GL_COLOR_BUFFER_BIT);
-    if (showHud)
-    {
-        DrawHud(width, height);
-    }
     glDisable(GL_SCISSOR_TEST);
     DrawDamageFeedback(width, height);
     if (DeathPlaying())

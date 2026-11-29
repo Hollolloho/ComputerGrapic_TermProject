@@ -85,7 +85,7 @@ void CombatScene::SampleInput(GLFWwindow* window, bool canReceiveInput, bool fir
             activeBattle->DropWeapon(PlayerEye(), PlayerForward());
         }
 
-        if (canEquip && interact && !interactHeld)
+        if (interact && !interactHeld)
         {
             Interact(PlayerForward());
         }
