@@ -18,6 +18,11 @@ bool GameScene::Init(const std::filesystem::path& projectDirectory)
 
 void GameScene::Update(double realDeltaTime, double baseGameDeltaTime, float strafeAmount)
 {
+    if (flow.Screen() == CampaignScreen::Title && !menu.CreditsVisible())
+    {
+        ApplyAction(menu.UpdateTitle(realDeltaTime));
+        return;
+    }
     if (!flow.WorldRuns())
     {
         return;

@@ -2,6 +2,7 @@
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\ui\title\aegis_main_menu.png" TargetPath="asset\ui\title\aegis_main_menu.png" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\ui\title\aegis_wordmark.png" TargetPath="asset\ui\title\aegis_wordmark.png" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\drone\obj\debris\00_chassis.obj" TargetPath="asset\drone\obj\debris\00_chassis.obj" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\drone\obj\debris\01_top_shell.obj" TargetPath="asset\drone\obj\debris\01_top_shell.obj" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\drone\obj\debris\02_bottom_shell.obj" TargetPath="asset\drone\obj\debris\02_bottom_shell.obj" />
@@ -67,6 +68,7 @@
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\death_effect.frag" TargetPath="shaders\death_effect.frag" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\ui.vert" TargetPath="shaders\ui.vert" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\ui.frag" TargetPath="shaders\ui.frag" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\title_menu.frag" TargetPath="shaders\title_menu.frag" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\combat_box.vert" TargetPath="shaders\combat_box.vert" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\combat_box.frag" TargetPath="shaders\combat_box.frag" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\midboss_laser.vert" TargetPath="shaders\midboss_laser.vert" />

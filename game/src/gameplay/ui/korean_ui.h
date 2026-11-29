@@ -57,16 +57,15 @@ class KoreanUi
 {
 public:
     bool Init(const std::filesystem::path& shaderDirectory = "shaders");
-    void Draw(const UiPage& page, int width, int height, float mouseX, float mouseY);
-    void DrawTitle(GLuint art, const glm::vec2& scale, const glm::vec2& marker) const;
+    void Draw(const UiPage& page, int width, int height, float mouseX, float mouseY,
+              const glm::mat4& transform = glm::mat4(1.f), float opacity = 1.f);
     void DrawWorld(const std::wstring& title, const std::wstring& body, const glm::mat4& viewProjection,
                    const glm::vec3& position, const glm::vec2& size);
     void Clear();
     static UiAction Hit(const UiPage& page, float x, float y, bool& consumed);
 
 private:
-    void DrawTexture(const glm::mat4& transform, GLuint image, bool titleArt = false,
-                     const glm::vec2& marker = glm::vec2(-1.f)) const;
+    void DrawTexture(const glm::mat4& transform, float opacity = 1.f) const;
     void ClearCanvas();
     enum class UiRegion { Full, Time, Equipment, Warning, Prompt };
     bool Rasterize(const UiPage& page, int width, int height, int hover, UiRegion part);

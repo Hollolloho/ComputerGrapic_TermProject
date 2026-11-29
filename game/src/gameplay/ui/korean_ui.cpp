@@ -252,6 +252,16 @@ void DrawButtons(const MenuCanvas& canvas, const UiPage& page, int hover)
     }
 }
 
+void DrawTitleText(const MenuCanvas& canvas, const UiPage& page)
+{
+    for (const auto& button : page.buttons)
+    {
+        const bool credits = button.action == UiAction::Credits;
+        canvas.Text(button.label, button.x, button.y - 3.f, button.width, button.height,
+                    credits ? 21 : 25, false, credits ? SoftText : MainText, SingleLine | DT_CENTER);
+    }
+}
+
 void AddCacheField(std::wstring& key, const std::wstring& field)
 {
     key += std::to_wstring(field.size()) + L"/" + field;
@@ -369,6 +379,10 @@ bool KoreanUi::Rasterize(const UiPage& page, int width, int height, int hover, U
     {
         DrawPrompt(canvas, page.prompt);
     }
+    else if (page.titleArt)
+    {
+        DrawTitleText(canvas, page);
+    }
     else if (page.sign)
     {
         canvas.Fill(0, 0, 1024, 768, RGB(25, 27, 30));
@@ -388,11 +402,11 @@ bool KoreanUi::Rasterize(const UiPage& page, int width, int height, int hover, U
     {
         DrawHud(canvas, page);
     }
-    if (part == UiRegion::Full)
+    if (part == UiRegion::Full && !page.titleArt)
         DrawButtons(canvas, page, hover);
     GdiFlush();
     auto* rgba = static_cast<std::uint32_t*>(pixels);
-    const bool shadeMenu = page.panel && !page.sign && part == UiRegion::Full;
+    const bool shadeMenu = page.panel && !page.sign && !page.titleArt && part == UiRegion::Full;
     for (int y = 0; y < rasterHeight; ++y)
     {
         for (int x = 0; x < rasterWidth; ++x)
@@ -423,7 +437,8 @@ bool KoreanUi::Rasterize(const UiPage& page, int width, int height, int hover, U
     return true;
 }
 
-void KoreanUi::Draw(const UiPage& page, int width, int height, float mouseX, float mouseY)
+void KoreanUi::Draw(const UiPage& page, int width, int height, float mouseX, float mouseY,
+                    const glm::mat4& transform, float opacity)
 {
     if (!program || width <= 0 || height <= 0)
     {
@@ -432,7 +447,7 @@ void KoreanUi::Draw(const UiPage& page, int width, int height, float mouseX, flo
     int hover = -1;
     std::wstring key = L"SCREEN/" + std::to_wstring(width) + L"/" + std::to_wstring(height) + L"/" +
                        std::to_wstring(page.focus) + L"/" + std::to_wstring(page.health) +
-                       (page.danger ? L"D" : L"N") + (page.sign ? L"S" : page.panel ? L"P" : L"H");
+                       (page.danger ? L"D" : L"N") + (page.titleArt ? L"T" : page.sign ? L"S" : page.panel ? L"P" : L"H");
     AddCacheField(key, page.title);
     AddCacheField(key, page.body);
     AddCacheField(key, page.footer);
@@ -485,21 +500,8 @@ void KoreanUi::Draw(const UiPage& page, int width, int height, float mouseX, flo
     glDepthMask(GL_FALSE);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    DrawTexture(glm::mat4(1), texture);
+    DrawTexture(transform, opacity);
     glDisable(GL_BLEND);
-    glDepthMask(GL_TRUE);
-    glEnable(GL_DEPTH_TEST);
-}
-
-void KoreanUi::DrawTitle(GLuint art, const glm::vec2& scale, const glm::vec2& marker) const
-{
-    glDisable(GL_SCISSOR_TEST);
-    const GLfloat black[] = {0.f, 0.f, 0.f, 1.f};
-    glClearBufferfv(GL_COLOR, 0, black);
-    glDisable(GL_BLEND);
-    glDisable(GL_DEPTH_TEST);
-    glDepthMask(GL_FALSE);
-    DrawTexture(glm::scale(glm::mat4(1), glm::vec3(scale, 1.f)), art, true, marker);
     glDepthMask(GL_TRUE);
     glEnable(GL_DEPTH_TEST);
 }
@@ -533,18 +535,17 @@ void KoreanUi::DrawWorld(const std::wstring& title, const std::wstring& body, co
     glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
     glDisable(GL_CULL_FACE);
-    DrawTexture(transform, texture);
+    DrawTexture(transform);
 }
 
-void KoreanUi::DrawTexture(const glm::mat4& transform, GLuint image, bool titleArt, const glm::vec2& marker) const
+void KoreanUi::DrawTexture(const glm::mat4& transform, float opacity) const
 {
     glUseProgram(program);
     glUniformMatrix4fv(glGetUniformLocation(program, "clipTransform"), 1, GL_FALSE,
                        glm::value_ptr(transform));
-    glUniform1i(glGetUniformLocation(program, "titleArt"), titleArt);
-    glUniform2f(glGetUniformLocation(program, "titleMarker"), marker.x, marker.y);
+    glUniform1f(glGetUniformLocation(program, "opacity"), opacity);
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, image);
+    glBindTexture(GL_TEXTURE_2D, texture);
     glBindVertexArray(vao);
     glDrawArrays(GL_TRIANGLES, 0, 6);
     glBindVertexArray(0);

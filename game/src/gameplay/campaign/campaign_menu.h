@@ -2,6 +2,7 @@
 
 #include "campaign_flow.h"
 #include "gameplay/ui/korean_ui.h"
+#include <array>
 
 struct GLFWwindow;
 
@@ -14,6 +15,7 @@ public:
     bool Init(const std::filesystem::path& projectDirectory);
     UiPage Page(const CampaignFlow& flow) const;
     UiAction SampleInput(GLFWwindow* window, bool active, const UiPage& page, bool& consumed);
+    UiAction UpdateTitle(double realDeltaTime);
     void Draw(const UiPage& page, int width, int height) const;
     void Clear();
 
@@ -21,8 +23,20 @@ public:
     bool CreditsVisible() const { return showCredits; }
 
 private:
+    void DrawTitle(const UiPage& page, int width, int height) const;
+
     mutable KoreanUi ui;
     GLuint titleTexture{};
+    GLuint titleWordmark{};
+    GLuint titleProgram{};
+    GLuint titleVao{};
+    float titleTime{};
+    float titleIntroTime{};
+    std::array<float, 4> titleGlow{.58f, 0.f, 0.f, 0.f};
+    int hoveredTitleButton{-1};
+    int pressedTitleButton{-1};
+    float titlePressRemaining{};
+    UiAction pendingTitleAction{UiAction::None};
     bool showCredits{};
     bool mouseHeld{};
     bool enterHeld{};

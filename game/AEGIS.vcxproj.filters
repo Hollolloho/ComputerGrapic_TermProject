@@ -210,6 +210,7 @@
     <None Include="src\gameplay\boss\boss_triangles.generated.inc"><Filter>Gameplay\Boss</Filter></None>
     <None Include="shaders\ui.vert"><Filter>Shaders</Filter></None>
     <None Include="shaders\ui.frag"><Filter>Shaders</Filter></None>
+    <None Include="shaders\title_menu.frag"><Filter>Shaders</Filter></None>
     <None Include="shaders\combat_box.vert"><Filter>Shaders</Filter></None>
     <None Include="shaders\combat_box.frag"><Filter>Shaders</Filter></None>
     <None Include="shaders\midboss_laser.vert"><Filter>Shaders</Filter></None>
