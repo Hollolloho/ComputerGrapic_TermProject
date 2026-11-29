@@ -57,25 +57,7 @@ void GameScene::LoadStage(bool continuing)
 {
     if (!continuing)
         ++playerSpawnRevision;
-    switch (flow.Stage())
-    {
-    case CampaignStage::Entry:
-        combatScene.SetCorridorMode(true);
-        break;
-    case CampaignStage::Corridor:
-        combatScene.SetCombatMapMode(true);
-        break;
-    case CampaignStage::Interlock:
-        combatScene.SetInterlockMode();
-        break;
-    case CampaignStage::Maintenance:
-        combatScene.SetMaintenanceMode();
-        break;
-
-    case CampaignStage::Boss:
-        combatScene.SetCoreMode();
-        break;
-    }
+    combatScene.LoadStage(flow.Stage());
     if (!continuing)
         combatScene.PlaceStagePistols();
     environment.SetEntryCamera();

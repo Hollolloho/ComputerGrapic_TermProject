@@ -63,7 +63,7 @@ std::string CombatScene::StatusTitle(bool paused) const
                         : IsDroneMode()                                           ? "PATROL"
                                                                                   : "READY";
     return std::string(IsDroneMode()  ? "AEGIS DRONE | "
-                       : corridorMode ? "AEGIS CORRIDOR | "
+                       : IsCorridorMode() ? "AEGIS CORRIDOR | "
                                       : "AEGIS TURRET | ") +
            (paused ? "PAUSED | " : "") + state + " | HP: " + std::to_string(encounter.Health()) +
            " | Hits: " + std::to_string(encounter.HitsTaken()) +

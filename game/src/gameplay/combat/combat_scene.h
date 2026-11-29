@@ -2,6 +2,7 @@
 #pragma once
 
 #include "gameplay/campaign/campaign_door.h"
+#include "gameplay/campaign/campaign_flow.h"
 #include "gameplay/player/player_camera.h"
 #include "gameplay/player/player_view.h"
 #include "gameplay/turret/turret_encounter.h"
@@ -66,20 +67,9 @@ public:
               const Camera* playerCamera = nullptr) const;
     void Clear();
 
-    void SetCorridorMode(bool enabled);
+    void LoadStage(CampaignStage nextStage);
     void SetDroneMode(bool enabled);
-    void SetCombatMapMode(bool enabled);
-
-    void SetInterlockMode();
-    void SetMaintenanceMode();
-
-    bool IsCombatMapMode() const
-    {
-        return combatMapMode;
-    }
-
     void SetBossMode(bool enabled);
-    void SetCoreMode();
     void PlaceStagePistols();
     bool IsCoreMode() const { return activeBattle == &core; }
     const combat::CoreEncounter& CoreState() const { return core; }
@@ -176,18 +166,23 @@ public:
 
     float DoorProgress() const
     {
-        return corridorMode ? encounter.DoorProgress() : 0;
+        return IsCorridorMode() ? encounter.DoorProgress() : 0;
     }
 
     bool IsCorridorMode() const
     {
-        return corridorMode;
+        return activeBattle == &encounter && encounter.HasEnvironment();
     }
 
     std::string StatusTitle(bool paused) const;
 
 private:
     void BeginCombatMap();
+    void PrepareEntry();
+    void PrepareCorridor();
+    void PrepareInterlock();
+    void PrepareMaintenance();
+    void PrepareCore();
     void UpdateBattle(double realDeltaTime, double gameDeltaTime);
     void UpdateVisualEffects(double realDeltaTime, double gameDeltaTime, float strafeAmount);
     struct ShotPath
@@ -266,9 +261,7 @@ private:
     combat::CoreEncounter core;
     CoreView coreView;
     Turret singleModel, twinModel;
-    bool interlockMode{};
-    bool maintenanceMode{};
-    bool combatMapMode{};
+    CampaignStage stage{CampaignStage::Entry};
     bool bossCovered{};
     combat::AnalysisSession analysis;
     std::vector<DrawMesh> terminalMeshes;
@@ -292,7 +285,6 @@ private:
     bool analysisDragHeld{};
     bool dropHeld{};
     bool interactHeld{};
-    bool corridorMode{};
     double lastX{};
     double lastY{};
     float rotY{};

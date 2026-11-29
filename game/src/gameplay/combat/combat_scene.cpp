@@ -129,7 +129,10 @@ void CombatScene::Update(double realDeltaTime, double gameDeltaTime, float straf
     {
         if (BattleResult() == combat::EncounterResult::Cleared)
             door->Unlock();
-        door->Update(static_cast<float>(realDeltaTime));
+        if (door->Update(static_cast<float>(realDeltaTime)))
+        {
+            encounter.SyncDoorCollider(door->Collider());
+        }
     }
     UpdateVisualEffects(realDeltaTime, gameDeltaTime, strafeAmount);
 }

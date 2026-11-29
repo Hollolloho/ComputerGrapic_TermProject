@@ -31,6 +31,8 @@ public:
     TurretEncounter();
     void Reset();
     void SetEnvironment(const std::vector<Collider>& walls);
+    bool HasEnvironment() const { return !environment.empty(); }
+    void SyncDoorCollider(const Collider& door);
     void SetDroneMode(bool enabled);
 
     bool SetDroneScale(float value)

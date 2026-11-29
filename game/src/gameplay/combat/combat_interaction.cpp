@@ -103,13 +103,17 @@ bool CombatScene::Interact(const glm::vec3& direction)
 
 glm::vec3 CombatScene::TerminalPosition() const
 {
-    if (interlockMode)
-        return interlock_asset::terminal;
-    if (maintenanceMode)
+    switch (stage)
     {
+    case CampaignStage::Interlock:
+        return interlock_asset::terminal;
+    case CampaignStage::Maintenance:
         return combat_map_asset::maintenanceTerminal;
+    case CampaignStage::Corridor:
+        return combat_map_asset::terminal;
+    default:
+        return terminal_asset::position;
     }
-    return combatMapMode ? combat_map_asset::terminal : terminal_asset::position;
 }
 
 combat::Collider CombatScene::TerminalCollider() const
@@ -123,7 +127,7 @@ combat::Collider CombatScene::TerminalCollider() const
 
 bool CombatScene::TerminalTarget(const glm::vec3& direction) const
 {
-    if (!corridorMode || IsBossMode() || IsCoreMode())
+    if (!IsCorridorMode())
     {
         return false;
     }

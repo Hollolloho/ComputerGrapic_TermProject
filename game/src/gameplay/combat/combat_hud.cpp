@@ -163,7 +163,7 @@ void CombatScene::PopulateHud(UiPage& page) const
         }
     }
     const auto& midboss = encounter.MidbossState();
-    if (interlockMode && midboss.Alive() && result == combat::EncounterResult::Running)
+    if (stage == CampaignStage::Interlock && midboss.Alive() && result == combat::EncounterResult::Running)
     {
         page.counters += L"\nE형 코어 " +
                        std::to_wstring(combat::Midboss::CoreHitLimit - midboss.CoreHits()) + L" / 3";

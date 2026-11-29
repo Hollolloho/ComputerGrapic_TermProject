@@ -131,6 +131,21 @@ void TurretEncounter::SetEnvironment(const std::vector<Collider>& walls)
     Reset();
 }
 
+void TurretEncounter::SyncDoorCollider(const Collider& door)
+{
+    // 출구가 다 열릴 때 사선 검사와 실제 탄환 목록의 충돌체를 함께 갱신한다.
+    for (auto& wall : environment)
+    {
+        if (wall.id == door.id)
+            wall = door;
+    }
+    for (auto& collider : colliders)
+    {
+        if (collider.id == door.id)
+            collider = door;
+    }
+}
+
 void TurretEncounter::SetExitDoors(ObjectId left, ObjectId right, float distance)
 {
     leftDoor = left;

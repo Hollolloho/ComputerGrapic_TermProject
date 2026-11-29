@@ -170,9 +170,9 @@ void CombatScene::DrawCollisionBoxes(const glm::mat4& viewProjection) const
     {
         if ((box.id >= combat::FixedTurret::BodyId &&
              box.id < combat::FixedTurret::BodyId + 2 * encounter.Turrets().size()) ||
-            (corridorMode && box.id == 12000) || (IsDroneMode() && (box.id == 500 || box.id == 501)) ||
+            (IsCorridorMode() && box.id == 12000) || (IsDroneMode() && (box.id == 500 || box.id == 501)) ||
             encounter.IsExtraDroneCollider(box.id) || !box.enabled ||
-            (corridorMode && box.kind == combat::HitKind::Wall))
+            (IsCorridorMode() && box.kind == combat::HitKind::Wall))
         {
             continue;
         }
@@ -192,7 +192,7 @@ void CombatScene::DrawCollisionBoxes(const glm::mat4& viewProjection) const
         DrawBox(viewProjection, {-0.28f, 1.94f, -9.52f}, {0.28f, 2.12f, -9.46f}, sensor);
     }
     // Floor strips make depth and aiming changes visible without extra assets.
-    if (!corridorMode)
+    if (!IsCorridorMode())
     {
         for (int z = 0; z >= -12; --z)
         {
@@ -291,16 +291,16 @@ void CombatScene::Draw(int width, int height,
     }
     else if (environment)
     {
-        environment->DrawBattle(scene, PlayerEye(), IsCombatMapMode(), DoorProgress(), campaignDoors);
+        environment->DrawBattle(scene, PlayerEye(), stage, DoorProgress(), campaignDoors);
     }
-    if (corridorMode && activeBattle == &encounter)
+    if (IsCorridorMode())
     {
         terminalRenderer.Begin(PlayerEye(), {0.45f, 0.9f, 0.7f}, {1, 1, 1}, 3, 0.3f);
         terminalRenderer.Draw(terminalMeshes, scene, glm::translate(glm::mat4(1), TerminalPosition()));
     }
     DrawEnemies(scene);
     const auto& midboss = encounter.MidbossState();
-    if (interlockMode && midboss.Alive())
+    if (stage == CampaignStage::Interlock && midboss.Alive())
     {
         std::array<float, boss_asset::partCount> glow;
         glow.fill(1);
@@ -326,7 +326,7 @@ void CombatScene::Draw(int width, int height,
     }
     // 벽과 월드 물체의 깊이를 사용하고 1인칭 무기를 그리기 전에 조준선을 합성한다.
     DrawDroneAimLines(scene);
-    if (interlockMode && !DeathStarted())
+    if (stage == CampaignStage::Interlock && !DeathStarted())
         midbossView.DrawBeam(scene, PlayerEye(), midboss);
     bulletView.DrawTrails(projection, view, PlayerEye(), *activeBattle);
     if (Inventory().Armed())

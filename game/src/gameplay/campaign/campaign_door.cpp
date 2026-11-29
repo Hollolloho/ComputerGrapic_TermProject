@@ -41,13 +41,15 @@ bool CampaignDoor::Open()
     return true;
 }
 
-void CampaignDoor::Update(float realDeltaTime)
+bool CampaignDoor::Update(float realDeltaTime)
 {
     if (state != DoorState::Opening)
-        return;
+        return false;
     progress = std::min(1.f, progress + realDeltaTime / OpeningSeconds);
-    if (progress >= 1.f)
-        state = DoorState::Open;
+    if (progress < 1.f)
+        return false;
+    state = DoorState::Open;
+    return true;
 }
 
 bool CampaignDoor::IsInFront(const glm::vec3& eye) const

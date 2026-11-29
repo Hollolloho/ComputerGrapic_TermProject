@@ -21,7 +21,8 @@ public:
     void Reset();
     bool Unlock();
     bool Open();
-    void Update(float realDeltaTime);
+    // 이번 갱신에서 완전히 열렸으면 true를 반환한다.
+    bool Update(float realDeltaTime);
     bool Passed(const glm::vec3& eye) const;
     bool IsInFront(const glm::vec3& eye) const;
     DoorState State() const { return state; }
