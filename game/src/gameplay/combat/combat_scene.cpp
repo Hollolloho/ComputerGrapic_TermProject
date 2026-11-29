@@ -139,12 +139,7 @@ void CombatScene::Draw(int width, int height, const CampaignEnvironment* environ
     const ShotPath* debugPath = nullptr;
     if (!analysis.Active() && shotDebug && Inventory().Armed() && BattleResult() == combat::EncounterResult::Running)
     {
-        path = AimShot(player.forward);
-        combat::Hit hit;
-        if (path.canSpawn && activeBattle->FindShotHit(path.muzzle, path.target, hit))
-        {
-            path.muzzleEnd = hit.position;
-        }
+        path = BuildShotDebug(player.forward);
         debugPath = &path;
     }
 

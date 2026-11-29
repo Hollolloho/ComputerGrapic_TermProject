@@ -32,6 +32,20 @@ ShotPath CombatScene::AimShot(const glm::vec3& direction) const
     return path;
 }
 
+ShotPath CombatScene::BuildShotDebug(const glm::vec3& direction) const
+{
+    ShotPath path = AimShot(direction);
+
+    if (!path.canSpawn)
+        return path;
+
+    combat::Hit hit;
+    if (activeBattle->FindShotHit(path.muzzle, path.target, hit))
+        path.muzzleEnd = hit.position;
+
+    return path;
+}
+
 bool CombatScene::Fire(const glm::vec3& direction)
 {
     if (!time.CanFire() || !Inventory().Armed())
