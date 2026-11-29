@@ -86,8 +86,9 @@ glm::vec3 CoreEncounter::PlayerRoot()
 
 Collider CoreEncounter::CoreTarget()
 {
-    return {CoreId, HitKind::Body, {6.45f, 0.5f, -57.4175f},
-            {9.15f, 5.8f, -54.7175f}};
+    const auto position = combat_map_asset::corePosition;
+    return {CoreId, HitKind::Body, position + glm::vec3(-1.35f, .5f, -1.35f),
+            position + glm::vec3(1.35f, 5.8f, 1.35f)};
 }
 
 std::vector<Collider> CoreEncounter::Targets() const
@@ -114,8 +115,9 @@ std::vector<Collider> CoreEncounter::PlayerObstacles() const
 {
     auto obstacles = movementWalls;
     // 코어의 바닥 장치까지 포함한 예약 영역에 플레이어가 들어가지 못하게 한다.
-    obstacles.push_back({CoreId, HitKind::Armor, {5.75f, 0, -58.1175f},
-                          {9.85f, 6.4f, -54.0175f}});
+    const auto position = combat_map_asset::corePosition;
+    obstacles.push_back({CoreId, HitKind::Armor, position + glm::vec3(-2.05f, 0, -2.05f),
+                          position + glm::vec3(2.05f, 6.4f, 2.05f)});
     for (std::size_t i = 0; i < drones.size(); ++i)
     {
         auto body = GuardCollider(drones[i].Body(), BodyId(i));
@@ -188,7 +190,7 @@ void CoreEncounter::UpdatePlayerBullets(float dt)
                 if (hit.objectId == BodyId(i))
                 {
                     RollPistolDrop(drones[i].Position());
-                    drones[i].Destroy();
+                    drones[i].Destroy(flight.bullet.velocity);
                 }
             }
             for (std::size_t i = 0; i < turrets.size(); ++i)

@@ -428,7 +428,7 @@ void TurretEncounter::UpdatePlayerBullets(float gameDeltaTime)
                 else if (hit.objectId == bodyId)
                 {
                     RollPistolDrop(extra.Position());
-                    extra.Destroy();
+                    extra.Destroy(flight.bullet.velocity);
                 }
                 else continue;
                 SyncExtraDrone(i);
@@ -449,7 +449,7 @@ void TurretEncounter::UpdatePlayerBullets(float gameDeltaTime)
                 RollPistolDrop((body.minimum + body.maximum) * 0.5f);
                 if (droneMode)
                 {
-                    drone.Destroy();
+                    drone.Destroy(flight.bullet.velocity);
                 }
                 colliders[PrimaryWeaponIndex].enabled = false;
                 colliders[PrimaryBodyIndex].enabled = false;

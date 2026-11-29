@@ -74,6 +74,7 @@ public:
 private:
     bool InitTerminal(const std::filesystem::path& root);
     void DrawEnemies(const glm::mat4& viewProjection, const CombatViewState& state) const;
+    void DrawDroneDebris(const glm::mat4& viewProjection, const CombatViewState& state) const;
     void DrawDroneAimLines(const glm::mat4& viewProjection, const CombatViewState& state) const;
     void DrawDebugSegment(const glm::mat4& viewProjection, const glm::vec3& start,
                           const glm::vec3& end, const glm::vec3& color) const;

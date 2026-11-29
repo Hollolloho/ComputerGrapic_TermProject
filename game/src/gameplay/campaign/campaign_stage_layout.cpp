@@ -90,17 +90,17 @@ const CampaignStageLayout Boss{
         {7.1f, PistolHeight, -50.15f}, {8.5f, PistolHeight, -50.15f},
         {6.4f, PistolHeight, -51.f}, {9.15f, PistolHeight, -51.f},
     },
-    .coreCenter = {7.8f, 3.15f, -56.0675f},
+    .coreCenter = combat_map_asset::corePosition + glm::vec3(0.f, 3.15f, 0.f),
     .coreDroneScale = .65f,
     .coreDrones = {{
-        {2.4f, 3.2f, -52.8f}, {1.9f, 4.f, -57.25f}, {3.85f, 4.7f, -60.4f},
-        {13.2f, 3.2f, -52.8f}, {13.7f, 4.f, -56.7f}, {11.6f, 4.7f, -60.6f},
+        {1.05f, 3.2f, -54.009942f}, {.425f, 4.f, -59.572442f}, {2.8625f, 4.7f, -63.509942f},
+        {14.55f, 3.2f, -54.009942f}, {15.175f, 4.f, -58.884942f}, {12.55f, 4.7f, -63.759942f},
     }},
     .coreTurrets = {{
-        {TurretType::Twin, {4.4f, 0.f, -59.1f}},
-        {TurretType::Twin, {11.7f, 0.f, -57.1f}},
-        {TurretType::SingleC, {3.4f, 0.f, -55.75f}},
-        {TurretType::SingleC, {12.7f, 0.f, -54.25f}},
+        {TurretType::Twin, {3.55f, 0.f, -61.884942f}},
+        {TurretType::Twin, {12.675f, 0.f, -59.384942f}},
+        {TurretType::SingleC, {2.3f, 0.f, -57.697442f}},
+        {TurretType::SingleC, {13.925f, 0.f, -55.822442f}},
     }},
 };
 
