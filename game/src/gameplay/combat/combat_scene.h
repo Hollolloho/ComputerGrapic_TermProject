@@ -6,22 +6,14 @@
 #include "gameplay/player/player_camera.h"
 #include "gameplay/player/player_view.h"
 #include "gameplay/turret/turret_encounter.h"
-#include "gameplay/weapons/weapon_view.h"
-#include "gameplay/weapons/bullet.h"
-#include "drone/drone.h"
 #include "gameplay/ui/analysis_session.h"
-#include "gameplay/boss/boss_view.h"
-#include "gameplay/boss/midboss_view.h"
+#include "gameplay/boss/boss_encounter.h"
 #include "gameplay/core/core_encounter.h"
-#include "gameplay/core/core_view.h"
-#include "gameplay/turret/turret.h"
 #include "gameplay/ui/korean_ui.h"
 #include "combat_feedback.h"
 #include "gameplay/effects/destruction_effects.h"
-#include "gameplay/effects/death_view.h"
 #include "combat_time.h"
-#include "combat_map/combat_map_layout.generated.h"
-#include <GL/glew.h>
+#include "combat_view.h"
 #include <filesystem>
 #include <string>
 
@@ -185,11 +177,6 @@ private:
     void PrepareCore();
     void UpdateBattle(double realDeltaTime, double gameDeltaTime);
     void UpdateVisualEffects(double realDeltaTime, double gameDeltaTime, float strafeAmount);
-    struct ShotPath
-    {
-        glm::vec3 eye, target, muzzle, blockedPoint;
-        bool canSpawn{};
-    };
     ShotPath AimShot(const glm::vec3& direction) const;
     bool Fire(const glm::vec3& direction);
     glm::vec3 CameraRoot() const;
@@ -204,22 +191,7 @@ private:
         return CurrentPlayerView().forward;
     }
 
-    glm::mat4 PlayerViewMatrix() const
-    {
-        return CurrentPlayerView().ViewMatrix();
-    }
-
     void ToggleBossCover();
-    void DrawEnemies(const glm::mat4& viewProjection) const;
-    void DrawShotDebug(const glm::mat4& viewProjection) const;
-    void DrawDebugSegment(const glm::mat4& viewProjection, const glm::vec3& start,
-                          const glm::vec3& end, const glm::vec3& color) const;
-    void DrawDroneAimLines(const glm::mat4& viewProjection) const;
-    void DrawCollisionBoxes(const glm::mat4& viewProjection) const;
-    void DrawBullets(const glm::mat4& projection, const glm::mat4& view) const;
-    void DrawWeaponFragments(const glm::mat4& viewProjection) const;
-    void DrawDamageFeedback(int width, int height) const;
-    bool InitTerminal(const std::filesystem::path& root);
     glm::vec3 TerminalPosition() const;
     int ExitIndex() const;
     CampaignDoor* ActiveExit();
@@ -232,7 +204,6 @@ private:
     }};
     combat::Collider TerminalCollider() const;
     bool TerminalTarget(const glm::vec3& direction) const;
-    void DrawAnalysis(int width, int height) const;
     enum class Interaction
     {
         None,
@@ -244,8 +215,6 @@ private:
     };
     Interaction FindInteraction(const glm::vec3& direction) const;
     bool Interact(const glm::vec3& direction);
-    void DrawBox(const glm::mat4& viewProjection, const glm::vec3& minimum, const glm::vec3& maximum,
-                 const glm::vec3& color) const;
     combat::CombatTime time;
     bool forceNormal{};
     bool shotDebug{};
@@ -253,33 +222,18 @@ private:
     double movementScale{0.05};
     combat::CombatFeedback feedback;
     combat::DestructionEffects destruction;
-    DeathView deathView;
     void ObserveDestruction();
     combat::BossEncounter boss;
-    BossView bossView;
-    MidbossView midbossView;
     combat::CoreEncounter core;
-    CoreView coreView;
-    Turret singleModel, twinModel;
     CampaignStage stage{CampaignStage::Entry};
     bool bossCovered{};
     combat::AnalysisSession analysis;
-    std::vector<DrawMesh> terminalMeshes;
     combat::TurretEncounter encounter;
     // 현재 구역에서 입력과 갱신을 받을 전투 객체를 가리킨다.
     combat::CombatEncounter* activeBattle = &encounter;
     PlayerCamera camera;
     PlayerViewInput externalView;
-    WeaponView weapon;
-    BulletView bulletView;
-    Drone drone;
-    MeshRenderer terminalRenderer;
-    GLuint program{};
-    GLuint vao{};
-    GLuint vbo{};
-    GLint transformLocation{-1};
-    GLint colorLocation{-1};
-    GLint opacityLocation{-1};
+    CombatView combatView;
     bool coverHeld{};
     bool lookHeld{};
     bool analysisDragHeld{};

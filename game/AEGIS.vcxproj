@@ -116,7 +116,7 @@
     <ClCompile Include="src\gameplay\combat\combat_debug.cpp" />
     <ClCompile Include="src\gameplay\combat\combat_hud.cpp" />
     <ClCompile Include="src\gameplay\combat\combat_input.cpp" />
-    <ClCompile Include="src\gameplay\combat\combat_render.cpp" />
+    <ClCompile Include="src\gameplay\combat\combat_view.cpp" />
     <ClCompile Include="src\gameplay\combat\combat_scene.cpp" />
     <ClCompile Include="src\gameplay\effects\death_view.cpp" />
     <ClCompile Include="src\gameplay\effects\destruction_effects.cpp" />
@@ -152,6 +152,7 @@
     <ClInclude Include="src\combat_map\combat_map_layout.generated.h" />
     <ClInclude Include="src\combat_map\interlock_layout.h" />
     <ClInclude Include="src\gameplay\combat\combat_scene.h" />
+    <ClInclude Include="src\gameplay\combat\combat_view.h" />
     <ClInclude Include="src\gameplay\combat\combat_time.h" />
     <ClInclude Include="src\combat_map\corridor_layout.generated.h" />
     <ClInclude Include="src\gameplay\weapons\cw01c_layout.generated.h" />

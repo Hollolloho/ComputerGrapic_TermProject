@@ -140,7 +140,7 @@
     <ClCompile Include="src\gameplay\combat\combat_debug.cpp"><Filter>Gameplay\Combat</Filter></ClCompile>
     <ClCompile Include="src\gameplay\combat\combat_hud.cpp"><Filter>Gameplay\Combat</Filter></ClCompile>
     <ClCompile Include="src\gameplay\combat\combat_input.cpp"><Filter>Gameplay\Combat</Filter></ClCompile>
-    <ClCompile Include="src\gameplay\combat\combat_render.cpp"><Filter>Gameplay\Combat</Filter></ClCompile>
+    <ClCompile Include="src\gameplay\combat\combat_view.cpp"><Filter>Gameplay\Combat</Filter></ClCompile>
     <ClCompile Include="src\gameplay\combat\combat_scene.cpp"><Filter>Gameplay\Combat</Filter></ClCompile>
     <ClCompile Include="src\gameplay\core\core_encounter.cpp"><Filter>Gameplay\Core</Filter></ClCompile>
     <ClCompile Include="src\gameplay\core\core_view.cpp"><Filter>Gameplay\Core</Filter></ClCompile>
@@ -176,6 +176,7 @@
     <ClInclude Include="src\combat_map\combat_map_layout.generated.h"><Filter>CombatMap</Filter></ClInclude>
     <ClInclude Include="src\combat_map\interlock_layout.h"><Filter>CombatMap</Filter></ClInclude>
     <ClInclude Include="src\gameplay\combat\combat_scene.h"><Filter>Gameplay\Combat</Filter></ClInclude>
+    <ClInclude Include="src\gameplay\combat\combat_view.h"><Filter>Gameplay\Combat</Filter></ClInclude>
     <ClInclude Include="src\gameplay\combat\combat_time.h"><Filter>Gameplay\Combat</Filter></ClInclude>
     <ClInclude Include="src\gameplay\core\core_encounter.h"><Filter>Gameplay\Core</Filter></ClInclude>
     <ClInclude Include="src\gameplay\core\core_view.h"><Filter>Gameplay\Core</Filter></ClInclude>

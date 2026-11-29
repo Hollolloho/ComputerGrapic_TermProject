@@ -1,52 +1,149 @@
-// 적·탄환·무기·파편을 그린다. 충돌과 피해 판정은 여기서 처리하지 않는다.
-#include "combat_scene.h"
-#include "gameplay/campaign/campaign_environment.h"
-#include "combat_map/interlock_layout.h"
+// 전투 화면의 그리기 순서와 OpenGL 자원을 관리한다.
+#include "combat_view.h"
 #include "camera/Camera.h"
-#include "combat_map/corridor_layout.generated.h"
+#include "combat_feedback.h"
 #include "combat_map/terminal_layout.generated.h"
-#include <GLFW/glfw3.h>
+#include "gameplay/campaign/campaign_environment.h"
+#include "gameplay/core/core_encounter.h"
+#include "gameplay/effects/destruction_effects.h"
+#include "gameplay/player/player_view.h"
+#include "gameplay/turret/turret_encounter.h"
+#include "gameplay/ui/analysis_session.h"
+#include "loader/Shader.h"
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <algorithm>
-#include <fstream>
+#include <cmath>
 #include <iostream>
 
 namespace aegis
 {
-// 전투 화면과 분석 화면을 그린다. 피해 판정은 이 파일에서 변경하지 않는다.
-void CombatScene::DrawEnemies(const glm::mat4& viewProjection) const
+bool CombatView::Init(const std::filesystem::path& projectDirectory)
 {
-    const auto drawDrone = [&](const combat::DroneBehavior& state)
+    Clear();
+    const auto shaderDirectory = projectDirectory / "shaders";
+    program = LoadShaderProgram(shaderDirectory / "combat_box.vert", shaderDirectory / "combat_box.frag");
+    if (!program)
     {
-        const auto phase = state.Phase();
+        return false;
+    }
+    transformLocation = glGetUniformLocation(program, "transform");
+    colorLocation = glGetUniformLocation(program, "color");
+    opacityLocation = glGetUniformLocation(program, "opacity");
+    const glm::vec3 corners[] = {{-0.5f, -0.5f, -0.5f}, {0.5f, -0.5f, -0.5f}, {0.5f, 0.5f, -0.5f},
+                                 {-0.5f, 0.5f, -0.5f},  {-0.5f, -0.5f, 0.5f}, {0.5f, -0.5f, 0.5f},
+                                 {0.5f, 0.5f, 0.5f},    {-0.5f, 0.5f, 0.5f}};
+    const unsigned indices[] = {0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 4, 7, 0, 7, 3,
+                                1, 2, 6, 1, 6, 5, 0, 1, 5, 0, 5, 4, 3, 7, 6, 3, 6, 2};
+    std::vector<glm::vec3> vertices;
+    for (unsigned index : indices)
+    {
+        vertices.push_back(corners[index]);
+    }
+    glGenVertexArrays(1, &vao);
+    glGenBuffers(1, &vbo);
+    glBindVertexArray(vao);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(glm::vec3), vertices.data(), GL_STATIC_DRAW);
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), nullptr);
+    glEnableVertexAttribArray(0);
+    glBindVertexArray(0);
+    if (!deathView.Init(projectDirectory) ||
+        !weapon.Init(projectDirectory) || !bulletView.Init(projectDirectory) || !terminalRenderer.Init(shaderDirectory) ||
+        !drone.Init(projectDirectory) || !InitTerminal(projectDirectory) || !bossView.Init(projectDirectory) ||
+        !midbossView.Init(projectDirectory) ||
+        !coreView.Init(projectDirectory) || !singleModel.Init(projectDirectory, combat::TurretType::SingleC) ||
+        !twinModel.Init(projectDirectory, combat::TurretType::Twin))
+    {
+        Clear();
+        return false;
+    }
+    return true;
+}
+
+bool CombatView::InitTerminal(const std::filesystem::path& root)
+{
+    ModelData model;
+    std::string error;
+    if (!LoadModel(root / terminal_asset::mesh, model, error))
+    {
+        std::cerr << error << '\n';
+        return false;
+    }
+    std::size_t triangles = 0;
+    for (const auto& mesh : model.meshes)
+    {
+        triangles += mesh.indices.size() / 3;
+        auto& gpu = terminalMeshes.emplace_back();
+        if (!gpu.Upload(mesh, model.materials.at(mesh.materialIndex)))
+        {
+            return false;
+        }
+    }
+    return triangles == terminal_asset::triangles;
+}
+
+void CombatView::Reset()
+{
+    weapon.Reset();
+    drone.Reset();
+}
+
+void CombatView::Update(double realDeltaTime, double gameDeltaTime, float strafeAmount, bool rotateRotor)
+{
+    if (rotateRotor)
+    {
+        drone.UpdateRotor(gameDeltaTime);
+    }
+    weapon.Update(realDeltaTime, strafeAmount);
+}
+
+glm::vec3 CombatView::MuzzleWorld(const PlayerView& player) const
+{
+    return weapon.MuzzleWorld(player);
+}
+
+void CombatView::OnShot()
+{
+    weapon.OnShot();
+}
+
+void CombatView::DrawEnemies(const glm::mat4& viewProjection, const CombatViewState& state) const
+{
+    const auto drawDrone = [&](const combat::DroneBehavior& droneState)
+    {
+        const auto phase = droneState.Phase();
         if (phase == combat::DronePhase::Destroyed)
             return;
         const bool acquired = phase == combat::DronePhase::Tracking || phase == combat::DronePhase::Warning;
-        drone.Draw(viewProjection, state.WorldTransform(), acquired, state.Armed());
+        drone.Draw(viewProjection, droneState.WorldTransform(), acquired, droneState.Armed());
     };
-    if (IsCoreMode())
+    const auto& eye = state.player.eye;
+    const auto& destruction = state.destruction;
+    if (state.core)
     {
-        for (const auto& state : core.Drones())
-            drawDrone(state);
+        const auto& core = *state.core;
+        for (const auto& droneState : core.Drones())
+            drawDrone(droneState);
         for (std::size_t i = 0; i < core.Turrets().size(); ++i)
         {
             const auto& debris = destruction.Debris(i);
             const auto& turret = core.Turrets()[i];
             const auto& model = turret.Type() == combat::TurretType::Twin ? twinModel : singleModel;
-            model.Draw(viewProjection, PlayerEye(), turret, debris.active ? debris.age : -1.f);
+            model.Draw(viewProjection, eye, turret, debris.active ? debris.age : -1.f);
         }
         const int magneticStage = core.Phase() == combat::MagneticPhase::Warning ? 1
                                   : core.Phase() == combat::MagneticPhase::Pulse ? 2 : 0;
-        coreView.Draw(viewProjection, PlayerEye(), core.CoreAlive(), magneticStage,
+        coreView.Draw(viewProjection, eye, core.CoreAlive(), magneticStage,
                       core.PhaseProgress(), core.Config().radius);
         return;
     }
-    if (IsDroneMode() && encounter.EnemyAlive())
+    if (state.boss) return;
+    const auto& encounter = state.encounter;
+    if (encounter.IsDroneMode() && encounter.EnemyAlive())
         drawDrone(encounter.DroneState());
-    if (IsBossMode()) return;
-    for (const auto& state : encounter.ExtraDrones())
-        drawDrone(state);
+    for (const auto& droneState : encounter.ExtraDrones())
+        drawDrone(droneState);
     const std::size_t firstTurretSlot = 1 + encounter.ExtraDrones().size();
     for (std::size_t slot = 0; slot < firstTurretSlot; ++slot)
     {
@@ -59,35 +156,36 @@ void CombatScene::DrawEnemies(const glm::mat4& viewProjection) const
         const auto& turret = encounter.Turrets()[i];
         const auto& model = turret.Type() == combat::TurretType::Twin ? twinModel : singleModel;
         const auto& debris = destruction.Debris(firstTurretSlot + i);
-        model.Draw(viewProjection, PlayerEye(), turret, debris.active ? debris.age : -1.f);
+        model.Draw(viewProjection, eye, turret, debris.active ? debris.age : -1.f);
     }
 }
 
-void CombatScene::DrawDroneAimLines(const glm::mat4& viewProjection) const
+void CombatView::DrawDroneAimLines(const glm::mat4& viewProjection, const CombatViewState& state) const
 {
-    const auto drawAimLine = [&](const combat::DroneBehavior& state)
+    const auto drawAimLine = [&](const combat::DroneBehavior& droneState)
     {
-        if (state.Phase() == combat::DronePhase::Warning)
+        if (droneState.Phase() == combat::DronePhase::Warning)
         {
-            const float reach = glm::mix(0.12f, 1.f, glm::smoothstep(0.f, 0.1f, state.WarningElapsed()));
-            drone.DrawAimLine(viewProjection, state.Muzzle(), state.AimPoint(), PlayerEye(), reach);
+            const float reach = glm::mix(0.12f, 1.f, glm::smoothstep(0.f, 0.1f, droneState.WarningElapsed()));
+            drone.DrawAimLine(viewProjection, droneState.Muzzle(), droneState.AimPoint(), state.player.eye, reach);
         }
     };
-    if (IsCoreMode())
+    if (state.core)
     {
-        for (const auto& state : core.Drones())
-            drawAimLine(state);
+        for (const auto& droneState : state.core->Drones())
+            drawAimLine(droneState);
     }
-    else if (!IsBossMode())
+    else if (!state.boss)
     {
-        if (IsDroneMode() && encounter.EnemyAlive())
+        const auto& encounter = state.encounter;
+        if (encounter.IsDroneMode() && encounter.EnemyAlive())
             drawAimLine(encounter.DroneState());
-        for (const auto& state : encounter.ExtraDrones())
-            drawAimLine(state);
+        for (const auto& droneState : encounter.ExtraDrones())
+            drawAimLine(droneState);
     }
 }
 
-void CombatScene::DrawDebugSegment(const glm::mat4& viewProjection, const glm::vec3& start,
+void CombatView::DrawDebugSegment(const glm::mat4& viewProjection, const glm::vec3& start,
                                    const glm::vec3& end, const glm::vec3& color) const
 {
     const auto delta = end - start;
@@ -112,12 +210,8 @@ void CombatScene::DrawDebugSegment(const glm::mat4& viewProjection, const glm::v
     glDrawArrays(GL_TRIANGLES, 0, 36);
 }
 
-void CombatScene::DrawShotDebug(const glm::mat4& viewProjection) const
+void CombatView::DrawShotDebug(const glm::mat4& viewProjection, const ShotPath& path) const
 {
-    if (!shotDebug || !Inventory().Armed() || BattleResult() != combat::EncounterResult::Running)
-        return;
-
-    const auto path = AimShot(PlayerForward());
     const glm::vec3 sightColor(.1f, .95f, 1.f);
     const glm::vec3 muzzleColor(1.f, .42f, .06f);
     const auto pointMarker = [&](const glm::vec3& point, const glm::vec3& color)
@@ -140,10 +234,7 @@ void CombatScene::DrawShotDebug(const glm::mat4& viewProjection) const
 
     if (path.canSpawn)
     {
-        combat::Hit hit;
-        glm::vec3 end = path.target;
-        if (activeBattle->FindShotHit(path.muzzle, path.target, hit))
-            end = hit.position;
+        glm::vec3 end = path.muzzleEnd;
         const auto delta = end - path.muzzle;
         const float length = glm::length(delta);
         if (length > .001f)
@@ -157,22 +248,24 @@ void CombatScene::DrawShotDebug(const glm::mat4& viewProjection) const
     else
     {
         // 포구가 이미 벽을 넘은 경우 벽의 가까운 면에 차단 위치만 표시한다.
-        const auto front = glm::mix(path.blockedPoint, path.eye, .02f);
+        const auto front = glm::mix(path.muzzleEnd, path.eye, .02f);
         pointMarker(front, muzzleColor);
     }
     glDepthMask(GL_TRUE);
 }
 
-void CombatScene::DrawCollisionBoxes(const glm::mat4& viewProjection) const
+void CombatView::DrawCollisionBoxes(const glm::mat4& viewProjection, const CombatViewState& state) const
 {
-    if (IsCoreMode() || IsBossMode()) return;
+    if (state.core || state.boss) return;
+    const auto& encounter = state.encounter;
+    const bool droneMode = encounter.IsDroneMode();
     for (const auto& box : encounter.Colliders())
     {
         if ((box.id >= combat::FixedTurret::BodyId &&
              box.id < combat::FixedTurret::BodyId + 2 * encounter.Turrets().size()) ||
-            (IsCorridorMode() && box.id == 12000) || (IsDroneMode() && (box.id == 500 || box.id == 501)) ||
+            (state.corridorMode && box.id == 12000) || (droneMode && (box.id == 500 || box.id == 501)) ||
             encounter.IsExtraDroneCollider(box.id) || !box.enabled ||
-            (IsCorridorMode() && box.kind == combat::HitKind::Wall))
+            (state.corridorMode && box.kind == combat::HitKind::Wall))
         {
             continue;
         }
@@ -183,7 +276,7 @@ void CombatScene::DrawCollisionBoxes(const glm::mat4& viewProjection) const
                                                                       : glm::vec3(0.15f, 0.22f, 0.31f);
         DrawBox(viewProjection, box.minimum, box.maximum, color);
     }
-    if (!IsDroneMode() && encounter.EnemyAlive())
+    if (!droneMode && encounter.EnemyAlive())
     {
         DrawBox(viewProjection, {-0.9f, 0, -10.6f}, {0.9f, 0.35f, -9.3f}, {0.25f, 0.3f, 0.4f});
 
@@ -192,7 +285,7 @@ void CombatScene::DrawCollisionBoxes(const glm::mat4& viewProjection) const
         DrawBox(viewProjection, {-0.28f, 1.94f, -9.52f}, {0.28f, 2.12f, -9.46f}, sensor);
     }
     // Floor strips make depth and aiming changes visible without extra assets.
-    if (!IsCorridorMode())
+    if (!state.corridorMode)
     {
         for (int z = 0; z >= -12; --z)
         {
@@ -202,28 +295,29 @@ void CombatScene::DrawCollisionBoxes(const glm::mat4& viewProjection) const
     }
 }
 
-void CombatScene::DrawBullets(const glm::mat4& projection, const glm::mat4& view) const
+void CombatView::DrawBullets(const glm::mat4& projection, const glm::mat4& view,
+                             const combat::CombatEncounter& battle) const
 {
     const glm::vec3 playerColor(0.48f, 0.90f, 1.0f);
     const glm::vec3 enemyColor(1.0f, 0.15f, 0.08f);
     const glm::vec3 turretColor(1.0f, 0.66f, 0.12f);
-    for (const auto& flight : activeBattle->PlayerFlights())
+    for (const auto& flight : battle.PlayerFlights())
     {
         bulletView.Draw(projection, view, flight.bullet, playerColor, 0.04125f);
     }
-    for (const auto& flight : activeBattle->EnemyFlights())
+    for (const auto& flight : battle.EnemyFlights())
     {
         const bool turretShot = flight.bulletStyle == combat::BulletStyle::Turret;
         bulletView.Draw(projection, view, flight.bullet, turretShot ? turretColor : enemyColor,
                         turretShot ? 0.08f : 0.04f);
     }
-    for (const auto& shard : activeBattle->ImpactShards())
+    for (const auto& shard : battle.ImpactShards())
     {
         bulletView.DrawShard(projection, view, shard, shard.enemy ? enemyColor : playerColor);
     }
 }
 
-void CombatScene::DrawWeaponFragments(const glm::mat4& viewProjection) const
+void CombatView::DrawWeaponFragments(const glm::mat4& viewProjection, const combat::CombatFeedback& feedback) const
 {
     for (const auto& shard : feedback.Shards())
     {
@@ -242,7 +336,7 @@ void CombatScene::DrawWeaponFragments(const glm::mat4& viewProjection) const
     }
 }
 
-void CombatScene::DrawBox(const glm::mat4& viewProjection, const glm::vec3& minimum, const glm::vec3& maximum,
+void CombatView::DrawBox(const glm::mat4& viewProjection, const glm::vec3& minimum, const glm::vec3& maximum,
                           const glm::vec3& color) const
 {
     const auto model =
@@ -253,17 +347,12 @@ void CombatScene::DrawBox(const glm::mat4& viewProjection, const glm::vec3& mini
     glDrawArrays(GL_TRIANGLES, 0, 36);
 }
 
-void CombatScene::Draw(int width, int height,
-                       const CampaignEnvironment* environment,
-                       const Camera* playerCamera) const
+void CombatView::Draw(int width, int height, const CombatViewState& state,
+                      const CampaignEnvironment* environment, const Camera* playerCamera) const
 {
-    if (width <= 0 || height <= 0)
+    if (state.analysis.Active())
     {
-        return;
-    }
-    if (analysis.Active())
-    {
-        DrawAnalysis(width, height);
+        DrawAnalysis(width, height, state.analysis);
         return;
     }
     glViewport(0, 0, width, height);
@@ -275,32 +364,35 @@ void CombatScene::Draw(int width, int height,
     glClearColor(0.025f, 0.04f, 0.065f, 1);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     // 실제 플레이는 프레임워크의 카메라 행렬을 그대로 쓴다. 자체 검사는 기존 시점을 유지한다.
-    if (DeathStarted())
+    const bool deathStarted = state.destruction.DeathStarted();
+    if (deathStarted)
     {
         playerCamera = nullptr;
     }
     const glm::mat4 projection = playerCamera
         ? playerCamera->projection
-        : glm::perspective(glm::radians(CurrentPlayerView().verticalFovDegrees),
+        : glm::perspective(glm::radians(state.player.verticalFovDegrees),
                            static_cast<float>(width) / height, 0.05f, 80.0f);
-    const glm::mat4 view = playerCamera ? playerCamera->view : PlayerViewMatrix();
+    const glm::mat4 view = playerCamera ? playerCamera->view : state.player.ViewMatrix();
     const glm::mat4 scene = projection * view;
-    if (IsBossMode())
+    const auto& eye = state.player.eye;
+    if (state.boss)
     {
-        bossView.Draw(projection, view, PlayerEye(), boss);
+        bossView.Draw(projection, view, eye, *state.boss);
     }
     else if (environment)
     {
-        environment->DrawBattle(scene, PlayerEye(), stage, DoorProgress(), campaignDoors);
+        const float entryDoorProgress = state.corridorMode ? state.encounter.DoorProgress() : 0.f;
+        environment->DrawBattle(scene, eye, state.stage, entryDoorProgress, state.doors);
     }
-    if (IsCorridorMode())
+    if (state.corridorMode)
     {
-        terminalRenderer.Begin(PlayerEye(), {0.45f, 0.9f, 0.7f}, {1, 1, 1}, 3, 0.3f);
-        terminalRenderer.Draw(terminalMeshes, scene, glm::translate(glm::mat4(1), TerminalPosition()));
+        terminalRenderer.Begin(eye, {0.45f, 0.9f, 0.7f}, {1, 1, 1}, 3, 0.3f);
+        terminalRenderer.Draw(terminalMeshes, scene, glm::translate(glm::mat4(1), state.terminalPosition));
     }
-    DrawEnemies(scene);
-    const auto& midboss = encounter.MidbossState();
-    if (stage == CampaignStage::Interlock && midboss.Alive())
+    DrawEnemies(scene, state);
+    const auto& midboss = state.encounter.MidbossState();
+    if (state.stage == CampaignStage::Interlock && midboss.Alive())
     {
         std::array<float, boss_asset::partCount> glow;
         glow.fill(1);
@@ -311,25 +403,27 @@ void CombatScene::Draw(int width, int height,
         glow[boss_asset::part_turret_warning_R] = .2f;
         bossView.DrawModel(projection, view, midboss.Pose(), glow);
     }
-    DrawBullets(projection, view);
+    DrawBullets(projection, view, state.battle);
     glUseProgram(program);
     glUniform1f(opacityLocation, 1);
     glBindVertexArray(vao);
-    DrawCollisionBoxes(scene);
-    DrawWeaponFragments(scene);
-    DrawShotDebug(scene);
+    DrawCollisionBoxes(scene, state);
+    DrawWeaponFragments(scene, state.feedback);
+    if (state.shotDebug)
+        DrawShotDebug(scene, *state.shotDebug);
     glBindVertexArray(0);
     glUseProgram(0);
-    for (const auto& drop : Inventory().Drops())
+    const auto& inventory = state.battle.Inventory();
+    for (const auto& drop : inventory.Drops())
     {
         weapon.DrawWorld(projection, view, drop.position);
     }
     // 벽과 월드 물체의 깊이를 사용하고 1인칭 무기를 그리기 전에 조준선을 합성한다.
-    DrawDroneAimLines(scene);
-    if (stage == CampaignStage::Interlock && !DeathStarted())
-        midbossView.DrawBeam(scene, PlayerEye(), midboss);
-    bulletView.DrawTrails(projection, view, PlayerEye(), *activeBattle);
-    if (Inventory().Armed())
+    DrawDroneAimLines(scene, state);
+    if (state.stage == CampaignStage::Interlock && !deathStarted)
+        midbossView.DrawBeam(scene, eye, midboss);
+    bulletView.DrawTrails(projection, view, eye, state.battle);
+    if (inventory.Armed())
     {
         weapon.Draw(static_cast<float>(width) / height);
     }
@@ -341,16 +435,16 @@ void CombatScene::Draw(int width, int height,
     glScissor(width / 2 - 1, height / 2 - 8, 3, 17);
     glClear(GL_COLOR_BUFFER_BIT);
     glDisable(GL_SCISSOR_TEST);
-    DrawDamageFeedback(width, height);
-    if (DeathPlaying())
+    DrawDamageFeedback(width, height, state.feedback.DamageStrength());
+    if (state.destruction.DeathPlaying())
     {
-        deathView.Draw(destruction.DeathProgress(), static_cast<float>(width) / height);
+        deathView.Draw(state.destruction.DeathProgress(), static_cast<float>(width) / height);
     }
 }
 
-void CombatScene::DrawDamageFeedback(int width, int height) const
+void CombatView::DrawDamageFeedback(int width, int height, float strength) const
 {
-    if (feedback.DamageStrength() <= 0 || width <= 0 || height <= 0)
+    if (strength <= 0)
     {
         return;
     }
@@ -372,7 +466,7 @@ void CombatScene::DrawDamageFeedback(int width, int height) const
     for (int band = 0; band < 6; ++band)
     {
         const float inset = static_cast<float>(band) * 0.018f, span = 2 - 2 * inset;
-        glUniform1f(opacityLocation, feedback.DamageStrength() * (0.7f - static_cast<float>(band) * 0.1f));
+        glUniform1f(opacityLocation, strength * (0.7f - static_cast<float>(band) * 0.1f));
         rectangle(-1 + inset + 0.009f, 0, 0.018f, span);
         rectangle(1 - inset - 0.009f, 0, 0.018f, span);
         rectangle(0, -1 + inset + 0.009f, span - 0.036f, 0.018f);
@@ -386,7 +480,7 @@ void CombatScene::DrawDamageFeedback(int width, int height) const
     glEnable(GL_DEPTH_TEST);
 }
 
-void CombatScene::DrawAnalysis(int width, int height) const
+void CombatView::DrawAnalysis(int width, int height, const combat::AnalysisSession& analysis) const
 {
     glViewport(0, 0, width, height);
     glDisable(GL_FRAMEBUFFER_SRGB);
@@ -402,6 +496,34 @@ void CombatScene::DrawAnalysis(int width, int height) const
         glm::perspective(glm::radians(analysis.FieldOfView()), static_cast<float>(width) / height, 0.05f, 30.0f) *
         glm::lookAt(eye, glm::vec3(0), glm::vec3(0, 1, 0));
     drone.Draw(viewProjection, glm::mat4(1), false, true, true);
+}
+
+void CombatView::Clear()
+{
+    bossView.Clear();
+    midbossView.Clear();
+    coreView.Clear();
+    singleModel.Clear();
+    twinModel.Clear();
+    ClearDrawMeshes(terminalMeshes);
+    deathView.Clear();
+    drone.Clear();
+    terminalRenderer.Clear();
+    weapon.Clear();
+    bulletView.Clear();
+    if (vbo)
+    {
+        glDeleteBuffers(1, &vbo);
+    }
+    if (vao)
+    {
+        glDeleteVertexArrays(1, &vao);
+    }
+    if (program)
+    {
+        glDeleteProgram(program);
+    }
+    vbo = vao = program = 0;
 }
 
 } // namespace aegis

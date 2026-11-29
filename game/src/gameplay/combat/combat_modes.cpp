@@ -1,5 +1,6 @@
 // 전투 구역별 배치, 시점과 이동 충돌 범위를 설정한다.
 #include "combat_scene.h"
+#include "combat_map/combat_map_layout.generated.h"
 #include "combat_map/corridor_layout.generated.h"
 #include "combat_map/interlock_layout.h"
 #include "combat_map/terminal_layout.generated.h"

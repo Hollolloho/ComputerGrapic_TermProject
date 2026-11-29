@@ -1,75 +1,15 @@
 // 전투 장면의 초기화, 갱신과 종료를 연결한다.
 #include "combat_scene.h"
-#include "loader/Shader.h"
-#include "combat_map/terminal_layout.generated.h"
-#include <glm/gtc/matrix_transform.hpp>
-#include <iostream>
+#include <cmath>
 
 namespace aegis
 {
 bool CombatScene::Init(const std::filesystem::path& projectDirectory)
 {
-    const auto shaderDirectory = projectDirectory / "shaders";
-    program = LoadShaderProgram(shaderDirectory / "combat_box.vert", shaderDirectory / "combat_box.frag");
-    if (!program)
-    {
+    if (!combatView.Init(projectDirectory))
         return false;
-    }
-    transformLocation = glGetUniformLocation(program, "transform");
-    colorLocation = glGetUniformLocation(program, "color");
-    opacityLocation = glGetUniformLocation(program, "opacity");
-    const glm::vec3 corners[] = {{-0.5f, -0.5f, -0.5f}, {0.5f, -0.5f, -0.5f}, {0.5f, 0.5f, -0.5f},
-                                 {-0.5f, 0.5f, -0.5f},  {-0.5f, -0.5f, 0.5f}, {0.5f, -0.5f, 0.5f},
-                                 {0.5f, 0.5f, 0.5f},    {-0.5f, 0.5f, 0.5f}};
-    const unsigned indices[] = {0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 4, 7, 0, 7, 3,
-                                1, 2, 6, 1, 6, 5, 0, 1, 5, 0, 5, 4, 3, 7, 6, 3, 6, 2};
-    std::vector<glm::vec3> vertices;
-    for (unsigned index : indices)
-    {
-        vertices.push_back(corners[index]);
-    }
-    glGenVertexArrays(1, &vao);
-    glGenBuffers(1, &vbo);
-    glBindVertexArray(vao);
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    glBufferData(GL_ARRAY_BUFFER, vertices.size() * sizeof(glm::vec3), vertices.data(), GL_STATIC_DRAW);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), nullptr);
-    glEnableVertexAttribArray(0);
-    glBindVertexArray(0);
     Reset();
-    if (!deathView.Init(projectDirectory) ||
-        !weapon.Init(projectDirectory) || !bulletView.Init(projectDirectory) || !terminalRenderer.Init(shaderDirectory) ||
-        !drone.Init(projectDirectory) || !InitTerminal(projectDirectory) || !bossView.Init(projectDirectory) ||
-        !midbossView.Init(projectDirectory) ||
-        !coreView.Init(projectDirectory) || !singleModel.Init(projectDirectory, combat::TurretType::SingleC) ||
-        !twinModel.Init(projectDirectory, combat::TurretType::Twin))
-    {
-        Clear();
-        return false;
-    }
     return true;
-}
-
-bool CombatScene::InitTerminal(const std::filesystem::path& root)
-{
-    ModelData model;
-    std::string error;
-    if (!LoadModel(root / terminal_asset::mesh, model, error))
-    {
-        std::cerr << error << '\n';
-        return false;
-    }
-    std::size_t triangles = 0;
-    for (const auto& mesh : model.meshes)
-    {
-        triangles += mesh.indices.size() / 3;
-        auto& gpu = terminalMeshes.emplace_back();
-        if (!gpu.Upload(mesh, model.materials.at(mesh.materialIndex)))
-        {
-            return false;
-        }
-    }
-    return triangles == terminal_asset::triangles;
 }
 
 void CombatScene::Reset()
@@ -84,8 +24,7 @@ void CombatScene::Reset()
     movementTimeAvailable = false;
     movementScale = 0.05;
     encounter.Reset();
-    weapon.Reset();
-    drone.Reset();
+    combatView.Reset();
     boss.Reset();
     core.Reset();
     bossCovered = false;
@@ -154,12 +93,9 @@ void CombatScene::UpdateVisualEffects(double realDeltaTime, double gameDeltaTime
     destruction.UpdateWorld(static_cast<float>(gameDeltaTime));
     ObserveDestruction();
     destruction.ObserveHealth(PlayerHealth());
-    if (BattleResult() == combat::EncounterResult::Running &&
-        (IsCoreMode() || (IsDroneMode() && encounter.EnemyAlive()) || !encounter.ExtraDrones().empty()))
-    {
-        drone.UpdateRotor(gameDeltaTime);
-    }
-    weapon.Update(realDeltaTime, strafeAmount);
+    const bool rotateRotor = BattleResult() == combat::EncounterResult::Running &&
+        (IsCoreMode() || (IsDroneMode() && encounter.EnemyAlive()) || !encounter.ExtraDrones().empty());
+    combatView.Update(realDeltaTime, gameDeltaTime, strafeAmount, rotateRotor);
     feedback.Update(static_cast<float>(gameDeltaTime));
     const auto forward = PlayerForward();
     const auto right = glm::normalize(glm::cross(forward, CurrentPlayerView().up));
@@ -192,35 +128,40 @@ void CombatScene::ObserveDestruction()
     }
 }
 
+void CombatScene::Draw(int width, int height, const CampaignEnvironment* environment,
+                       const Camera* playerCamera) const
+{
+    if (width <= 0 || height <= 0)
+        return;
+
+    const auto player = CurrentPlayerView();
+    ShotPath path{};
+    const ShotPath* debugPath = nullptr;
+    if (!analysis.Active() && shotDebug && Inventory().Armed() && BattleResult() == combat::EncounterResult::Running)
+    {
+        path = AimShot(player.forward);
+        combat::Hit hit;
+        if (path.canSpawn && activeBattle->FindShotHit(path.muzzle, path.target, hit))
+        {
+            path.muzzleEnd = hit.position;
+        }
+        debugPath = &path;
+    }
+
+    const CombatViewState state{
+        player, stage, IsCorridorMode(), TerminalPosition(), campaignDoors,
+        *activeBattle, encounter, IsCoreMode() ? &core : nullptr, IsBossMode() ? &boss : nullptr,
+        analysis, feedback, destruction, debugPath
+    };
+    combatView.Draw(width, height, state, environment, playerCamera);
+}
+
 void CombatScene::Clear()
 {
     analysis.Reset();
     ClearPlayerView();
     feedback.Reset();
-    bossView.Clear();
-    midbossView.Clear();
-    coreView.Clear();
-    singleModel.Clear();
-    twinModel.Clear();
-    ClearDrawMeshes(terminalMeshes);
-    deathView.Clear();
-    drone.Clear();
-    terminalRenderer.Clear();
-    weapon.Clear();
-    bulletView.Clear();
-    if (vbo)
-    {
-        glDeleteBuffers(1, &vbo);
-    }
-    if (vao)
-    {
-        glDeleteVertexArrays(1, &vao);
-    }
-    if (program)
-    {
-        glDeleteProgram(program);
-    }
-    vbo = vao = program = 0;
+    combatView.Clear();
 }
 
 } // namespace aegis

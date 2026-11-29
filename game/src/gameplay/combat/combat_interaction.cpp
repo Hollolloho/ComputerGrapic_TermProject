@@ -1,16 +1,17 @@
 // 전투 장면에서 사격, 무기 획득과 분석 단말 상호작용을 처리한다.
 #include "combat_scene.h"
+#include "combat_map/combat_map_layout.generated.h"
 #include "combat_map/interlock_layout.h"
 #include "combat_map/terminal_layout.generated.h"
 
 namespace aegis
 {
-CombatScene::ShotPath CombatScene::AimShot(const glm::vec3& direction) const
+ShotPath CombatScene::AimShot(const glm::vec3& direction) const
 {
     const auto player = CurrentPlayerView();
     ShotPath path{};
     path.eye = player.eye;
-    path.muzzle = weapon.MuzzleWorld(player);
+    path.muzzle = combatView.MuzzleWorld(player);
     const auto forward = glm::normalize(direction);
     path.target = path.eye + forward * (combat::PlayerBulletSpeed * combat::BulletLifetime);
 
@@ -21,13 +22,13 @@ CombatScene::ShotPath CombatScene::AimShot(const glm::vec3& direction) const
     // 포구가 벽 안이나 벽 뒤에 있으면 그 자리에서 탄을 만들 수 없다.
     if (activeBattle->FindShotHit(path.eye, path.muzzle, hit))
     {
-        path.blockedPoint = hit.position;
+        path.muzzleEnd = hit.position;
         return path;
     }
 
     // 조준점이 포구보다 가까울 때 역방향 발사를 막는다.
     path.canSpawn = glm::dot(path.target - path.muzzle, forward) > 0.001f;
-    path.blockedPoint = path.target;
+    path.muzzleEnd = path.target;
     return path;
 }
 
@@ -44,7 +45,7 @@ bool CombatScene::Fire(const glm::vec3& direction)
     }
 
     time.RequestShot();
-    weapon.OnShot();
+    combatView.OnShot();
     return true;
 }
 
