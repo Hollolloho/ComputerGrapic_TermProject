@@ -39,13 +39,14 @@ bool CombatScene::Fire(const glm::vec3& direction)
         return false;
     }
     const auto path = AimShot(direction);
-    if (!path.canSpawn || !activeBattle->Fire(path.muzzle, path.target - path.muzzle))
+    const auto shotDirection = path.target - path.muzzle;
+    if (!path.canSpawn || !activeBattle->Fire(path.muzzle, shotDirection))
     {
         return false;
     }
 
     time.RequestShot();
-    combatView.OnShot();
+    combatView.OnShot(path.muzzle, shotDirection);
     return true;
 }
 
