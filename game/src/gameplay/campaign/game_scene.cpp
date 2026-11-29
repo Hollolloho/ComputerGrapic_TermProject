@@ -7,7 +7,7 @@ bool GameScene::Init(const std::filesystem::path& projectDirectory)
 {
     Clear();
     if (!environment.Init(projectDirectory) || !combatScene.Init(projectDirectory) ||
-        !menu.Init(projectDirectory / "shaders"))
+        !menu.Init(projectDirectory))
     {
         return false;
     }

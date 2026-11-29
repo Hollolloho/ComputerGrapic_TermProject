@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\ui\title\aegis_main_menu.png" TargetPath="asset\ui\title\aegis_main_menu.png" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\drone\obj\debris\00_chassis.obj" TargetPath="asset\drone\obj\debris\00_chassis.obj" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\drone\obj\debris\01_top_shell.obj" TargetPath="asset\drone\obj\debris\01_top_shell.obj" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\drone\obj\debris\02_bottom_shell.obj" TargetPath="asset\drone\obj\debris\02_bottom_shell.obj" />

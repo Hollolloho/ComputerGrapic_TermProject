@@ -50,6 +50,7 @@ struct UiPage
     std::vector<UiButton> buttons;
     std::wstring counters, prompt;
     int focus{-1};
+    bool titleArt{};
 };
 
 class KoreanUi
@@ -57,13 +58,15 @@ class KoreanUi
 public:
     bool Init(const std::filesystem::path& shaderDirectory = "shaders");
     void Draw(const UiPage& page, int width, int height, float mouseX, float mouseY);
+    void DrawTitle(GLuint art, const glm::vec2& scale, const glm::vec2& marker) const;
     void DrawWorld(const std::wstring& title, const std::wstring& body, const glm::mat4& viewProjection,
                    const glm::vec3& position, const glm::vec2& size);
     void Clear();
     static UiAction Hit(const UiPage& page, float x, float y, bool& consumed);
 
 private:
-    void DrawTexture(const glm::mat4& transform) const;
+    void DrawTexture(const glm::mat4& transform, GLuint image, bool titleArt = false,
+                     const glm::vec2& marker = glm::vec2(-1.f)) const;
     void ClearCanvas();
     enum class UiRegion { Full, Time, Equipment, Warning, Prompt };
     bool Rasterize(const UiPage& page, int width, int height, int hover, UiRegion part);

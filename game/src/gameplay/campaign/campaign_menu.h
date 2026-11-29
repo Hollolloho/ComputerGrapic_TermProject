@@ -11,7 +11,7 @@ namespace aegis
 class CampaignMenu
 {
 public:
-    bool Init(const std::filesystem::path& shaderDirectory = "shaders");
+    bool Init(const std::filesystem::path& projectDirectory);
     UiPage Page(const CampaignFlow& flow) const;
     UiAction SampleInput(GLFWwindow* window, bool active, const UiPage& page, bool& consumed);
     void Draw(const UiPage& page, int width, int height) const;
@@ -22,6 +22,7 @@ public:
 
 private:
     mutable KoreanUi ui;
+    GLuint titleTexture{};
     bool showCredits{};
     bool mouseHeld{};
     bool enterHeld{};

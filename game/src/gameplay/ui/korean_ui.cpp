@@ -485,8 +485,21 @@ void KoreanUi::Draw(const UiPage& page, int width, int height, float mouseX, flo
     glDepthMask(GL_FALSE);
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    DrawTexture(glm::mat4(1));
+    DrawTexture(glm::mat4(1), texture);
     glDisable(GL_BLEND);
+    glDepthMask(GL_TRUE);
+    glEnable(GL_DEPTH_TEST);
+}
+
+void KoreanUi::DrawTitle(GLuint art, const glm::vec2& scale, const glm::vec2& marker) const
+{
+    glDisable(GL_SCISSOR_TEST);
+    const GLfloat black[] = {0.f, 0.f, 0.f, 1.f};
+    glClearBufferfv(GL_COLOR, 0, black);
+    glDisable(GL_BLEND);
+    glDisable(GL_DEPTH_TEST);
+    glDepthMask(GL_FALSE);
+    DrawTexture(glm::scale(glm::mat4(1), glm::vec3(scale, 1.f)), art, true, marker);
     glDepthMask(GL_TRUE);
     glEnable(GL_DEPTH_TEST);
 }
@@ -520,16 +533,18 @@ void KoreanUi::DrawWorld(const std::wstring& title, const std::wstring& body, co
     glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
     glDisable(GL_CULL_FACE);
-    DrawTexture(transform);
+    DrawTexture(transform, texture);
 }
 
-void KoreanUi::DrawTexture(const glm::mat4& transform) const
+void KoreanUi::DrawTexture(const glm::mat4& transform, GLuint image, bool titleArt, const glm::vec2& marker) const
 {
     glUseProgram(program);
     glUniformMatrix4fv(glGetUniformLocation(program, "clipTransform"), 1, GL_FALSE,
                        glm::value_ptr(transform));
+    glUniform1i(glGetUniformLocation(program, "titleArt"), titleArt);
+    glUniform2f(glGetUniformLocation(program, "titleMarker"), marker.x, marker.y);
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, texture);
+    glBindTexture(GL_TEXTURE_2D, image);
     glBindVertexArray(vao);
     glDrawArrays(GL_TRIANGLES, 0, 6);
     glBindVertexArray(0);

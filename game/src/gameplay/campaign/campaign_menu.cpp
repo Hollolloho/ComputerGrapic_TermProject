@@ -1,10 +1,23 @@
 #include "campaign_menu.h"
+#include "loader/Texture.h"
 #include <GLFW/glfw3.h>
+#include <algorithm>
 
 namespace aegis
 {
 namespace
 {
+const float MenuWidth = 1024.f;
+const float MenuHeight = 768.f;
+const float TitleAspect = 1672.f / 941.f;
+
+glm::vec2 TitleScale(int width, int height)
+{
+    if (width <= 0 || height <= 0) return glm::vec2(1.f);
+    const float aspect = static_cast<float>(width) / height;
+    return {std::min(1.f, TitleAspect / aspect), std::min(1.f, aspect / TitleAspect)};
+}
+
 void AddMenuButton(UiPage& page, UiAction action, const wchar_t* label, float y, float height = 52)
 {
     page.buttons.push_back({action, label, 218, y, 588, height, true});
@@ -31,20 +44,36 @@ int NextEnabledButton(const UiPage& page, int current, int direction)
 }
 } // namespace
 
-bool CampaignMenu::Init(const std::filesystem::path& shaderDirectory)
+bool CampaignMenu::Init(const std::filesystem::path& projectDirectory)
 {
-    return ui.Init(shaderDirectory);
+    if (!ui.Init(projectDirectory / "shaders")) return false;
+    titleTexture = LoadPngTexture(projectDirectory / "asset/ui/title/aegis_main_menu.png", false, GL_CLAMP_TO_EDGE);
+    return titleTexture != 0;
 }
 
 void CampaignMenu::Draw(const UiPage& page, int width, int height) const
 {
+    const int focus = focusedPage == page.title ? focusedButton : FirstEnabledButton(page);
+    if (page.titleArt)
+    {
+        glm::vec2 marker(-1.f);
+        if (focus > 0 && focus < static_cast<int>(page.buttons.size()))
+        {
+            const auto& button = page.buttons[focus];
+            marker = {(button.x + 7.5f) / MenuWidth, (button.y + button.height * .5f) / MenuHeight};
+        }
+        ui.DrawTitle(titleTexture, TitleScale(width, height), marker);
+        return;
+    }
     auto drawPage = page;
-    drawPage.focus = focusedPage == page.title ? focusedButton : FirstEnabledButton(page);
+    drawPage.focus = focus;
     ui.Draw(drawPage, width, height, mouseX, mouseY);
 }
 
 void CampaignMenu::Clear()
 {
+    if (titleTexture) glDeleteTextures(1, &titleTexture);
+    titleTexture = 0;
     ui.Clear();
     mouseHeld = enterHeld = upHeld = downHeld = tabHeld = false;
     focusedButton = -1;
@@ -55,10 +84,20 @@ UiAction CampaignMenu::SampleInput(GLFWwindow* window, bool active, const UiPage
 {
     double x{}, y{};
     int width{}, height{};
+    const glm::vec2 previousMouse(mouseX, mouseY);
     glfwGetCursorPos(window, &x, &y);
     glfwGetWindowSize(window, &width, &height);
-    mouseX = width > 0 ? static_cast<float>(x) * 1024 / width : 0;
-    mouseY = height > 0 ? static_cast<float>(y) * 768 / height : 0;
+    mouseX = width > 0 ? static_cast<float>(x) * MenuWidth / width : 0;
+    mouseY = height > 0 ? static_cast<float>(y) * MenuHeight / height : 0;
+    if (page.titleArt)
+    {
+        int framebufferWidth{}, framebufferHeight{};
+        glfwGetFramebufferSize(window, &framebufferWidth, &framebufferHeight);
+        const auto scale = TitleScale(framebufferWidth, framebufferHeight);
+        // 이미지 양옆이나 위아래의 여백을 빼고 버튼 좌표로 바꾼다.
+        mouseX = (mouseX - MenuWidth * .5f) / scale.x + MenuWidth * .5f;
+        mouseY = (mouseY - MenuHeight * .5f) / scale.y + MenuHeight * .5f;
+    }
     if (glfwGetInputMode(window, GLFW_CURSOR) == GLFW_CURSOR_DISABLED)
     {
         mouseX = mouseY = -1;
@@ -80,6 +119,12 @@ UiAction CampaignMenu::SampleInput(GLFWwindow* window, bool active, const UiPage
     UiAction selected = UiAction::None;
     if (active)
     {
+        if (page.titleArt && previousMouse != glm::vec2(mouseX, mouseY))
+        {
+            for (int i = 0; i < static_cast<int>(page.buttons.size()); ++i)
+                if (page.buttons[i].enabled && page.buttons[i].Contains(mouseX, mouseY))
+                    focusedButton = i;
+        }
         const bool previous = (up && !upHeld) || (tab && !tabHeld && shift);
         const bool next = (down && !downHeld) || (tab && !tabHeld && !shift);
         if ((previous || next) && focusedButton >= 0)
@@ -129,12 +174,14 @@ UiPage CampaignMenu::Page(const CampaignFlow& flow) const
     {
     case CampaignScreen::Title:
         page.title = L"AEGIS";
-        page.body = L"중앙 AI 코어를 파괴하고 시설 통제를 끊으세요.";
-        AddMenuButton(page, UiAction::Start, L"게임 시작", 430);
-        AddMenuButton(page, UiAction::Help, L"조작 안내", 494);
-        AddMenuButton(page, UiAction::Quit, L"게임 종료", 558);
-        page.buttons.push_back({UiAction::Credits, L"제작·출처", 650, 155, 156, 42, true});
-        page.footer = L"↑↓ / Tab 선택 이동 · Enter 선택 · 마우스 클릭";
+        page.titleArt = true;
+        // 게임 시작, 조작 안내, 게임 종료, 제작·출처 순으로 이미지 글자 위치를 사용한다.
+        page.buttons = {
+            {UiAction::Start,   L"게임 시작", 750, 247, 170, 70},
+            {UiAction::Help,    L"조작 안내", 750, 319, 170, 70},
+            {UiAction::Quit,    L"게임 종료", 750, 391, 170, 70},
+            {UiAction::Credits, L"제작·출처",  21, 690, 110, 54},
+        };
         break;
     case CampaignScreen::Help:
         page.title = L"조작 안내";

@@ -20,8 +20,13 @@ void GameScene::Draw(int width, int height, const Camera* playerCamera) const
         menu.Draw(page, width, height);
         return;
     }
-    if (flow.Stage() == CampaignStage::Entry || flow.Screen() == CampaignScreen::Title ||
-        flow.Screen() == CampaignScreen::Help)
+    const auto page = Page();
+    if (page.titleArt)
+    {
+        menu.Draw(page, width, height);
+        return;
+    }
+    if (flow.Stage() == CampaignStage::Entry || flow.Screen() == CampaignScreen::Help)
     {
         environment.DrawEntry(width, height);
     }
@@ -29,7 +34,7 @@ void GameScene::Draw(int width, int height, const Camera* playerCamera) const
     {
         combatScene.Draw(width, height, &environment, playerCamera);
     }
-    menu.Draw(Page(), width, height);
+    menu.Draw(page, width, height);
 }
 
 } // namespace aegis
