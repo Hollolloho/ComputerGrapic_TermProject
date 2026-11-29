@@ -90,12 +90,17 @@ void CombatScene::SetInterlockMode()
     encounter.SetEnvironment(walls);
     const auto& positions = interlock_asset::drones;
     const float scale = interlock_asset::droneScale, patrol = interlock_asset::dronePatrolOffset;
-    encounter.SetDroneSpawn(positions[0], 0, positions[0].z + patrol);
+    encounter.SetDroneSpawn(positions[0], 0, positions[0].z - patrol);
     encounter.SetDroneScale(scale);
-    encounter.SetExtraDrones({{positions[1], 0, scale, patrol}, {positions[2], 0, scale, patrol},
+    encounter.SetExtraDrones({{positions[1], 0, scale, patrol}, {positions[2], 0, scale, -patrol},
                               {positions[3], 0, scale, patrol}});
-    encounter.SetTurrets(combat::TurretType::SingleC,
-                         {{0, 0, -29.3f}, {-3.2f, 0, -27.2f}, {3.4f, 0, -27.2f}, {0, 0, -26.f}});
+    // 왼쪽·오른쪽·후방 사선의 첫 조준 시점을 엇갈리게 둔다.
+    encounter.SetTurrets({
+        {combat::TurretType::SingleC, {-4.65f, 0, -27.65f}, 0.f},
+        {combat::TurretType::SingleC, {4.65f, 0, -27.15f}, 0.65f},
+        {combat::TurretType::SingleC, {0, 0, -29.4f}, 1.3f},
+        {combat::TurretType::SingleC, {2.6f, 0, -25.5f}, 0.35f}
+    });
     encounter.SetMidboss(interlock_asset::bossMount, interlock_asset::bossScale);
     Reset();
 }
@@ -184,10 +189,8 @@ void CombatScene::PlaceStagePistols()
     }
     else if (interlockMode)
     {
-        activeBattle->PlacePistol({-1.1f, floorHeight, -19.6f});
-        activeBattle->PlacePistol({1.3f, floorHeight, -19.4f});
-        activeBattle->PlacePistol({-2.1f, floorHeight, -21.f});
-        activeBattle->PlacePistol({2.3f, floorHeight, -21.1f});
+        for (const auto& point : interlock_asset::pistols)
+            activeBattle->PlacePistol(point);
     }
     else
     {

@@ -18,7 +18,11 @@ const float bossScale = .65f;
 const float droneScale = .6f;
 const float dronePatrolOffset = -1.f;
 const std::array<glm::vec3, 4> drones{{
-    {-4.2f, 2.6f, -20.6f}, {-2.2f, 2.6f, -22.6f}, {2.2f, 2.6f, -22.6f}, {4.2f, 2.6f, -20.6f}}};
+    {-3.3f, 2.6f, -24.f}, {1.2f, 2.6f, -25.8f}, {4.2f, 2.6f, -25.f}, {-1.5f, 2.6f, -22.5f}}};
+const std::array<glm::vec3, 4> pistols{{
+    {-2.55f, .12f, -18.72f}, // 입구 왼쪽 엄폐
+    {-4.3f, .12f, -20.65f}, {-3.45f, .12f, -20.6f}, // 왼쪽 측면 엄폐
+    {4.2f, .12f, -20.4f}}}; // 오른쪽 측면 엄폐
 
 glm::vec3 CoverOffset(const std::string& meshName);
 void MoveCover(combat::Collider& collider);

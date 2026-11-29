@@ -23,7 +23,8 @@ public:
     static constexpr ObjectId BodyId = 502, WeaponId = 503, ShotId = 901;
     static const int TargetCount = 5;
     bool SetPosition(const glm::vec3& point);
-    void Configure(TurretType model, const glm::vec3& point, ObjectId index = 0, float rotYDegrees = 0);
+    void Configure(TurretType model, const glm::vec3& point, ObjectId index = 0,
+                   float rotYDegrees = 0, float initialDelay = 0);
     TurretType Type() const { return type; }
     ObjectId BodyTarget() const { return BodyId + 2 * number; }
     ObjectId WeaponTarget() const { return WeaponId + 2 * number; }
@@ -75,6 +76,7 @@ private:
     TurretType type{TurretType::SingleC};
     ObjectId number{};
     float spawnRotY{};
+    float firstAimDelay{};
     int firingBarrel{};
     bool destroyedArmed{};
 };

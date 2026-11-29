@@ -86,7 +86,7 @@ void TurretEncounter::SetTurrets(std::initializer_list<TurretPlacement> placemen
     for (const auto& placement : placements)
     {
         const auto index = static_cast<ObjectId>(turrets.size());
-        turrets.emplace_back().Configure(placement.type, placement.position, index);
+        turrets.emplace_back().Configure(placement.type, placement.position, index, 0, placement.firstAimDelay);
     }
     Reset();
 }

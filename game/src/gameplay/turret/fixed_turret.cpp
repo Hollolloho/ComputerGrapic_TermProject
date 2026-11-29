@@ -37,18 +37,20 @@ bool FixedTurret::SetPosition(const glm::vec3& point)
     return true;
 }
 
-void FixedTurret::Configure(TurretType model, const glm::vec3& point, ObjectId index, float rotYDegrees)
+void FixedTurret::Configure(TurretType model, const glm::vec3& point, ObjectId index,
+                           float rotYDegrees, float initialDelay)
 {
     type = model;
     number = index;
     spawnRotY = glm::radians(rotYDegrees);
+    firstAimDelay = initialDelay;
     SetPosition(point);
 }
 
 void FixedTurret::Reset()
 {
-    phase = TurretPhase::Idle;
-    timer = 0;
+    timer = firstAimDelay;
+    phase = timer > 0 ? TurretPhase::Cooldown : TurretPhase::Idle;
     direction = RotateY({0, 0, 1}, spawnRotY);
     firingBarrel = 0;
     destroyedArmed = false;

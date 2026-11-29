@@ -21,6 +21,7 @@ struct TurretPlacement
 {
     TurretType type;
     glm::vec3 position;
+    float firstAimDelay{};
 };
 
 // A fixed-turret encounter. Input, camera, drawing and global time are external.
