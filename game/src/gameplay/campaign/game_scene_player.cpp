@@ -22,6 +22,12 @@ bool GameScene::PlayerControlsActive() const
     return flow.WorldRuns() && !AnalysisActive() && !combatScene.DeathStarted();
 }
 
+void GameScene::ToggleShotDebug()
+{
+    if (PlayerControlsActive())
+        combatScene.ToggleShotDebug();
+}
+
 bool GameScene::HasExternalPlayerView() const
 {
     return combatScene.HasExternalPlayerView();

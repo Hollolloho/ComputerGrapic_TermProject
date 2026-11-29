@@ -83,7 +83,7 @@ bool GameFrameWork::Init()
 	WindowFocusCallback(window, glfwGetWindowAttrib(window, GLFW_FOCUSED));
 
 	std::cout << "WASD: move | mouse: aim | LMB: fire | E: use | G: drop | Shift: normal time\n"
-		"E at unlocked door: open | R: restart campaign | Esc/Space: pause | Q: quit\n";
+		"E at unlocked door: open | F8: shot debug | R: restart campaign | Esc/Space: pause | Q: quit\n";
 	return true;
 }
 
@@ -320,6 +320,10 @@ void GameFrameWork::KeyCallBack(GLFWwindow* window, int key, int, int action, in
 	{
 		game.scene.TogglePause();
 		game.restartFrameTime = true;
+	}
+	else if (key == GLFW_KEY_F8)
+	{
+		game.scene.ToggleShotDebug();
 	}
 	else if (key == GLFW_KEY_R)
 	{

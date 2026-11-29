@@ -5,14 +5,40 @@
 
 namespace aegis
 {
+CombatScene::ShotPath CombatScene::AimShot(const glm::vec3& direction) const
+{
+    const auto player = CurrentPlayerView();
+    ShotPath path{};
+    path.eye = player.eye;
+    path.muzzle = weapon.MuzzleWorld(player);
+    const auto forward = glm::normalize(direction);
+    path.target = path.eye + forward * (combat::PlayerBulletSpeed * combat::BulletLifetime);
+
+    combat::Hit hit;
+    if (activeBattle->FindShotHit(path.eye, path.target, hit))
+        path.target = hit.position;
+
+    // 포구가 벽 안이나 벽 뒤에 있으면 그 자리에서 탄을 만들 수 없다.
+    if (activeBattle->FindShotHit(path.eye, path.muzzle, hit))
+    {
+        path.blockedPoint = hit.position;
+        return path;
+    }
+
+    // 조준점이 포구보다 가까울 때 역방향 발사를 막는다.
+    path.canSpawn = glm::dot(path.target - path.muzzle, forward) > 0.001f;
+    path.blockedPoint = path.target;
+    return path;
+}
+
 bool CombatScene::Fire(const glm::vec3& direction)
 {
-    if (!time.CanFire())
+    if (!time.CanFire() || !Inventory().Armed())
     {
         return false;
     }
-    const glm::vec3 startPosition = PlayerEye();
-    if (!activeBattle->Fire(startPosition, direction))
+    const auto path = AimShot(direction);
+    if (!path.canSpawn || !activeBattle->Fire(path.muzzle, path.target - path.muzzle))
     {
         return false;
     }

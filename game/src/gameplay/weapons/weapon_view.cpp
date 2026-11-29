@@ -1,12 +1,20 @@
 // 장착 총과 바닥에 떨어진 총을 표시한다. 무기를 획득하거나 파괴하는 판정은 하지 않는다.
 #include "weapon_view.h"
 #include "cw01c_layout.generated.h"
+#include "gameplay/player/player_view.h"
 #include <glm/gtc/constants.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <cmath>
 
 namespace aegis
 {
+namespace
+{
+const float WeaponFovY = 60.f;
+// front_trim의 부품 오프셋과 OBJ에서 확인한 포구 테두리 중심을 합친 좌표.
+const glm::vec3 MuzzleInModel(0.f, .06023339f, .15719947f);
+}
+
 bool WeaponView::Init(const std::filesystem::path& root)
 {
     std::vector<AtlasPart> parts(weapon_asset::parts.size());
@@ -48,23 +56,36 @@ void WeaponView::Update(double realDeltaTime, float strafeAmount)
     }
 }
 
-void WeaponView::Draw(float aspect) const
+glm::mat4 WeaponView::ViewmodelTransform() const
 {
-    if (aspect <= 0)
-    {
-        return;
-    }
-    const glm::mat4 projection = glm::perspective(glm::radians(60.0f), aspect, 0.02f, 3.0f);
     glm::mat4 mount = glm::translate(glm::mat4(1), glm::vec3(0.16f, -0.16f, -0.50f) +
                                                        glm::vec3(0, -0.008f * recoil, 0.035f * recoil));
     mount = glm::rotate(mount, glm::radians(tiltZ), glm::vec3(0, 0, 1));
     mount = glm::rotate(mount, glm::pi<float>() + 0.25f, glm::vec3(0, 1, 0));
-    mount = glm::rotate(mount, glm::radians(-4.0f + recoil * 5.0f), glm::vec3(1, 0, 0));
+    return glm::rotate(mount, glm::radians(-4.0f + recoil * 5.0f), glm::vec3(1, 0, 0));
+}
+
+glm::vec3 WeaponView::MuzzleWorld(const PlayerView& player) const
+{
+    glm::vec4 muzzle = ViewmodelTransform() * glm::vec4(MuzzleInModel, 1.f);
+    // 두 투영에서 화면 좌표가 같도록 깊이는 유지하고 카메라 X/Y만 보정한다.
+    const float scale = std::tan(glm::radians(player.verticalFovDegrees * .5f)) /
+                        std::tan(glm::radians(WeaponFovY * .5f));
+    muzzle.x *= scale;
+    muzzle.y *= scale;
+    return glm::vec3(glm::inverse(player.ViewMatrix()) * muzzle);
+}
+
+void WeaponView::Draw(float aspect) const
+{
+    if (aspect <= 0)
+        return;
+    const glm::mat4 projection = glm::perspective(glm::radians(WeaponFovY), aspect, 0.02f, 3.0f);
     // Viewmodel has its own depth pass; it must not inherit distant scene depth.
     glClear(GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
     glDepthMask(GL_TRUE);
-    DrawMeshes(projection, mount, recoil);
+    DrawMeshes(projection, ViewmodelTransform(), recoil);
 }
 
 void WeaponView::DrawWorld(const glm::mat4& projection, const glm::mat4& view, const glm::vec3& position,

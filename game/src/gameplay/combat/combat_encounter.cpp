@@ -157,7 +157,20 @@ void CombatEncounter::ShatterBullet(const Bullet& bullet, bool enemy)
     }
 }
 
-bool CombatEncounter::Fire(const glm::vec3& eye, const glm::vec3& direction)
+bool CombatEncounter::FindShotHit(const glm::vec3& start, const glm::vec3& end, Hit& hit) const
+{
+    std::vector<Collider> storage;
+    const bool hitCollider = FindFirstHit(start, end, InteractionColliders(storage), hit);
+    Hit modelHit;
+    if (FindShotModelHit(start, end, modelHit) && (!hitCollider || modelHit.fraction < hit.fraction))
+    {
+        hit = modelHit;
+        return true;
+    }
+    return hitCollider;
+}
+
+bool CombatEncounter::Fire(const glm::vec3& origin, const glm::vec3& direction)
 {
     if (result != EncounterResult::Running || inventory.Rounds() <= 0 || playerCooldown > 0 ||
         playerFlights.size() >= 64)
@@ -165,7 +178,7 @@ bool CombatEncounter::Fire(const glm::vec3& eye, const glm::vec3& direction)
         return false;
     }
     Bullet shot;
-    if (!MakeBullet(eye, direction, 12.0f, inventory.EquippedId(), shot))
+    if (!MakeBullet(origin, direction, PlayerBulletSpeed, inventory.EquippedId(), shot))
     {
         return false;
     }

@@ -49,6 +49,7 @@ struct Bullet
 };
 
 const float BulletLifetime = 4.f;
+const float PlayerBulletSpeed = 12.f;
 const float TrailMoteSpacing = 0.18f;
 const float TrailMoteLifetime = 0.30f;
 const float TrailLifetime = 0.16f;

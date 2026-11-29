@@ -29,6 +29,7 @@ public:
     void Reset();
     void Clear();
     bool TogglePause();
+    void ToggleShotDebug();
     bool QuitRequested() const { return quitRequested; }
     std::string StatusTitle() const;
 

@@ -367,6 +367,11 @@ void TurretEncounter::SyncExtraDrone(std::size_t index)
     colliders[first + 1].id = bodyId + 1;
 }
 
+bool TurretEncounter::FindShotModelHit(const glm::vec3& start, const glm::vec3& end, Hit& hit) const
+{
+    return midboss.FindHit(start, end, hit);
+}
+
 void TurretEncounter::UpdatePlayerBullets(float gameDeltaTime)
 {
     // Player shots never collide with the shooter's body. One impact per bullet.
@@ -375,7 +380,7 @@ void TurretEncounter::UpdatePlayerBullets(float gameDeltaTime)
         Hit hit, bossHit;
         const auto start = flight.bullet.position;
         const auto end = start + flight.bullet.velocity * gameDeltaTime;
-        const bool hitBoss = midboss.FindHit(start, end, bossHit);
+        const bool hitBoss = FindShotModelHit(start, end, bossHit);
         if (AdvanceFlight(flight, gameDeltaTime, colliders, hit, hitBoss ? &bossHit : nullptr))
         {
             ShatterBullet(flight.bullet, false);

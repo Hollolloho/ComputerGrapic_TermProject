@@ -116,6 +116,7 @@ public:
     }
 
 private:
+    bool FindShotModelHit(const glm::vec3& start, const glm::vec3& end, Hit& hit) const override;
     const std::vector<Collider>& InteractionColliders(std::vector<Collider>& storage) const override;
     // 한 프레임의 전투를 아래 함수들로 나누어 처리한다.
     bool UpdateDrone(float gameDeltaTime, const glm::vec3& eye);

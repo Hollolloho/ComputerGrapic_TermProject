@@ -87,6 +87,82 @@ void CombatScene::DrawDroneAimLines(const glm::mat4& viewProjection) const
     }
 }
 
+void CombatScene::DrawDebugSegment(const glm::mat4& viewProjection, const glm::vec3& start,
+                                   const glm::vec3& end, const glm::vec3& color) const
+{
+    const auto delta = end - start;
+    const float length = glm::length(delta);
+    if (length < .001f)
+        return;
+
+    const auto forward = delta / length;
+    const glm::vec3 reference = std::abs(forward.y) < .95f ? glm::vec3(0, 1, 0) : glm::vec3(1, 0, 0);
+    const auto right = glm::normalize(glm::cross(reference, forward));
+    const auto up = glm::cross(forward, right);
+
+    // 기존 큐브를 얇게 늘려 Release에서도 GL 라인 두께에 의존하지 않는다.
+    glm::mat4 model(1);
+    model[0] = glm::vec4(right * .004f, 0);
+    model[1] = glm::vec4(up * .004f, 0);
+    model[2] = glm::vec4(delta, 0);
+    model[3] = glm::vec4((start + end) * .5f, 1);
+    const auto transform = viewProjection * model;
+    glUniformMatrix4fv(transformLocation, 1, GL_FALSE, glm::value_ptr(transform));
+    glUniform3fv(colorLocation, 1, glm::value_ptr(color));
+    glDrawArrays(GL_TRIANGLES, 0, 36);
+}
+
+void CombatScene::DrawShotDebug(const glm::mat4& viewProjection) const
+{
+    if (!shotDebug || !Inventory().Armed() || BattleResult() != combat::EncounterResult::Running)
+        return;
+
+    const auto path = AimShot(PlayerForward());
+    const glm::vec3 sightColor(.1f, .95f, 1.f);
+    const glm::vec3 muzzleColor(1.f, .42f, .06f);
+    const auto pointMarker = [&](const glm::vec3& point, const glm::vec3& color)
+    {
+        const float distance = glm::length(point - path.eye);
+        const glm::vec3 halfSize(std::clamp(distance * .009f, .007f, .11f));
+        DrawBox(viewProjection, point - halfSize, point + halfSize, color);
+    };
+
+    glDepthMask(GL_FALSE);
+    const auto sightDelta = path.target - path.eye;
+    const float sightLength = glm::length(sightDelta);
+    if (sightLength > .03f)
+    {
+        const auto sightDirection = sightDelta / sightLength;
+        const auto sightEnd = path.target - sightDirection * .02f;
+        DrawDebugSegment(viewProjection, path.eye + sightDirection * .15f, sightEnd, sightColor);
+        pointMarker(sightEnd, sightColor);
+    }
+
+    if (path.canSpawn)
+    {
+        combat::Hit hit;
+        glm::vec3 end = path.target;
+        if (activeBattle->FindShotHit(path.muzzle, path.target, hit))
+            end = hit.position;
+        const auto delta = end - path.muzzle;
+        const float length = glm::length(delta);
+        if (length > .001f)
+        {
+            end = path.muzzle + delta * (std::max(0.f, length - .015f) / length);
+            DrawDebugSegment(viewProjection, path.muzzle, end, muzzleColor);
+            if (glm::distance(end, path.target) > .04f)
+                pointMarker(end, muzzleColor);
+        }
+    }
+    else
+    {
+        // 포구가 이미 벽을 넘은 경우 벽의 가까운 면에 차단 위치만 표시한다.
+        const auto front = glm::mix(path.blockedPoint, path.eye, .02f);
+        pointMarker(front, muzzleColor);
+    }
+    glDepthMask(GL_TRUE);
+}
+
 void CombatScene::DrawCollisionBoxes(const glm::mat4& viewProjection) const
 {
     if (IsCoreMode() || IsBossMode()) return;
@@ -241,6 +317,7 @@ void CombatScene::Draw(int width, int height,
     glBindVertexArray(vao);
     DrawCollisionBoxes(scene);
     DrawWeaponFragments(scene);
+    DrawShotDebug(scene);
     glBindVertexArray(0);
     glUseProgram(0);
     for (const auto& drop : Inventory().Drops())

@@ -22,7 +22,8 @@ public:
     virtual void Update(float realDeltaTime, float gameDeltaTime, const glm::vec3& eye,
                         const glm::vec3& forward) = 0;
 
-    bool Fire(const glm::vec3& eye, const glm::vec3& direction);
+    bool Fire(const glm::vec3& origin, const glm::vec3& direction);
+    bool FindShotHit(const glm::vec3& start, const glm::vec3& end, Hit& hit) const;
     bool DropWeapon(const glm::vec3& eye, const glm::vec3& direction);
     bool Interact(const glm::vec3& eye, const glm::vec3& direction);
     WeaponInteraction InteractionHint(const glm::vec3& eye, const glm::vec3& direction) const;
@@ -43,6 +44,7 @@ public:
     const std::vector<CrystalMote>& TrailMotes() const { return trailMotes; }
 
 protected:
+    virtual bool FindShotModelHit(const glm::vec3&, const glm::vec3&, Hit&) const { return false; }
     void ResetCombat();
     void RollPistolDrop(const glm::vec3& position);
     void UpdateShotCooldown(float realDeltaTime);

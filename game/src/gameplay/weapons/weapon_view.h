@@ -9,8 +9,9 @@
 
 namespace aegis
 {
+struct PlayerView;
 
-// Camera-local viewmodel only; gameplay bullet origin stays in the camera.
+// 1인칭 총 모델과 화면에 보이는 총구의 월드 위치를 관리한다.
 class WeaponView
 {
 public:
@@ -22,6 +23,7 @@ public:
     void OnShot();
     void Update(double realDeltaTime, float strafeAmount = 0.f);
     void Draw(float aspect) const;
+    glm::vec3 MuzzleWorld(const PlayerView& player) const;
     void DrawWorld(const glm::mat4& projection, const glm::mat4& view, const glm::vec3& position,
                    float rotYDegrees = 90) const;
     void Clear();
@@ -32,6 +34,7 @@ public:
     }
 
 private:
+    glm::mat4 ViewmodelTransform() const;
     void DrawMeshes(const glm::mat4& projection, const glm::mat4& mount, float glow) const;
     AtlasModel atlas;
     float recoil{};

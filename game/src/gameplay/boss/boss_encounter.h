@@ -64,6 +64,7 @@ public:
     }
 
 private:
+    bool FindShotModelHit(const glm::vec3& start, const glm::vec3& end, Hit& hit) const override;
     const std::vector<Collider>& InteractionColliders(std::vector<Collider>& storage) const override;
     void UpdatePlayerBullets(float gameDeltaTime);
     void UpdateEnemyBullets(float gameDeltaTime, const glm::vec3& eye, const glm::vec3& forward);

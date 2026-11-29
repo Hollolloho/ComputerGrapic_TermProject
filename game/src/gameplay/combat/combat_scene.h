@@ -91,6 +91,7 @@ public:
     void CarryPlayer(int health, const combat::WeaponInventory& inventory, const PlayerView& view);
 
     void PopulateHud(UiPage& page) const;
+    void ToggleShotDebug() { shotDebug = !shotDebug; }
 
     bool DeathStarted() const
     {
@@ -189,6 +190,12 @@ private:
     void BeginCombatMap();
     void UpdateBattle(double realDeltaTime, double gameDeltaTime);
     void UpdateVisualEffects(double realDeltaTime, double gameDeltaTime, float strafeAmount);
+    struct ShotPath
+    {
+        glm::vec3 eye, target, muzzle, blockedPoint;
+        bool canSpawn{};
+    };
+    ShotPath AimShot(const glm::vec3& direction) const;
     bool Fire(const glm::vec3& direction);
     glm::vec3 CameraRoot() const;
 
@@ -209,6 +216,9 @@ private:
 
     void ToggleBossCover();
     void DrawEnemies(const glm::mat4& viewProjection) const;
+    void DrawShotDebug(const glm::mat4& viewProjection) const;
+    void DrawDebugSegment(const glm::mat4& viewProjection, const glm::vec3& start,
+                          const glm::vec3& end, const glm::vec3& color) const;
     void DrawDroneAimLines(const glm::mat4& viewProjection) const;
     void DrawCollisionBoxes(const glm::mat4& viewProjection) const;
     void DrawBullets(const glm::mat4& projection, const glm::mat4& view) const;
@@ -237,6 +247,7 @@ private:
                  const glm::vec3& color) const;
     combat::CombatTime time;
     bool forceNormal{};
+    bool shotDebug{};
     bool movementTimeAvailable{};
     double movementScale{0.05};
     combat::CombatFeedback feedback;

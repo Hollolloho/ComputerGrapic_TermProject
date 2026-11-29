@@ -143,6 +143,11 @@ void BossEncounter::Update(float realDeltaTime, float gameDeltaTime, const glm::
     }
 }
 
+bool BossEncounter::FindShotModelHit(const glm::vec3& start, const glm::vec3& end, Hit& hit) const
+{
+    return FindBossHit(start, end, pose, phase == BossPhase::Exposed, hit);
+}
+
 void BossEncounter::UpdatePlayerBullets(float gameDeltaTime)
 {
     for (auto& flight : playerFlights)
@@ -154,7 +159,7 @@ void BossEncounter::UpdatePlayerBullets(float gameDeltaTime)
         const auto end = start + bullet.velocity * gameDeltaTime;
         Hit hit, bossHit;
         bool found = FindFirstHit(bullet.position, end, walls, hit);
-        if (FindBossHit(bullet.position, end, pose, phase == BossPhase::Exposed, bossHit) &&
+        if (FindShotModelHit(start, end, bossHit) &&
             (!found || bossHit.fraction < hit.fraction))
         {
             hit = bossHit;
