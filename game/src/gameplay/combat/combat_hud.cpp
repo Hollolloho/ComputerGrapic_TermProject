@@ -40,7 +40,7 @@ void CombatScene::PopulateHud(UiPage& page) const
                       std::to_wstring(inventory.Capacity()) + L"\n";
         if (DeathStarted() || result != combat::EncounterResult::Running)
             page.status += L"사격 중지";
-        else if (time.CanFire())
+        else if (CanFire())
             page.status += L"사격 가능";
         else
             page.status += L"사격 대기";

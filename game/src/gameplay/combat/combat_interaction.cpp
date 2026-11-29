@@ -46,9 +46,14 @@ ShotPath CombatScene::BuildShotDebug(const glm::vec3& direction) const
     return path;
 }
 
+bool CombatScene::CanFire() const
+{
+    return time.CanFire() && Inventory().Armed() && activeBattle->CanFire();
+}
+
 bool CombatScene::Fire(const glm::vec3& direction)
 {
-    if (!time.CanFire() || !Inventory().Armed())
+    if (!CanFire())
     {
         return false;
     }

@@ -179,6 +179,7 @@ private:
     void UpdateVisualEffects(double realDeltaTime, double gameDeltaTime, float strafeAmount);
     ShotPath AimShot(const glm::vec3& direction) const;
     ShotPath BuildShotDebug(const glm::vec3& direction) const;
+    bool CanFire() const;
     bool Fire(const glm::vec3& direction);
     glm::vec3 CameraRoot() const;
 

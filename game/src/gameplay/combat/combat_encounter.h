@@ -22,6 +22,7 @@ public:
     virtual void Update(float realDeltaTime, float gameDeltaTime, const glm::vec3& eye,
                         const glm::vec3& forward) = 0;
 
+    bool CanFire() const;
     bool Fire(const glm::vec3& origin, const glm::vec3& direction);
     bool FindShotHit(const glm::vec3& start, const glm::vec3& end, Hit& hit) const;
     bool DropWeapon(const glm::vec3& eye, const glm::vec3& direction);

@@ -170,10 +170,17 @@ bool CombatEncounter::FindShotHit(const glm::vec3& start, const glm::vec3& end, 
     return hitCollider;
 }
 
+bool CombatEncounter::CanFire() const
+{
+    return result == EncounterResult::Running &&
+           inventory.Rounds() > 0 &&
+           playerCooldown <= 0 &&
+           playerFlights.size() < 64;
+}
+
 bool CombatEncounter::Fire(const glm::vec3& origin, const glm::vec3& direction)
 {
-    if (result != EncounterResult::Running || inventory.Rounds() <= 0 || playerCooldown > 0 ||
-        playerFlights.size() >= 64)
+    if (!CanFire())
     {
         return false;
     }
