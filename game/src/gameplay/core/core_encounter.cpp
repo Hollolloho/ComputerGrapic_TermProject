@@ -180,10 +180,7 @@ void CoreEncounter::UpdatePlayerBullets(float dt)
                 if (hit.objectId == WeaponId(i)) drones[i].Disarm();
                 if (hit.objectId == BodyId(i))
                 {
-                    const auto point = drones[i].Position();
-                    inventory.SpawnAmmo({point.x, 0.16f, point.z});
-                    if (drones[i].Armed())
-                        inventory.SpawnDrop({drones[i].Muzzle().x, 0.12f, drones[i].Muzzle().z});
+                    RollPistolDrop(drones[i].Position());
                     drones[i].Destroy();
                 }
             }
@@ -192,9 +189,7 @@ void CoreEncounter::UpdatePlayerBullets(float dt)
                 const bool bodyHit = hit.objectId == BodyId(i + drones.size());
                 if (bodyHit || hit.objectId == WeaponId(i + drones.size()))
                 {
-                    inventory.SpawnAmmo(turrets[i].Position() + glm::vec3(0, 0.16f, 0));
-                    if (bodyHit && turrets[i].Armed())
-                        inventory.SpawnDrop(turrets[i].Position() + glm::vec3(0, 0.12f, 0.9f));
+                    RollPistolDrop(turrets[i].Position() + glm::vec3(0, 0, 0.9f));
                     turrets[i].Destroy();
                 }
             }

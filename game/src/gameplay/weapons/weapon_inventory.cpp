@@ -3,7 +3,6 @@
 #include "main/GameMath.h"
 #include <cmath>
 #include <glm/geometric.hpp>
-#include <glm/vec2.hpp>
 
 namespace aegis::combat
 {
@@ -21,30 +20,14 @@ void WeaponInventory::Reset()
     equipped = 1;
     nextId = 2;
     drops.clear();
-    ammoDrops.clear();
     rounds = MagazineSize;
     breaks = pickups = 0;
 }
 
-void WeaponInventory::SpawnAmmo(const glm::vec3& position)
+void WeaponInventory::SpendRound()
 {
-    ammoDrops.push_back(position);
-}
-
-void WeaponInventory::CollectAmmo(const glm::vec3& eye, const std::vector<Collider>& obstacles)
-{
-    if (!NeedsAmmo())
-        return;
-    for (std::size_t i = 0; i < ammoDrops.size(); ++i)
-    {
-        const auto& drop = ammoDrops[i];
-        const glm::vec2 distance(eye.x - drop.x, eye.z - drop.z);
-        if (glm::dot(distance, distance) > 0.85f * 0.85f || IsBlocked(eye, drop, obstacles))
-            continue;
-        ammoDrops.erase(ammoDrops.begin() + i);
-        ++rounds;
-        return;
-    }
+    if (rounds > 0 && --rounds == 0)
+        Break(equipped);
 }
 
 bool WeaponInventory::Break(ObjectId sourceId)

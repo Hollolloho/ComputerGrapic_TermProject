@@ -1,6 +1,7 @@
 #include "combat_encounter.h"
 #include <algorithm>
 #include <cmath>
+#include <random>
 
 namespace aegis::combat
 {
@@ -31,10 +32,18 @@ void CombatEncounter::CarryPlayer(int previousHealth, const WeaponInventory& pre
     inventory = previousInventory;
 }
 
-void CombatEncounter::CollectAmmo(const glm::vec3& eye, const std::vector<Collider>& walls)
+void CombatEncounter::PlacePistol(const glm::vec3& position)
 {
-    if (result != EncounterResult::Failed)
-        inventory.CollectAmmo(eye, walls);
+    inventory.SpawnDrop(position);
+}
+
+void CombatEncounter::RollPistolDrop(const glm::vec3& position)
+{
+    static std::mt19937 random(std::random_device{}());
+    std::uniform_int_distribution<int> percent(1, 100);
+    const int DropChancePercent = 35;
+    if (percent(random) <= DropChancePercent)
+        PlacePistol({position.x, 0.12f, position.z});
 }
 
 void CombatEncounter::UpdateShotCooldown(float realDeltaTime)

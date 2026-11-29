@@ -80,6 +80,7 @@ public:
 
     void SetBossMode(bool enabled);
     void SetCoreMode();
+    void PlaceStagePistols();
     bool IsCoreMode() const { return activeBattle == &core; }
     const combat::CoreEncounter& CoreState() const { return core; }
 

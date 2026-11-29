@@ -24,12 +24,8 @@ class WeaponInventory
 public:
     void Reset();
     int Rounds() const { return rounds; }
-    bool NeedsAmmo() const { return Armed() && rounds < MagazineSize; }
     int Capacity() const { return MagazineSize; }
-    void SpendRound() { --rounds; }
-    void SpawnAmmo(const glm::vec3& position);
-    void CollectAmmo(const glm::vec3& eye, const std::vector<Collider>& obstacles);
-    const std::vector<glm::vec3>& AmmoDrops() const { return ammoDrops; }
+    void SpendRound();
 
     bool Armed() const
     {
@@ -75,7 +71,6 @@ private:
                          const std::vector<Collider>& obstacles, Hit& hit) const;
     static const int MagazineSize = 4;
     int rounds{MagazineSize};
-    std::vector<glm::vec3> ammoDrops;
     ObjectId equipped{1}, nextId{2};
     std::vector<DroppedWeapon> drops;
     int breaks{};

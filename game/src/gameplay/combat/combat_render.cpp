@@ -243,14 +243,6 @@ void CombatScene::Draw(int width, int height,
     DrawWeaponFragments(scene);
     glBindVertexArray(0);
     glUseProgram(0);
-    for (const auto& point : Inventory().AmmoDrops())
-    {
-        combat::Bullet pickup;
-        pickup.position = point;
-        pickup.velocity = {0, 1, 0};
-        pickup.active = true;
-        bulletView.Draw(projection, view, pickup, {0.45f, 0.95f, 1.f}, 0.07f);
-    }
     for (const auto& drop : Inventory().Drops())
     {
         weapon.DrawWorld(projection, view, drop.position);

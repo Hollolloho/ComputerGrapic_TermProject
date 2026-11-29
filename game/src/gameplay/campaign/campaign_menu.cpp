@@ -141,7 +141,7 @@ UiPage CampaignMenu::Page(const CampaignFlow& flow) const
         page.body = L"WASD 이동 · 마우스 시점 · 좌클릭 사격\n"
                     L"정지 5% · 실제 이동량에 따라 시간 진행\n"
                     L"사격 후 0.25초 정상 진행 · Shift 정상 진행\n"
-                    L"권총 4발 · 수정탄에 접근해 획득 · 빈손에서 E 무기 회수\n"
+                    L"권총 4발 · 마지막 발을 쏘면 파손 · 빈손에서 E 무기 회수\n"
                     L"G 내려놓기 · R 처음부터 다시 시작 · Esc 일시정지\n"
                     L"구역 확보 후 문 앞에서 E · 열린 문 통과\n"
                     L"E 분석 · 드래그 공전 · 휠 확대 · E/Esc 닫기";

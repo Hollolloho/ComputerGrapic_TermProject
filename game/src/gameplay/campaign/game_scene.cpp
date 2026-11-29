@@ -33,6 +33,7 @@ void GameScene::Update(double realDeltaTime, double baseGameDeltaTime, float str
         const int health = combatScene.PlayerHealth();
         LoadStage(true);
         combatScene.CarryPlayer(health, inventory, view);
+        combatScene.PlaceStagePistols();
     }
 }
 
@@ -75,6 +76,8 @@ void GameScene::LoadStage(bool continuing)
         combatScene.SetCoreMode();
         break;
     }
+    if (!continuing)
+        combatScene.PlaceStagePistols();
     environment.SetEntryCamera();
 }
 

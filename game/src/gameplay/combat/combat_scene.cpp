@@ -144,8 +144,6 @@ void CombatScene::UpdateBattle(double realDeltaTime, double gameDeltaTime)
     const float realTime = static_cast<float>(realDeltaTime);
     const float gameTime = static_cast<float>(gameDeltaTime);
     activeBattle->Update(realTime, gameTime, PlayerEye(), PlayerForward());
-    if (!Inventory().AmmoDrops().empty() && Inventory().NeedsAmmo())
-        activeBattle->CollectAmmo(PlayerEye(), PlayerObstacles());
 }
 
 void CombatScene::UpdateVisualEffects(double realDeltaTime, double gameDeltaTime, float strafeAmount)

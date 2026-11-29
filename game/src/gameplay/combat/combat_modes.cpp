@@ -160,6 +160,41 @@ void CombatScene::SetCoreMode()
     Reset();
 }
 
+void CombatScene::PlaceStagePistols()
+{
+    if (!combatMapMode)
+        return;
+
+    // 드롭 운과 이전 방의 잔탄에 관계없이 각 구역을 공략할 탄을 확보한다.
+    const float floorHeight = 0.12f;
+    if (IsCoreMode())
+    {
+        // 호위 10기와 코어 유효타 10회에 20발, 예비로 4발을 둔다.
+        activeBattle->PlacePistol({7.1f, floorHeight, -49.15f});
+        activeBattle->PlacePistol({8.5f, floorHeight, -49.15f});
+        activeBattle->PlacePistol({7.1f, floorHeight, -50.15f});
+        activeBattle->PlacePistol({8.5f, floorHeight, -50.15f});
+        activeBattle->PlacePistol({6.4f, floorHeight, -51.f});
+        activeBattle->PlacePistol({9.15f, floorHeight, -51.f});
+    }
+    else if (maintenanceMode)
+    {
+        activeBattle->PlacePistol({2.1f, floorHeight, -32.5f});
+        activeBattle->PlacePistol({2.9f, floorHeight, -34.4f});
+    }
+    else if (interlockMode)
+    {
+        activeBattle->PlacePistol({-1.1f, floorHeight, -19.6f});
+        activeBattle->PlacePistol({1.3f, floorHeight, -19.4f});
+        activeBattle->PlacePistol({-2.1f, floorHeight, -21.f});
+        activeBattle->PlacePistol({2.3f, floorHeight, -21.1f});
+    }
+    else
+    {
+        activeBattle->PlacePistol({-1.25f, floorHeight, -3.4f});
+    }
+}
+
 glm::vec3 CombatScene::CameraRoot() const
 {
     if (IsCoreMode()) return combat::CoreEncounter::PlayerRoot();

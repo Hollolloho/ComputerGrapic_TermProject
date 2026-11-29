@@ -303,15 +303,13 @@ void CombatScene::PopulateHud(UiPage& page) const
     const auto& inventory = Inventory();
     const auto result = BattleResult();
     page.health = PlayerHealth();
-    page.status = L"무기 없음\n재무장 필요";
+    page.status = L"무기 없음\n권총 회수 필요";
     if (inventory.Armed())
     {
         page.status = L"CW-01C  " + std::to_wstring(inventory.Rounds()) + L" / " +
                       std::to_wstring(inventory.Capacity()) + L"\n";
         if (DeathStarted() || result != combat::EncounterResult::Running)
             page.status += L"사격 중지";
-        else if (inventory.Rounds() == 0)
-            page.status += L"탄약 없음";
         else if (time.CanFire())
             page.status += L"사격 가능";
         else

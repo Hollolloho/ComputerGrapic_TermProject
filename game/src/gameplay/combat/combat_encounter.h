@@ -31,7 +31,7 @@ public:
     int Health() const { return health; }
     void RecoverAfterClear();
     void CarryPlayer(int previousHealth, const WeaponInventory& previousInventory);
-    void CollectAmmo(const glm::vec3& eye, const std::vector<Collider>& walls);
+    void PlacePistol(const glm::vec3& position);
     int PlayerShots() const { return playerShots; }
     int EnemyShots() const { return enemyShots; }
     float DamageFlash() const { return damageFlash; }
@@ -44,6 +44,7 @@ public:
 
 protected:
     void ResetCombat();
+    void RollPistolDrop(const glm::vec3& position);
     void UpdateShotCooldown(float realDeltaTime);
     void UpdateBulletEffects(float gameDeltaTime);
     bool AdvanceFlight(Flight& flight, float gameDeltaTime, const std::vector<Collider>& walls,
