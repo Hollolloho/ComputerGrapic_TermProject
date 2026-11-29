@@ -95,7 +95,7 @@ void CombatView::Update(double realDeltaTime, double gameDeltaTime, float strafe
     {
         drone.UpdateRotor(gameDeltaTime);
     }
-    weapon.Update(realDeltaTime, strafeAmount);
+    weapon.Update(realDeltaTime, gameDeltaTime, strafeAmount);
 }
 
 glm::vec3 CombatView::MuzzleWorld(const PlayerView& player) const
@@ -103,9 +103,9 @@ glm::vec3 CombatView::MuzzleWorld(const PlayerView& player) const
     return weapon.MuzzleWorld(player);
 }
 
-void CombatView::OnShot()
+void CombatView::OnShot(const glm::vec3& muzzle, const glm::vec3& direction)
 {
-    weapon.OnShot();
+    weapon.OnShot(muzzle, direction);
 }
 
 void CombatView::DrawEnemies(const glm::mat4& viewProjection, const CombatViewState& state) const
@@ -423,9 +423,14 @@ void CombatView::Draw(int width, int height, const CombatViewState& state,
     if (state.stage == CampaignStage::Interlock && !deathStarted)
         midbossView.DrawBeam(scene, eye, midboss);
     bulletView.DrawTrails(projection, view, eye, state.battle);
+    if (!deathStarted)
+    {
+        // 마지막 발로 총이 파손되면 발사 위치에서 섬광을 그린다.
+        weapon.DrawWorldEffects(projection, view, !inventory.Armed());
+    }
     if (inventory.Armed())
     {
-        weapon.Draw(static_cast<float>(width) / height);
+        weapon.Draw(static_cast<float>(width) / height, !deathStarted);
     }
     // Crisp centre crosshair drawn in framebuffer pixels.
     glEnable(GL_SCISSOR_TEST);

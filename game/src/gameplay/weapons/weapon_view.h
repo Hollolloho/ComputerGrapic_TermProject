@@ -1,5 +1,6 @@
 #pragma once
 
+#include "gameplay/effects/muzzle_effect.h"
 #include "gameplay/rendering/atlas_model.h"
 #include <glm/mat4x4.hpp>
 #include <glm/vec3.hpp>
@@ -20,9 +21,10 @@ public:
     WeaponView& operator=(const WeaponView&) = delete;
     bool Init(const std::filesystem::path& projectDirectory);
     void Reset();
-    void OnShot();
-    void Update(double realDeltaTime, float strafeAmount = 0.f);
-    void Draw(float aspect) const;
+    void OnShot(const glm::vec3& muzzle, const glm::vec3& direction);
+    void Update(double realDeltaTime, double gameDeltaTime, float strafeAmount);
+    void Draw(float aspect, bool showFlash) const;
+    void DrawWorldEffects(const glm::mat4& projection, const glm::mat4& view, bool showFlash) const;
     glm::vec3 MuzzleWorld(const PlayerView& player) const;
     void DrawWorld(const glm::mat4& projection, const glm::mat4& view, const glm::vec3& position,
                    float rotYDegrees = 90) const;
@@ -37,6 +39,7 @@ private:
     glm::mat4 ViewmodelTransform() const;
     void DrawMeshes(const glm::mat4& projection, const glm::mat4& mount, float glow) const;
     AtlasModel atlas;
+    MuzzleEffect muzzleEffect;
     float recoil{};
     float tiltZ{};
     int shotCount{};

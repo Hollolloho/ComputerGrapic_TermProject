@@ -63,6 +63,10 @@
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\midboss_laser.vert" TargetPath="shaders\midboss_laser.vert" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\midboss_laser.frag" TargetPath="shaders\midboss_laser.frag" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\death_effect.vert" TargetPath="shaders\death_effect.vert" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\effects\muzzle\flash-warm.png" TargetPath="asset\effects\muzzle\flash-warm.png" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\effects\muzzle\smoke.png" TargetPath="asset\effects\muzzle\smoke.png" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\muzzle_effect.vert" TargetPath="shaders\muzzle_effect.vert" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\muzzle_effect.frag" TargetPath="shaders\muzzle_effect.frag" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\drone.frag" TargetPath="shaders\drone.frag" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\drone.vert" TargetPath="shaders\drone.vert" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\mesh.frag" TargetPath="shaders\mesh.frag" />

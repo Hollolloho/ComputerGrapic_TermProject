@@ -29,7 +29,8 @@ bool WeaponView::Init(const std::filesystem::path& root)
         textures[i] = {t.name, t.file, t.srgb};
     }
     Reset();
-    return atlas.Init(root, root / "asset/cw01c/runtime", parts, textures, weapon_asset::emissionMultiplier);
+    return atlas.Init(root, root / "asset/cw01c/runtime", parts, textures, weapon_asset::emissionMultiplier) &&
+           muzzleEffect.Init(root);
 }
 
 void WeaponView::Reset()
@@ -37,15 +38,17 @@ void WeaponView::Reset()
     recoil = 0;
     tiltZ = 0.f;
     shotCount = 0;
+    muzzleEffect.Reset();
 }
 
-void WeaponView::OnShot()
+void WeaponView::OnShot(const glm::vec3& muzzle, const glm::vec3& direction)
 {
     recoil = 1;
     ++shotCount;
+    muzzleEffect.OnShot(muzzle, direction);
 }
 
-void WeaponView::Update(double realDeltaTime, float strafeAmount)
+void WeaponView::Update(double realDeltaTime, double gameDeltaTime, float strafeAmount)
 {
     if (std::isfinite(realDeltaTime) && realDeltaTime >= 0)
     {
@@ -54,6 +57,7 @@ void WeaponView::Update(double realDeltaTime, float strafeAmount)
         const float follow = 1.f - std::exp(-12.f * static_cast<float>(realDeltaTime));
         tiltZ += (targetTiltZ - tiltZ) * follow;
     }
+    muzzleEffect.Update(static_cast<float>(realDeltaTime), static_cast<float>(gameDeltaTime));
 }
 
 glm::mat4 WeaponView::ViewmodelTransform() const
@@ -76,7 +80,7 @@ glm::vec3 WeaponView::MuzzleWorld(const PlayerView& player) const
     return glm::vec3(glm::inverse(player.ViewMatrix()) * muzzle);
 }
 
-void WeaponView::Draw(float aspect) const
+void WeaponView::Draw(float aspect, bool showFlash) const
 {
     if (aspect <= 0)
         return;
@@ -85,7 +89,19 @@ void WeaponView::Draw(float aspect) const
     glClear(GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
     glDepthMask(GL_TRUE);
-    DrawMeshes(projection, ViewmodelTransform(), recoil);
+    const auto mount = ViewmodelTransform();
+    DrawMeshes(projection, mount, recoil);
+    if (showFlash)
+    {
+        // 포구 바로 앞에 섬광을 그려 총 모델의 깊이에 가리지 않게 한다.
+        const auto center = glm::vec3(mount * glm::vec4(MuzzleInModel + glm::vec3(0, 0, .017f), 1));
+        muzzleEffect.DrawFlash(projection, center, glm::vec3(mount[2]));
+    }
+}
+
+void WeaponView::DrawWorldEffects(const glm::mat4& projection, const glm::mat4& view, bool showFlash) const
+{
+    muzzleEffect.DrawWorld(projection, view, showFlash);
 }
 
 void WeaponView::DrawWorld(const glm::mat4& projection, const glm::mat4& view, const glm::vec3& position,
@@ -109,6 +125,7 @@ void WeaponView::DrawMeshes(const glm::mat4& projection, const glm::mat4& mount,
 void WeaponView::Clear()
 {
     atlas.Clear();
+    muzzleEffect.Clear();
     Reset();
 }
 } // namespace aegis

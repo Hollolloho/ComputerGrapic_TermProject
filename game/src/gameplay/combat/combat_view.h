@@ -66,7 +66,7 @@ public:
     void Reset();
     void Update(double realDeltaTime, double gameDeltaTime, float strafeAmount, bool rotateRotor);
     glm::vec3 MuzzleWorld(const PlayerView& player) const;
-    void OnShot();
+    void OnShot(const glm::vec3& muzzle, const glm::vec3& direction);
     void Draw(int width, int height, const CombatViewState& state,
               const CampaignEnvironment* environment, const Camera* playerCamera) const;
     void Clear();
