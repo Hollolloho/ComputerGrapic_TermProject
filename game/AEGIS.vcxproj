@@ -90,6 +90,7 @@
   <ItemGroup>
     <ClInclude Include="src\gameplay\campaign\campaign_environment.h" />
     <ClCompile Include="src\gameplay\campaign\campaign_environment.cpp" />
+    <ClCompile Include="src\gameplay\campaign\campaign_stage_layout.cpp" />
     <ClCompile Include="src\gameplay\campaign\campaign_door.cpp" />
     <ClInclude Include="src\gameplay\campaign\campaign_door.h" />
     <ClInclude Include="src\gameplay\campaign\campaign_menu.h" />
@@ -144,6 +145,7 @@
     <ClInclude Include="src\gameplay\boss\boss_layout.generated.h" />
     <ClInclude Include="src\gameplay\campaign\campaign_flow.h" />
     <ClInclude Include="src\gameplay\campaign\campaign_layout.generated.h" />
+    <ClInclude Include="src\gameplay\campaign\campaign_stage_layout.h" />
     <ClInclude Include="src\gameplay\core\core_encounter.h" />
     <ClInclude Include="src\gameplay\core\core_view.h" />
     <ClInclude Include="src\gameplay\turret\turret.h" />

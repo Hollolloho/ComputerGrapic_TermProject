@@ -28,7 +28,7 @@ class CampaignEnvironment;
 class CombatScene
 {
 public:
-    CombatScene() = default;
+    CombatScene();
     CombatScene(const CombatScene&) = delete;
     CombatScene& operator=(const CombatScene&) = delete;
 
@@ -200,10 +200,7 @@ private:
     const CampaignDoor* ActiveExit() const;
     bool ExitTarget(const glm::vec3& direction) const;
     void AddClosedDoors(std::vector<combat::Collider>& walls) const;
-    std::array<CampaignDoor, 4> campaignDoors{{
-        {63000, 0.f, -18.145f}, {63001, 2.6f, -31.145f}, {63002, 7.8f, -48.345f},
-        {63003, 0.f, -.145f}
-    }};
+    std::array<CampaignDoor, 4> campaignDoors;
     combat::Collider TerminalCollider() const;
     bool TerminalTarget(const glm::vec3& direction) const;
     enum class Interaction

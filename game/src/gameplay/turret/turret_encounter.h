@@ -46,7 +46,7 @@ public:
     }
 
     bool SetDroneSpawn(const glm::vec3& point, float rotYRadians, float endZ);
-    void SetExtraDrones(std::initializer_list<ExtraDronePlacement> placements);
+    void SetExtraDrones(const std::vector<ExtraDronePlacement>& placements);
     void SetMidboss(const glm::vec3& mount, float scale) { midboss.SetMount(mount, scale); }
     void ClearMidboss() { midboss.Clear(); }
     const Midboss& MidbossState() const { return midboss; }
@@ -54,7 +54,7 @@ public:
     bool IsExtraDroneCollider(ObjectId id) const;
     void SetExitDoors(ObjectId left, ObjectId right, float distance);
     void SetTurrets(TurretType type, std::initializer_list<glm::vec3> positions, bool primary = true);
-    void SetTurrets(std::initializer_list<TurretPlacement> placements, bool primary = true);
+    void SetTurrets(const std::vector<TurretPlacement>& placements, bool primary = true);
     const std::vector<FixedTurret>& Turrets() const { return turrets; }
     int RemainingEnemies() const;
     int EnemyCount() const

@@ -116,6 +116,7 @@
   <ItemGroup>
     <ClInclude Include="src\gameplay\campaign\campaign_environment.h"><Filter>Gameplay\Campaign\Environment</Filter></ClInclude>
     <ClCompile Include="src\gameplay\campaign\campaign_environment.cpp"><Filter>Gameplay\Campaign\Environment</Filter></ClCompile>
+    <ClCompile Include="src\gameplay\campaign\campaign_stage_layout.cpp"><Filter>Gameplay\Campaign\Environment</Filter></ClCompile>
     <ClCompile Include="src\gameplay\campaign\campaign_door.cpp"><Filter>Gameplay\Campaign\Environment</Filter></ClCompile>
     <ClInclude Include="src\gameplay\campaign\campaign_door.h"><Filter>Gameplay\Campaign\Environment</Filter></ClInclude>
     <ClInclude Include="src\gameplay\campaign\campaign_menu.h"><Filter>Gameplay\Campaign\UI</Filter></ClInclude>
@@ -171,6 +172,7 @@
     <ClInclude Include="src\gameplay\boss\boss_layout.generated.h"><Filter>Gameplay\Boss</Filter></ClInclude>
     <ClInclude Include="src\gameplay\campaign\campaign_flow.h"><Filter>Gameplay\Campaign\Flow</Filter></ClInclude>
     <ClInclude Include="src\gameplay\campaign\campaign_layout.generated.h"><Filter>Gameplay\Campaign\Environment</Filter></ClInclude>
+    <ClInclude Include="src\gameplay\campaign\campaign_stage_layout.h"><Filter>Gameplay\Campaign\Environment</Filter></ClInclude>
     <ClInclude Include="src\gameplay\combat\combat.h"><Filter>Gameplay\Combat</Filter></ClInclude>
     <ClInclude Include="src\gameplay\combat\combat_feedback.h"><Filter>Gameplay\Combat</Filter></ClInclude>
     <ClInclude Include="src\combat_map\combat_map_layout.generated.h"><Filter>CombatMap</Filter></ClInclude>

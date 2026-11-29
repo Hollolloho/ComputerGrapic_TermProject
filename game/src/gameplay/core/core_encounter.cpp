@@ -2,6 +2,7 @@
 #include "main/GameMath.h"
 #include "combat_map/combat_map_layout.generated.h"
 #include "combat_map/interlock_layout.h"
+#include "gameplay/campaign/campaign_stage_layout.h"
 #include <algorithm>
 #include <cmath>
 #include <glm/geometric.hpp>
@@ -46,35 +47,41 @@ void CoreEncounter::SetEnvironment(const std::vector<Collider>& shotWalls,
 void CoreEncounter::Reset()
 {
     ResetCombat();
-    const glm::vec3 dronePositions[DroneCount] = {
-        {2.4f, 3.2f, -52.8f}, {1.9f, 4.f, -57.25f}, {3.85f, 4.7f, -60.4f},
-        {13.2f, 3.2f, -52.8f}, {13.7f, 4.f, -56.7f}, {11.6f, 4.7f, -60.6f}};
+    const auto& layout = GetCampaignStageLayout(CampaignStage::Boss);
+    const auto cameraStart = PlayerRoot();
     for (std::size_t i = 0; i < drones.size(); ++i)
     {
-        const auto& point = dronePositions[i];
-        const auto direction = PlayerRoot() - point;
+        const auto& point = layout.coreDrones[i];
+        const auto direction = cameraStart - point;
         const float rotY = std::atan2(direction.x, direction.z);
         // 코어실 드론은 제자리에서 입장 직후부터 플레이어를 조준한다.
         drones[i].SetSpawn(point, rotY, point.z);
-        drones[i].SetScale(.65f);
+        drones[i].SetScale(layout.coreDroneScale);
         drones[i].StartTracking();
     }
-    const glm::vec3 turretPositions[TurretCount] = {
-        {4.4f, 0, -59.1f}, {11.7f, 0, -57.1f},
-        {3.4f, 0, -55.75f}, {12.7f, 0, -54.25f}};
     for (std::size_t i = 0; i < turrets.size(); ++i)
     {
-        const auto& point = turretPositions[i];
-        const auto direction = PlayerRoot() - point;
+        const auto& placement = layout.coreTurrets[i];
+        const auto direction = cameraStart - placement.position;
         const float rotY = glm::degrees(std::atan2(direction.x, direction.z));
-        turrets[i].Configure(i < 2 ? TurretType::Twin : TurretType::SingleC,
-                             point, static_cast<ObjectId>(i), rotY);
+        turrets[i].Configure(placement.type, placement.position, static_cast<ObjectId>(i), rotY,
+                             placement.firstAimDelay);
     }
     phase = MagneticPhase::Dormant;
     phaseTime = 0;
     pulseChecked = false;
     coreHealth = 100;
     coreHits = 0;
+}
+
+glm::vec3 CoreEncounter::CoreCenter()
+{
+    return GetCampaignStageLayout(CampaignStage::Boss).coreCenter;
+}
+
+glm::vec3 CoreEncounter::PlayerRoot()
+{
+    return GetCampaignStageLayout(CampaignStage::Boss).cameraStart;
 }
 
 Collider CoreEncounter::CoreTarget()

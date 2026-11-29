@@ -79,7 +79,7 @@ void TurretEncounter::SetTurrets(TurretType type, std::initializer_list<glm::vec
     Reset();
 }
 
-void TurretEncounter::SetTurrets(std::initializer_list<TurretPlacement> placements, bool primary)
+void TurretEncounter::SetTurrets(const std::vector<TurretPlacement>& placements, bool primary)
 {
     primaryEnabled = primary;
     turrets.clear();
@@ -91,7 +91,7 @@ void TurretEncounter::SetTurrets(std::initializer_list<TurretPlacement> placemen
     Reset();
 }
 
-void TurretEncounter::SetExtraDrones(std::initializer_list<ExtraDronePlacement> placements)
+void TurretEncounter::SetExtraDrones(const std::vector<ExtraDronePlacement>& placements)
 {
     std::vector<DroneBehavior> configured;
     configured.reserve(placements.size());

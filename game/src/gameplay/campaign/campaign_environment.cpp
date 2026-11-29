@@ -1,6 +1,7 @@
 // 캠페인의 입구와 전투 환경을 불러오고 그린다.
 #include "campaign_environment.h"
 #include "campaign_layout.generated.h"
+#include "campaign_stage_layout.h"
 #include "gameplay/player/player_settings.h"
 #include "combat_map/terminal_layout.generated.h"
 #include <glm/gtc/matrix_transform.hpp>
@@ -32,7 +33,8 @@ bool CampaignEnvironment::Init(const std::filesystem::path& root)
 
 void CampaignEnvironment::SetEntryCamera()
 {
-    camera.SetPose(campaign_asset::playerStart, campaign_asset::playerRotYDegrees, campaign_asset::playerRotXDegrees);
+    const auto& layout = GetCampaignStageLayout(CampaignStage::Entry);
+    camera.SetPose(layout.cameraStart, layout.cameraRotYDegrees, layout.cameraRotXDegrees);
 }
 
 bool CampaignEnvironment::InitCorridor(const std::filesystem::path& projectDirectory)

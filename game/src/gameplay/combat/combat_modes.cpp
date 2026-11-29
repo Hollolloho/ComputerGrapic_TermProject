@@ -4,6 +4,7 @@
 #include "combat_map/corridor_layout.generated.h"
 #include "combat_map/interlock_layout.h"
 #include "combat_map/terminal_layout.generated.h"
+#include "gameplay/campaign/campaign_stage_layout.h"
 #include <limits>
 
 namespace aegis
@@ -19,6 +20,11 @@ std::vector<combat::Collider> CombatMapWalls()
     return walls;
 }
 } // namespace
+
+CombatScene::CombatScene()
+    : campaignDoors(CreateCampaignDoors())
+{
+}
 
 combat::EncounterResult CombatScene::BattleResult() const
 {
@@ -48,6 +54,18 @@ void CombatScene::LoadStage(CampaignStage nextStage)
         PrepareCore();
         break;
     }
+
+    if (activeBattle == &encounter)
+    {
+        const auto& layout = GetCampaignStageLayout(stage);
+        const auto& drone = layout.patrolDrone;
+        encounter.SetDroneSpawn(drone.position, drone.rotationYRadians, drone.patrolEndZ);
+        encounter.SetDroneScale(drone.scale);
+        encounter.SetExtraDrones(layout.extraDrones);
+        encounter.SetTurrets(layout.turrets);
+        if (layout.midbossScale > 0.f)
+            encounter.SetMidboss(layout.midbossMount, layout.midbossScale);
+    }
     Reset();
 }
 
@@ -56,10 +74,6 @@ void CombatScene::PrepareEntry()
     for (auto& door : campaignDoors)
         door.Reset();
     encounter.ClearMidboss();
-    encounter.SetExtraDrones({});
-    encounter.SetDroneScale(1);
-    encounter.SetTurrets(combat::TurretType::SingleC, {});
-    encounter.SetDroneSpawn({-0.65f, 1.8f, -10}, 0, -10.f);
     std::vector<combat::Collider> walls(corridor_asset::walls.begin(), corridor_asset::walls.end());
     walls.push_back(terminal_asset::collider);
     encounter.SetEnvironment(walls);
@@ -70,7 +84,6 @@ void CombatScene::PrepareEntry()
 void CombatScene::BeginCombatMap()
 {
     encounter.ClearMidboss();
-    encounter.SetExtraDrones({});
     encounter.SetExitDoors(0, 0, 0);
     encounter.SetDroneMode(true);
 }
@@ -78,16 +91,10 @@ void CombatScene::BeginCombatMap()
 void CombatScene::PrepareCorridor()
 {
     BeginCombatMap();
-    encounter.SetDroneScale(1);
     std::vector<combat::Collider> walls(combat_map_asset::walls.begin(), combat_map_asset::walls.end());
     walls.push_back(TerminalCollider());
     AddClosedDoors(walls);
     encounter.SetEnvironment(walls);
-    // 순찰 끝의 엄폐물(Cover_A02) 위로 무기까지 통과할 높이를 확보한다.
-    glm::vec3 droneStart = combat_map_asset::droneSpawn;
-    droneStart.y += 0.4f;
-    encounter.SetDroneSpawn(droneStart, glm::radians(combat_map_asset::droneRotYDegrees), -14.40f);
-    encounter.SetTurrets(combat::TurretType::SingleC, {{-1.55f, 0, -15.9f}});
 }
 
 void CombatScene::PrepareInterlock()
@@ -104,45 +111,16 @@ void CombatScene::PrepareInterlock()
     walls.push_back(TerminalCollider());
     AddClosedDoors(walls);
     encounter.SetEnvironment(walls);
-    const auto& positions = interlock_asset::drones;
-    const float scale = interlock_asset::droneScale, patrol = interlock_asset::dronePatrolOffset;
-    encounter.SetDroneSpawn(positions[0], 0, positions[0].z - patrol);
-    encounter.SetDroneScale(scale);
-    encounter.SetExtraDrones({{positions[1], 0, scale, patrol}, {positions[2], 0, scale, -patrol},
-                              {positions[3], 0, scale, patrol}});
-    // 왼쪽·오른쪽·후방 사선의 첫 조준 시점을 엇갈리게 둔다.
-    encounter.SetTurrets({
-        {combat::TurretType::SingleC, {-4.65f, 0, -27.65f}, 0.f},
-        {combat::TurretType::SingleC, {4.65f, 0, -27.15f}, 0.65f},
-        {combat::TurretType::SingleC, {0, 0, -29.4f}, 1.3f},
-        {combat::TurretType::SingleC, {2.6f, 0, -25.5f}, 0.35f}
-    });
-    encounter.SetMidboss(interlock_asset::bossMount, interlock_asset::bossScale);
 }
 
-// 정비 복도 전체에서 드론 세 대와 단포신 두 대, 쌍포신 한 대를 함께 상대한다.
 void CombatScene::PrepareMaintenance()
 {
     BeginCombatMap();
-    encounter.SetTurrets({
-        {combat::TurretType::SingleC, {6.55f, 0, -46.25f}},
-        {combat::TurretType::SingleC, {9.0f, 0, -46.25f}},
-        {combat::TurretType::Twin, {8.8f, 0, -38.7f}}
-    });
-
     std::vector<combat::Collider> walls(combat_map_asset::maintenanceWalls.begin(),
-                                        combat_map_asset::maintenanceWalls.end());
+                                      combat_map_asset::maintenanceWalls.end());
     walls.push_back(TerminalCollider());
     AddClosedDoors(walls);
     encounter.SetEnvironment(walls);
-
-    const auto& placement = combat_map_asset::friendDrones[1];
-    encounter.SetDroneSpawn(placement.position, glm::radians(placement.rotYDegrees), placement.position.z);
-    encounter.SetDroneScale(placement.scale);
-    encounter.SetExtraDrones({
-        {{3.8f, 2.3f, -37.1f}, 0.f, 0.8f},
-        {{8.9f, 2.3f, -43.2f}, 0.f, 0.8f}
-    });
 }
 
 void CombatScene::SetDroneMode(bool enabled)
@@ -178,32 +156,9 @@ void CombatScene::PrepareCore()
 void CombatScene::PlaceStagePistols()
 {
     // 드롭 운과 이전 방의 잔탄에 관계없이 각 구역을 공략할 탄을 확보한다.
-    const float floorHeight = 0.12f;
-    switch (stage)
-    {
-    case CampaignStage::Entry:
-        break;
-    case CampaignStage::Corridor:
-        activeBattle->PlacePistol({-1.25f, floorHeight, -3.4f});
-        break;
-    case CampaignStage::Interlock:
-        for (const auto& point : interlock_asset::pistols)
-            activeBattle->PlacePistol(point);
-        break;
-    case CampaignStage::Maintenance:
-        activeBattle->PlacePistol({2.1f, floorHeight, -32.5f});
-        activeBattle->PlacePistol({2.9f, floorHeight, -34.4f});
-        break;
-    case CampaignStage::Boss:
-        // 호위 10기와 코어 유효타 10회에 20발, 예비로 4발을 둔다.
-        activeBattle->PlacePistol({7.1f, floorHeight, -49.15f});
-        activeBattle->PlacePistol({8.5f, floorHeight, -49.15f});
-        activeBattle->PlacePistol({7.1f, floorHeight, -50.15f});
-        activeBattle->PlacePistol({8.5f, floorHeight, -50.15f});
-        activeBattle->PlacePistol({6.4f, floorHeight, -51.f});
-        activeBattle->PlacePistol({9.15f, floorHeight, -51.f});
-        break;
-    }
+    const auto& layout = GetCampaignStageLayout(stage);
+    for (const auto& position : layout.pistols)
+        activeBattle->PlacePistol(position);
 }
 
 glm::vec3 CombatScene::CameraRoot() const
@@ -216,19 +171,10 @@ glm::vec3 CombatScene::CameraRoot() const
         }
         return combat::BossEncounter::FiringRoot();
     }
-    switch (stage)
-    {
-    case CampaignStage::Corridor:
-        return combat_map_asset::playerStart;
-    case CampaignStage::Interlock:
-        return interlock_asset::playerStart;
-    case CampaignStage::Maintenance:
-        return combat_map_asset::maintenanceStart;
-    case CampaignStage::Boss:
-        return combat::CoreEncounter::PlayerRoot();
-    default:
-        return glm::vec3(0);
-    }
+    const auto& layout = GetCampaignStageLayout(stage);
+    if (stage == CampaignStage::Entry)
+        return layout.entryCombatCameraStart;
+    return layout.cameraStart;
 }
 
 bool CombatScene::SetPlayerView(const PlayerView& view)
@@ -309,17 +255,15 @@ std::vector<combat::Collider> CombatScene::PlayerObstacles() const
 
 int CombatScene::ExitIndex() const
 {
-    switch (stage)
-    {
-    case CampaignStage::Corridor:
-        return 0;
-    case CampaignStage::Interlock:
-        return 1;
-    case CampaignStage::Maintenance:
-        return 2;
-    default:
+    const auto exitId = GetCampaignStageLayout(stage).exit.id;
+    if (exitId == 0)
         return -1;
+    for (std::size_t i = 0; i < campaignDoors.size(); ++i)
+    {
+        if (campaignDoors[i].Collider().id == exitId)
+            return static_cast<int>(i);
     }
+    return -1;
 }
 
 const CampaignDoor* CombatScene::ActiveExit() const

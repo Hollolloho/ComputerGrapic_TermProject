@@ -41,8 +41,8 @@ public:
     const std::array<DroneBehavior, DroneCount>& Drones() const { return drones; }
     const std::array<FixedTurret, TurretCount>& Turrets() const { return turrets; }
     std::vector<Collider> PlayerObstacles() const;
-    static glm::vec3 CoreCenter() { return {7.8f, 3.15f, -56.0675f}; }
-    static glm::vec3 PlayerRoot() { return {7.8f, 0, -48.2f}; }
+    static glm::vec3 CoreCenter();
+    static glm::vec3 PlayerRoot();
     static Collider CoreTarget();
 
 private:
