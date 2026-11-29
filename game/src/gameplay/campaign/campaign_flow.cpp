@@ -23,7 +23,7 @@ bool CampaignFlow::ShowHelp()
     return true;
 }
 
-bool CampaignFlow::Advance(bool corridorSafe)
+bool CampaignFlow::Advance()
 {
     if (screen != CampaignScreen::Playing)
     {
@@ -34,17 +34,17 @@ bool CampaignFlow::Advance(bool corridorSafe)
         stage = CampaignStage::Corridor;
         return true;
     }
-    if (stage == CampaignStage::Corridor && corridorSafe)
+    if (stage == CampaignStage::Corridor)
     {
         stage = CampaignStage::Interlock;
         return true;
     }
-    if (stage == CampaignStage::Interlock && corridorSafe)
+    if (stage == CampaignStage::Interlock)
     {
         stage = CampaignStage::Maintenance;
         return true;
     }
-    if (stage == CampaignStage::Maintenance && corridorSafe)
+    if (stage == CampaignStage::Maintenance)
     {
         stage = CampaignStage::Boss;
         return true;
@@ -93,6 +93,7 @@ bool CampaignFlow::Retry()
     {
         return false;
     }
+    stage = CampaignStage::Entry;
     screen = CampaignScreen::Playing;
     return true;
 }

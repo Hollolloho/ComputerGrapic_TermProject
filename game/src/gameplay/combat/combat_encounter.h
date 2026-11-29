@@ -29,6 +29,9 @@ public:
 
     EncounterResult Result() const { return result; }
     int Health() const { return health; }
+    void RecoverAfterClear();
+    void CarryPlayer(int previousHealth, const WeaponInventory& previousInventory);
+    void CollectAmmo(const glm::vec3& eye, const std::vector<Collider>& walls);
     int PlayerShots() const { return playerShots; }
     int EnemyShots() const { return enemyShots; }
     float DamageFlash() const { return damageFlash; }
@@ -40,7 +43,7 @@ public:
     const std::vector<CrystalMote>& TrailMotes() const { return trailMotes; }
 
 protected:
-    void ResetCombat(const glm::vec3& supplyPosition);
+    void ResetCombat();
     void UpdateShotCooldown(float realDeltaTime);
     void UpdateBulletEffects(float gameDeltaTime);
     bool AdvanceFlight(Flight& flight, float gameDeltaTime, const std::vector<Collider>& walls,

@@ -18,6 +18,6 @@ public:
 private:
     AtlasModel model;
     MeshRenderer renderer;
-    std::vector<DrawMesh> room, cover, supply;
+    std::vector<DrawMesh> room, cover;
 };
 } // namespace aegis

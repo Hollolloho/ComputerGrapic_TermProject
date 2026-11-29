@@ -1,5 +1,6 @@
 #pragma once
 
+#include "campaign_door.h"
 #include "combat_map/CombatMap.h"
 #include "combat_map/corridor_layout.generated.h"
 #include "gameplay/player/player_camera.h"
@@ -16,7 +17,7 @@ public:
     void SetEntryCamera();
     void DrawEntry(int width, int height) const;
     void DrawBattle(const glm::mat4& viewProjection, const glm::vec3& eye,
-                    bool useCombatMap, float doorProgress) const;
+                    bool useCombatMap, float doorProgress, const std::array<CampaignDoor, 4>& doors) const;
     void Clear();
 
 private:

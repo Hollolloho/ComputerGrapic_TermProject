@@ -21,8 +21,7 @@ bool BossView::Init(const std::filesystem::path& root)
     return model.Init(root, root / "asset/boss_e/runtime", parts, textures, boss_asset::emission) &&
            renderer.Init(root / "shaders") &&
            LoadDrawMeshes(root / "asset/core_room/runtime/obj/core_room.obj", room) &&
-           LoadDrawMeshes(root / "asset/corridor/test_scene/cover_cabinet.obj", cover) &&
-           LoadDrawMeshes(root / "asset/props/runtime/obj/cw01c_supply_station.obj", supply);
+           LoadDrawMeshes(root / "asset/corridor/test_scene/cover_cabinet.obj", cover);
 }
 
 void BossView::Draw(const glm::mat4& projection, const glm::mat4& view, const glm::vec3& eye,
@@ -38,7 +37,6 @@ void BossView::Draw(const glm::mat4& projection, const glm::mat4& view, const gl
             p.scale);
         renderer.Draw(cover, viewProjection, matrix);
     }
-    renderer.Draw(supply, viewProjection, glm::translate(glm::mat4(1), boss_asset::supplyPosition));
     std::array<float, boss_asset::partCount> glow;
     glow.fill(1);
     const bool warning =
@@ -66,6 +64,5 @@ void BossView::Clear()
     renderer.Clear();
     ClearDrawMeshes(room);
     ClearDrawMeshes(cover);
-    ClearDrawMeshes(supply);
 }
 } // namespace aegis

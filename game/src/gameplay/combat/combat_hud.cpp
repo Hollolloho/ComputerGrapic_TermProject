@@ -126,7 +126,7 @@ void CombatScene::DrawHud(int width, int height) const
                                : core.Phase() == combat::MagneticPhase::Pulse ? "MAGNETIC PULSE / STAY IN COVER"
                                : core.CoreAlive() ? "DESTROY THE AI CORE" : "CORE DESTROYED";
         Label(magnetic, 24, height - 110, 2, {1, 0.4f, 0.2f});
-        Label("LMB FIRE  E SUPPLY  G DROP  R RETRY  ESC MENU", 24, 24, 2, {0.8f, 0.9f, 1});
+        Label("LMB FIRE  E PICK UP  G DROP  R RETRY  ESC MENU", 24, 24, 2, {0.8f, 0.9f, 1});
         return;
     }
     if (IsBossMode())
@@ -156,12 +156,12 @@ void CombatScene::DrawHud(int width, int height) const
         Label("SECTOR SAFE / ANALYSIS READY", 24, height - 165, 2, {0.2f, 1, 0.6f});
     }
     const auto armed = Inventory().Armed();
-    Label(armed ? "CW01C READY / G DROP" : "EMPTY / LOOK LEFT DOWN FOR SUPPLY", 24, height - 105, 2,
+    Label(armed ? "CW01C READY / G DROP" : "EMPTY / PICK UP A WEAPON", 24, height - 105, 2,
           armed ? glm::vec3(0.2f, 1, 0.7f) : glm::vec3(1, 0.7f, 0.2f));
     const auto hint = InteractionHint();
     if (hint != combat::WeaponInteraction::None)
     {
-        const std::string text = hint == combat::WeaponInteraction::Supply ? "E RESUPPLY" : "E PICK UP";
+        const std::string text = "E PICK UP";
         Label(text, (width - static_cast<int>(text.size()) * 12) / 2, height / 2 - 50, 2, {0.3f, 1, 0.8f});
     }
     const auto result = encounter.Result();
@@ -235,7 +235,7 @@ void CombatScene::DrawBossHud(int width, int height) const
     const int scale = width < 900 ? 2 : 3;
     Label("HP " + std::to_string(boss.Health()) + "/100", 24, height - 40, scale, {0.2f, 1, 0.7f});
     Label("CORE " + std::to_string(boss.CoreHits()) + "/3", 24, height - 75, scale, {0.3f, 0.9f, 1});
-    Label(Inventory().Armed() ? "CW01C READY" : "EMPTY / B COVER THEN E RESUPPLY", 24, height - 105, 2,
+    Label(Inventory().Armed() ? "CW01C READY" : "EMPTY / PICK UP A WEAPON", 24, height - 105, 2,
           {1, 0.8f, 0.3f});
     const char* phase = boss.Phase() == combat::BossPhase::Exposed   ? "CORE OPEN / FIRE"
                         : boss.Phase() == combat::BossPhase::Warning ? "WARNING / B TAKE COVER"
@@ -260,10 +260,8 @@ void CombatScene::DrawBossHud(int width, int height) const
               : glm::vec3(1, 0.4f, 0.2f));
     Label(bossCovered ? "COVER POSITION / B RETURN TO FIRE" : "FIRING POSITION / B TAKE COVER", 24,
           height - 135, 2, {0.7f, 0.9f, 1});
-    if (InteractionHint() == combat::WeaponInteraction::Supply)
-    {
-        Label("E RESUPPLY", width / 2 - 60, height / 2 - 50, 2, {0.3f, 1, 0.8f});
-    }
+    if (InteractionHint() == combat::WeaponInteraction::Pickup)
+        Label("E PICK UP", width / 2 - 60, height / 2 - 50, 2, {0.3f, 1, 0.8f});
     if (boss.DamageFlash() > 0)
     {
         glClearColor(0.9f, 0.05f, 0.05f, 1);
@@ -308,9 +306,12 @@ void CombatScene::PopulateHud(UiPage& page) const
     page.status = L"무기 없음\n재무장 필요";
     if (inventory.Armed())
     {
-        page.status = L"CW-01C\n";
+        page.status = L"CW-01C  " + std::to_wstring(inventory.Rounds()) + L" / " +
+                      std::to_wstring(inventory.Capacity()) + L"\n";
         if (DeathStarted() || result != combat::EncounterResult::Running)
             page.status += L"사격 중지";
+        else if (inventory.Rounds() == 0)
+            page.status += L"탄약 없음";
         else if (time.CanFire())
             page.status += L"사격 가능";
         else
@@ -349,7 +350,7 @@ void CombatScene::PopulateHud(UiPage& page) const
     {
         if (IsCoreMode())
             page.warning = L"중앙 AI 코어 파괴";
-        else if (!combatMapMode && DoorProgress() < 1)
+        else if (ActiveExit() && ActiveExit()->State() == DoorState::Opening)
             page.warning = L"출구 문 개방 중";
         else
             page.warning = L"구역 안전 확보";
@@ -470,17 +471,21 @@ void CombatScene::PopulateHud(UiPage& page) const
         page.danger = true;
         return;
     }
-    if (result != combat::EncounterResult::Failed && TerminalTarget())
+    if (ExitTarget(PlayerForward()))
+    {
+        const auto state = ActiveExit()->State();
+        if (state == DoorState::Closed)
+            page.prompt = L"E · 문 열기";
+        else if (state == DoorState::Locked)
+            page.prompt = L"구역 확보 후 개방 가능";
+    }
+    else if (result != combat::EncounterResult::Failed && TerminalTarget())
     {
         page.prompt = CanAnalyze() ? L"E · 드론 분석" : L"적과 적탄 정리 후 분석 가능";
     }
-    else if (result != combat::EncounterResult::Failed && !inventory.Armed())
+    else if (InteractionHint() == combat::WeaponInteraction::Pickup)
     {
-        const auto hint = InteractionHint();
-        if (hint == combat::WeaponInteraction::Supply)
-            page.prompt = L"E · 무기 보급";
-        else if (hint == combat::WeaponInteraction::Pickup)
-            page.prompt = L"E · 무기 회수";
+        page.prompt = L"E · 무기 회수";
     }
 }
 

@@ -1,6 +1,7 @@
 // 전투 장면의 입력, 전투 갱신과 화면 표시를 연결한다.
 #pragma once
 
+#include "gameplay/campaign/campaign_door.h"
 #include "gameplay/player/player_camera.h"
 #include "gameplay/player/player_view.h"
 #include "gameplay/turret/turret_encounter.h"
@@ -14,7 +15,6 @@
 #include "gameplay/core/core_view.h"
 #include "gameplay/turret/turret.h"
 #include "gameplay/ui/korean_ui.h"
-#include "gameplay/ui/world_signs.h"
 #include "combat_feedback.h"
 #include "gameplay/effects/destruction_effects.h"
 #include "gameplay/effects/death_view.h"
@@ -84,6 +84,10 @@ public:
     const combat::CoreEncounter& CoreState() const { return core; }
 
     combat::EncounterResult BattleResult() const;
+    int PlayerHealth() const;
+    const combat::WeaponInventory& Inventory() const;
+    bool PassedCampaignExit() const;
+    void CarryPlayer(int health, const combat::WeaponInventory& inventory, const PlayerView& view);
 
     void PopulateHud(UiPage& page) const;
 
@@ -182,7 +186,6 @@ public:
 
 private:
     void BeginCombatMap();
-    int PlayerHealth() const;
     void UpdateBattle(double realDeltaTime, double gameDeltaTime);
     void UpdateVisualEffects(double realDeltaTime, double gameDeltaTime, float strafeAmount);
     bool Fire(const glm::vec3& direction);
@@ -213,13 +216,19 @@ private:
     void DrawDamageFeedback(int width, int height) const;
     bool InitTerminal(const std::filesystem::path& root);
     glm::vec3 TerminalPosition() const;
+    int ExitIndex() const;
+    CampaignDoor* ActiveExit();
+    const CampaignDoor* ActiveExit() const;
+    bool ExitTarget(const glm::vec3& direction) const;
+    void AddClosedDoors(std::vector<combat::Collider>& walls) const;
+    std::array<CampaignDoor, 4> campaignDoors{{
+        {63000, 0.f, -18.145f}, {63001, 2.6f, -31.145f}, {63002, 7.8f, -48.345f},
+        {63003, 0.f, -.145f}
+    }};
     combat::Collider TerminalCollider() const;
-    glm::vec3 SupplyPosition() const;
-    const wchar_t* NextAreaDirection() const;
     bool TerminalTarget() const;
     bool TerminalTarget(const glm::vec3& direction) const;
     void DrawAnalysis(int width, int height) const;
-    const combat::WeaponInventory& Inventory() const;
     bool Interact(const glm::vec3& direction);
     combat::WeaponInteraction InteractionHint() const;
     void DrawHud(int width, int height) const;
@@ -232,7 +241,6 @@ private:
     combat::CombatFeedback feedback;
     combat::DestructionEffects destruction;
     DeathView deathView;
-    WorldSigns signs;
     void ObserveDestruction();
     combat::BossEncounter boss;
     BossView bossView;

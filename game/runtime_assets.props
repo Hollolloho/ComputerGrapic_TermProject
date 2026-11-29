@@ -52,7 +52,6 @@
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\entry_room\runtime\obj\entry_room.mtl" TargetPath="asset\entry_room\runtime\obj\entry_room.mtl" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\entry_room\runtime\obj\entry_room.obj" TargetPath="asset\entry_room\runtime\obj\entry_room.obj" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\props\runtime\obj\analysis_terminal.obj" TargetPath="asset\props\runtime\obj\analysis_terminal.obj" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\props\runtime\obj\cw01c_supply_station.obj" TargetPath="asset\props\runtime\obj\cw01c_supply_station.obj" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\props\runtime\obj\materials.mtl" TargetPath="asset\props\runtime\obj\materials.mtl" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\combat_map.frag" TargetPath="shaders\combat_map.frag" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\combat_map.vert" TargetPath="shaders\combat_map.vert" />

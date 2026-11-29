@@ -90,6 +90,8 @@
   <ItemGroup>
     <ClInclude Include="src\gameplay\campaign\campaign_environment.h" />
     <ClCompile Include="src\gameplay\campaign\campaign_environment.cpp" />
+    <ClCompile Include="src\gameplay\campaign\campaign_door.cpp" />
+    <ClInclude Include="src\gameplay\campaign\campaign_door.h" />
     <ClInclude Include="src\gameplay\campaign\campaign_menu.h" />
     <ClCompile Include="src\gameplay\campaign\campaign_menu.cpp" />
     <ClCompile Include="src\gameplay\campaign\game_scene_player.cpp" />

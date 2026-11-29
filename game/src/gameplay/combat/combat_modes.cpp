@@ -15,6 +15,8 @@ combat::EncounterResult CombatScene::BattleResult() const
 void CombatScene::SetCorridorMode(bool enabled)
 {
     activeBattle = &encounter;
+    for (auto& door : campaignDoors)
+        door.Reset();
     combatMapMode = false;
     interlockMode = false;
     maintenanceMode = false;
@@ -23,7 +25,6 @@ void CombatScene::SetCorridorMode(bool enabled)
     encounter.SetDroneScale(1);
     encounter.SetTurrets(combat::TurretType::SingleC, {});
     encounter.SetDroneSpawn({-0.65f, 1.8f, -10}, 0, -10.f);
-    encounter.SetSupply(combat::WeaponInventory::SupplyPosition());
     corridorMode = enabled;
     std::vector<combat::Collider> walls;
     if (enabled)
@@ -62,12 +63,12 @@ void CombatScene::SetCombatMapMode(bool enabled)
     encounter.SetDroneScale(1);
     std::vector<combat::Collider> walls(combat_map_asset::walls.begin(), combat_map_asset::walls.end());
     walls.push_back(TerminalCollider());
+    AddClosedDoors(walls);
     encounter.SetEnvironment(walls);
     // 순찰 끝의 엄폐물(Cover_A02) 위로 무기까지 통과할 높이를 확보한다.
     glm::vec3 droneStart = combat_map_asset::droneSpawn;
     droneStart.y += 0.4f;
     encounter.SetDroneSpawn(droneStart, glm::radians(combat_map_asset::droneRotYDegrees), -14.40f);
-    encounter.SetSupply(combat_map_asset::supply);
     encounter.SetTurrets(combat::TurretType::SingleC, {{-1.55f, 0, -15.9f}});
     Reset();
 }
@@ -85,6 +86,7 @@ void CombatScene::SetInterlockMode()
             walls.push_back(wall);
     }
     walls.push_back(TerminalCollider());
+    AddClosedDoors(walls);
     encounter.SetEnvironment(walls);
     const auto& positions = interlock_asset::drones;
     const float scale = interlock_asset::droneScale, patrol = interlock_asset::dronePatrolOffset;
@@ -95,7 +97,6 @@ void CombatScene::SetInterlockMode()
     encounter.SetTurrets(combat::TurretType::SingleC,
                          {{0, 0, -29.3f}, {-3.2f, 0, -27.2f}, {3.4f, 0, -27.2f}, {0, 0, -26.f}});
     encounter.SetMidboss(interlock_asset::bossMount, interlock_asset::bossScale);
-    encounter.SetSupply(SupplyPosition());
     Reset();
 }
 
@@ -113,6 +114,7 @@ void CombatScene::SetMaintenanceMode()
     std::vector<combat::Collider> walls(combat_map_asset::maintenanceWalls.begin(),
                                         combat_map_asset::maintenanceWalls.end());
     walls.push_back(TerminalCollider());
+    AddClosedDoors(walls);
     encounter.SetEnvironment(walls);
 
     const auto& placement = combat_map_asset::friendDrones[1];
@@ -122,7 +124,6 @@ void CombatScene::SetMaintenanceMode()
         {{3.8f, 2.3f, -37.1f}, 0.f, 0.8f},
         {{8.9f, 2.3f, -43.2f}, 0.f, 0.8f}
     });
-    encounter.SetSupply(SupplyPosition());
     Reset();
 }
 
@@ -208,7 +209,7 @@ PlayerView CombatScene::CurrentPlayerView() const
 void CombatScene::ToggleBossCover()
 {
     bossCovered = !bossCovered;
-    const auto target = bossCovered ? boss_asset::supplyInteraction : boss.CoreCenter();
+    const auto target = bossCovered ? CameraRoot() + glm::vec3(0, player::EyeHeight, -1) : boss.CoreCenter();
     const auto d = glm::normalize(target - (CameraRoot() + glm::vec3(0, player::EyeHeight, 0)));
     rotY = glm::degrees(std::atan2(-d.x, -d.z));
     rotX = glm::degrees(std::asin(d.y));
@@ -218,7 +219,12 @@ void CombatScene::ToggleBossCover()
 
 std::vector<combat::Collider> CombatScene::PlayerObstacles() const
 {
-    if (IsCoreMode()) return core.PlayerObstacles();
+    if (IsCoreMode())
+    {
+        auto walls = core.PlayerObstacles();
+        AddClosedDoors(walls);
+        return walls;
+    }
     if (IsBossMode())
     {
         std::vector<combat::Collider> walls(boss_asset::walls.begin(), boss_asset::walls.end());
@@ -253,18 +259,57 @@ std::vector<combat::Collider> CombatScene::PlayerObstacles() const
             body.kind = combat::HitKind::Armor;
             walls.push_back(body);
         }
+        AddClosedDoors(walls);
         return walls;
     }
     return encounter.Colliders();
 }
 
-const wchar_t* CombatScene::NextAreaDirection() const
+int CombatScene::ExitIndex() const
 {
+    if (!combatMapMode || IsCoreMode())
+        return -1;
     if (maintenanceMode)
-        return L"코어실로";
-    if (interlockMode || !combatMapMode)
-        return L"정비 복도로";
-    return L"사각방으로";
+        return 2;
+    if (interlockMode)
+        return 1;
+    return 0;
+}
+
+const CampaignDoor* CombatScene::ActiveExit() const
+{
+    const int index = ExitIndex();
+    return index < 0 ? nullptr : &campaignDoors[index];
+}
+
+CampaignDoor* CombatScene::ActiveExit()
+{
+    const int index = ExitIndex();
+    return index < 0 ? nullptr : &campaignDoors[index];
+}
+
+void CombatScene::AddClosedDoors(std::vector<combat::Collider>& walls) const
+{
+    for (const auto& door : campaignDoors)
+    {
+        const auto box = door.Collider();
+        if (box.enabled)
+            walls.push_back(box);
+    }
+}
+
+bool CombatScene::PassedCampaignExit() const
+{
+    const auto* door = ActiveExit();
+    return door && door->Passed(PlayerEye());
+}
+
+void CombatScene::CarryPlayer(int health, const combat::WeaponInventory& inventory, const PlayerView& view)
+{
+    activeBattle->CarryPlayer(health, inventory);
+    feedback.Reset(health, inventory.Breaks());
+    // 다음 방의 전투만 초기화하고 시점과 장비는 현재 상태를 넘긴다.
+    SetPlayerView(view);
 }
 
 } // namespace aegis

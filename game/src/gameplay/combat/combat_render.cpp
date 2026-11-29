@@ -215,21 +215,12 @@ void CombatScene::Draw(int width, int height,
     }
     else if (environment)
     {
-        environment->DrawBattle(scene, PlayerEye(), IsCombatMapMode(), DoorProgress());
+        environment->DrawBattle(scene, PlayerEye(), IsCombatMapMode(), DoorProgress(), campaignDoors);
     }
     if (corridorMode && activeBattle == &encounter)
     {
         terminalRenderer.Begin(PlayerEye(), {0.45f, 0.9f, 0.7f}, {1, 1, 1}, 3, 0.3f);
         terminalRenderer.Draw(terminalMeshes, scene, glm::translate(glm::mat4(1), TerminalPosition()));
-    }
-    if (showHud && combatMapMode && !IsCoreMode())
-    {
-        glm::vec3 exitSign(0.f, 2.55f, -17.5f);
-        if (interlockMode)
-            exitSign = interlock_asset::exitSign;
-        else if (maintenanceMode)
-            exitSign = glm::vec3(7.8f, 2.55f, -47.3f);
-        signs.Draw(scene, SupplyPosition(), TerminalPosition(), CanAnalyze(), NextAreaDirection(), exitSign);
     }
     DrawEnemies(scene);
     const auto& midboss = encounter.MidbossState();
@@ -250,15 +241,16 @@ void CombatScene::Draw(int width, int height,
     glBindVertexArray(vao);
     DrawCollisionBoxes(scene);
     DrawWeaponFragments(scene);
-    const auto supply = IsBossMode() ? boss_asset::supplyWeapon : SupplyPosition();
-    if (!IsBossMode())
-    {
-        DrawBox(scene, supply + glm::vec3(-0.32f, -0.5f, -0.27f),
-                supply + glm::vec3(0.32f, -0.15f, 0.27f), {0.1f, 0.55f, 0.38f});
-    }
     glBindVertexArray(0);
     glUseProgram(0);
-    weapon.DrawWorld(projection, view, supply, IsBossMode() ? 0.0f : 90.0f);
+    for (const auto& point : Inventory().AmmoDrops())
+    {
+        combat::Bullet pickup;
+        pickup.position = point;
+        pickup.velocity = {0, 1, 0};
+        pickup.active = true;
+        bulletView.Draw(projection, view, pickup, {0.45f, 0.95f, 1.f}, 0.07f);
+    }
     for (const auto& drop : Inventory().Drops())
     {
         weapon.DrawWorld(projection, view, drop.position);

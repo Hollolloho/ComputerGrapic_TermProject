@@ -25,7 +25,7 @@ class CampaignFlow
 public:
     bool Start();
     bool ShowHelp();
-    bool Advance(bool corridorSafe);
+    bool Advance();
     bool TogglePause();
     bool ObserveBattle(bool failed, bool cleared);
     bool Retry();

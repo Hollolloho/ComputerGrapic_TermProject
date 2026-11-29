@@ -83,7 +83,7 @@ bool GameFrameWork::Init()
 	WindowFocusCallback(window, glfwGetWindowAttrib(window, GLFW_FOCUSED));
 
 	std::cout << "WASD: move | mouse: aim | LMB: fire | E: use | G: drop | Shift: normal time\n"
-		"Enter: next area | R: checkpoint | Esc/Space: pause | Q: quit\n";
+		"E at unlocked door: open | R: restart campaign | Esc/Space: pause | Q: quit\n";
 	return true;
 }
 

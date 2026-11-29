@@ -112,7 +112,7 @@ UiAction CampaignMenu::SampleInput(GLFWwindow* window, bool active, const UiPage
     return selected;
 }
 
-UiPage CampaignMenu::Page(const CampaignFlow& flow, bool readyToAdvance) const
+UiPage CampaignMenu::Page(const CampaignFlow& flow) const
 {
     UiPage page;
     if (showCredits)
@@ -141,40 +141,26 @@ UiPage CampaignMenu::Page(const CampaignFlow& flow, bool readyToAdvance) const
         page.body = L"WASD 이동 · 마우스 시점 · 좌클릭 사격\n"
                     L"정지 5% · 실제 이동량에 따라 시간 진행\n"
                     L"사격 후 0.25초 정상 진행 · Shift 정상 진행\n"
-                    L"유효타에 내 총 파손 · 빈손으로 조준 + E 재무장\n"
-                    L"G 내려놓기 · R 구역 재시작 · Esc 일시정지\n"
-                    L"적·적탄 정리 후 Enter 다음 구역\n"
+                    L"권총 4발 · 수정탄에 접근해 획득 · 빈손에서 E 무기 회수\n"
+                    L"G 내려놓기 · R 처음부터 다시 시작 · Esc 일시정지\n"
+                    L"구역 확보 후 문 앞에서 E · 열린 문 통과\n"
                     L"E 분석 · 드래그 공전 · 휠 확대 · E/Esc 닫기";
         AddMenuButton(page, UiAction::Title, L"시작 화면으로", 558);
         page.footer = L"↑↓ / Tab 선택 이동 · Enter 선택 · Esc 돌아가기";
         break;
     case CampaignScreen::Paused:
         page.title = L"일시정지";
-        page.body = L"세계 시간 정지\n현재 구역을 다시 시작하면 전투와 장비가 초기화됩니다.";
+        page.body = L"다시 시작하면 안전 진입실로 돌아갑니다.";
         AddMenuButton(page, UiAction::Resume, L"계속하기", 414, 44);
-        AddMenuButton(page, UiAction::Retry, L"현재 구역 다시 시작", 466, 44);
+        AddMenuButton(page, UiAction::Retry, L"처음부터 다시 시작", 466, 44);
         AddMenuButton(page, UiAction::Title, L"시작 화면으로", 518, 44);
         AddMenuButton(page, UiAction::Quit, L"게임 종료", 570, 44);
         page.footer = L"Esc / Space 계속하기 · ↑↓ 선택 · Enter 선택";
         break;
     case CampaignScreen::Failed:
         page.title = L"임무 실패";
-        if (flow.Stage() == CampaignStage::Interlock)
-        {
-            page.body = L"다시 시도하면 사각방 입구부터 시작합니다.";
-        }
-        else if (flow.Stage() == CampaignStage::Maintenance)
-        {
-            page.body = L"다시 시도하면 정비 복도 입구부터 시작합니다.";
-        }
-        else
-        {
-            page.body =
-                flow.Stage() == CampaignStage::Boss
-                    ? L"다시 시도하면 코어실 입구부터 시작합니다."
-                    : L"다시 시도하면 첫 복도 입구부터 시작합니다.";
-        }
-        AddMenuButton(page, UiAction::Retry, L"현재 구역 다시 시작", 430);
+        page.body = L"다시 시작하면 안전 진입실로 돌아갑니다.";
+        AddMenuButton(page, UiAction::Retry, L"처음부터 다시 시작", 430);
         AddMenuButton(page, UiAction::Title, L"시작 화면으로", 494);
         AddMenuButton(page, UiAction::Quit, L"게임 종료", 558);
         page.footer = L"R 재시작 · ↑↓ 선택 · Enter 선택";
@@ -196,33 +182,6 @@ UiPage CampaignMenu::Page(const CampaignFlow& flow, bool readyToAdvance) const
             page.buttons.push_back({UiAction::Advance, L"복도로 진입", 744, 616, 232, 44, true});
             page.buttons.push_back({UiAction::Analyze, L"드론 분석", 744, 668, 232, 44, true});
             page.footer = L"↑↓ / Tab 선택 · Enter 확인";
-        }
-        else if (flow.Stage() == CampaignStage::Corridor)
-        {
-            page.title = L"01  첫 복도";
-            page.body = L"드론과 포탑을 제거하세요.";
-            if (readyToAdvance)
-                page.buttons.push_back({UiAction::Advance, L"Enter · 사각방으로", 744, 640, 232, 54, true});
-        }
-        else if (flow.Stage() == CampaignStage::Interlock)
-        {
-            page.title = L"02  사각방";
-            page.body = L"드론·포탑과 E형을 제거하세요.";
-            if (readyToAdvance)
-                page.buttons.push_back({UiAction::Advance, L"Enter · 정비 복도로", 744, 640, 232, 54, true});
-        }
-        else if (flow.Stage() == CampaignStage::Maintenance)
-        {
-            page.title = L"03  정비 복도";
-            page.body = L"복도를 확보하고 코어실로 진입하세요.";
-            if (readyToAdvance)
-                page.buttons.push_back({UiAction::Advance, L"Enter · 코어실로", 744, 640, 232, 54, true});
-        }
-
-        else
-        {
-            page.title = L"04  코어실";
-            page.body = L"중앙 AI 코어를 파괴하세요.";
         }
         break;
     }

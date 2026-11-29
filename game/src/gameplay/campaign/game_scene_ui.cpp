@@ -38,7 +38,7 @@ void GameScene::ApplyAction(UiAction action)
         LoadStage();
         break;
     case UiAction::Advance:
-        if (ReadyToAdvance() && flow.Advance(true))
+        if (flow.Stage() == CampaignStage::Entry && !AnalysisActive() && flow.Advance())
         {
             LoadStage();
         }
@@ -92,7 +92,7 @@ bool GameScene::TogglePause()
 
 UiPage GameScene::Page() const
 {
-    auto page = menu.Page(flow, ReadyToAdvance());
+    auto page = menu.Page(flow);
     if (!menu.CreditsVisible() && flow.Screen() == CampaignScreen::Playing &&
         flow.Stage() != CampaignStage::Entry)
     {

@@ -48,8 +48,7 @@ public:
     const CombatScene& Combat() const;
 
 private:
-    void LoadStage();
-    bool ReadyToAdvance() const;
+    void LoadStage(bool continuing = false);
     void ApplyAction(UiAction action);
     UiPage Page() const;
 

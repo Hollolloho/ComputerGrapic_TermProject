@@ -49,7 +49,6 @@ public:
     const Midboss& MidbossState() const { return midboss; }
     const std::vector<DroneBehavior>& ExtraDrones() const { return extraDrones; }
     bool IsExtraDroneCollider(ObjectId id) const;
-    bool SetSupply(const glm::vec3& point);
     void SetExitDoors(ObjectId left, ObjectId right, float distance);
     void SetTurrets(TurretType type, std::initializer_list<glm::vec3> positions, bool primary = true);
     void SetTurrets(std::initializer_list<TurretPlacement> placements, bool primary = true);
@@ -143,7 +142,6 @@ private:
     ObjectId leftDoor{}, rightDoor{};
     float doorDistance{};
     float doorProgress{};
-    glm::vec3 supplyPosition = WeaponInventory::SupplyPosition();
     std::vector<FixedTurret> turrets;
     bool primaryEnabled{true};
     DroneBehavior drone;

@@ -37,7 +37,7 @@ bool CombatScene::Init(const std::filesystem::path& projectDirectory)
     glEnableVertexAttribArray(0);
     glBindVertexArray(0);
     Reset();
-    if (!signs.Init(shaderDirectory) || !deathView.Init(projectDirectory) ||
+    if (!deathView.Init(projectDirectory) ||
         !weapon.Init(projectDirectory) || !bulletView.Init(projectDirectory) || !terminalRenderer.Init(shaderDirectory) ||
         !drone.Init(projectDirectory) || !InitTerminal(projectDirectory) || !bossView.Init(projectDirectory) ||
         !midbossView.Init(projectDirectory) ||
@@ -121,7 +121,16 @@ void CombatScene::Update(double realDeltaTime, double gameDeltaTime, float straf
         return;
     }
     // 충돌·피해를 먼저 처리하고, 확정된 결과로 애니메이션과 파편을 갱신한다.
+    const auto previousResult = BattleResult();
     UpdateBattle(realDeltaTime, gameDeltaTime);
+    if (previousResult != combat::EncounterResult::Cleared && BattleResult() == combat::EncounterResult::Cleared)
+        activeBattle->RecoverAfterClear();
+    if (auto* door = ActiveExit())
+    {
+        if (BattleResult() == combat::EncounterResult::Cleared)
+            door->Unlock();
+        door->Update(static_cast<float>(realDeltaTime));
+    }
     UpdateVisualEffects(realDeltaTime, gameDeltaTime, strafeAmount);
 }
 
@@ -135,6 +144,8 @@ void CombatScene::UpdateBattle(double realDeltaTime, double gameDeltaTime)
     const float realTime = static_cast<float>(realDeltaTime);
     const float gameTime = static_cast<float>(gameDeltaTime);
     activeBattle->Update(realTime, gameTime, PlayerEye(), PlayerForward());
+    if (!Inventory().AmmoDrops().empty() && Inventory().NeedsAmmo())
+        activeBattle->CollectAmmo(PlayerEye(), PlayerObstacles());
 }
 
 void CombatScene::UpdateVisualEffects(double realDeltaTime, double gameDeltaTime, float strafeAmount)
@@ -191,7 +202,6 @@ void CombatScene::Clear()
     singleModel.Clear();
     twinModel.Clear();
     ClearDrawMeshes(terminalMeshes);
-    signs.Clear();
     deathView.Clear();
     drone.Clear();
     terminalRenderer.Clear();

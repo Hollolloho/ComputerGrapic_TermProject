@@ -16,7 +16,7 @@ std::string CombatScene::StatusTitle(bool paused) const
                std::to_string(core.Health()) + " | Guards: " +
                std::to_string(core.RemainingEnemies() - (core.CoreAlive() ? 1 : 0)) +
                " | Shots: " + std::to_string(core.PlayerShots()) +
-               " | Supplies: " + std::to_string(Inventory().Supplies());
+               " | | Ammo: " + std::to_string(Inventory().Rounds());
     }
     if (IsBossMode())
     {
@@ -31,9 +31,9 @@ std::string CombatScene::StatusTitle(bool paused) const
                " | Shots: " + std::to_string(boss.PlayerShots()) +
                " | Blocked: " + std::to_string(boss.BlockedShots()) +
                " | Weapon: " + (Inventory().Armed() ? "READY" : "EMPTY") +
-               " | Supplies: " + std::to_string(Inventory().Supplies()) +
+               " | | Ammo: " + std::to_string(Inventory().Rounds()) +
                " | Cover: " + (bossCovered ? "ON" : "OFF") +
-               " | E refill / R reset / Esc menu";
+               " | E use / R restart / Esc menu";
     }
     if (analysis.Active())
     {
@@ -42,7 +42,7 @@ std::string CombatScene::StatusTitle(bool paused) const
     }
     const std::string weaponStatus = std::string(" | Weapon: ") + (Inventory().Armed() ? "READY" : "EMPTY") +
                                      " | Breaks: " + std::to_string(Inventory().Breaks()) +
-                                     " | Supplies: " + std::to_string(Inventory().Supplies()) +
+                                     " | | Ammo: " + std::to_string(Inventory().Rounds()) +
                                      " | Pickups: " + std::to_string(Inventory().Pickups()) +
                                      " | Drops: " + std::to_string(Inventory().Drops().size());
     std::string turretStatus;

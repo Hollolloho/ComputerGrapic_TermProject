@@ -59,7 +59,7 @@ void TurretEncounter::Reset()
     {
         colliders[PrimaryBodyIndex].enabled = colliders[PrimaryWeaponIndex].enabled = false;
     }
-    ResetCombat(supplyPosition);
+    ResetCombat();
     midboss.Reset();
     phase = TurretPhase::Idle;
     phaseTime = doorProgress = 0;
@@ -171,17 +171,6 @@ bool TurretEncounter::SetDroneSpawn(const glm::vec3& point, float rotYRadians, f
     {
         return false;
     }
-    Reset();
-    return true;
-}
-
-bool TurretEncounter::SetSupply(const glm::vec3& point)
-{
-    if (!IsFinite(point))
-    {
-        return false;
-    }
-    supplyPosition = point;
     Reset();
     return true;
 }
@@ -393,7 +382,8 @@ void TurretEncounter::UpdatePlayerBullets(float gameDeltaTime)
             if (hit.objectId == Midboss::CoreId && hit.kind == HitKind::Body)
             {
                 midboss.HitCore();
-                inventory.Break(flight.bullet.sourceWeaponId);
+                if (!midboss.Alive())
+                    inventory.SpawnAmmo({hit.position.x, 0.16f, hit.position.z});
                 continue;
             }
             for (std::size_t i = 0; i < turrets.size(); ++i)
@@ -402,7 +392,7 @@ void TurretEncounter::UpdatePlayerBullets(float gameDeltaTime)
                 const bool bodyHit = hit.objectId == turret.BodyTarget();
                 if (!bodyHit && hit.objectId != turret.WeaponTarget())
                     continue;
-                inventory.Break(flight.bullet.sourceWeaponId);
+                inventory.SpawnAmmo(turret.Position() + glm::vec3(0, 0.16f, 0));
                 // 포신을 직접 맞혔으면 회수 가능한 무기를 남기지 않는다.
                 if (bodyHit && turret.Armed())
                     inventory.SpawnDrop(turret.Position() + glm::vec3(0, 0.12f, 0.9f));
@@ -420,7 +410,8 @@ void TurretEncounter::UpdatePlayerBullets(float gameDeltaTime)
                 }
                 else if (hit.objectId == bodyId)
                 {
-                    inventory.Break(flight.bullet.sourceWeaponId);
+                    const auto point = extra.Position();
+                    inventory.SpawnAmmo({point.x, 0.16f, point.z});
                     if (extra.Armed())
                     {
                         const auto drop = extra.Muzzle();
@@ -443,7 +434,8 @@ void TurretEncounter::UpdatePlayerBullets(float gameDeltaTime)
             }
             else if (hit.objectId == turretId)
             {
-                inventory.Break(flight.bullet.sourceWeaponId);
+                const auto point = (colliders[PrimaryBodyIndex].minimum + colliders[PrimaryBodyIndex].maximum) * 0.5f;
+                inventory.SpawnAmmo({point.x, 0.16f, point.z});
                 if (colliders[PrimaryWeaponIndex].enabled)
                 {
                     const auto drop = droneMode ? drone.Muzzle() : glm::vec3(0.85f, 0.12f, -9.3f);

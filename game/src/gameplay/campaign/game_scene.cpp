@@ -26,6 +26,14 @@ void GameScene::Update(double realDeltaTime, double baseGameDeltaTime, float str
     const combat::EncounterResult result = combatScene.BattleResult();
     flow.ObserveBattle(result == combat::EncounterResult::Failed && !combatScene.DeathPlaying(),
                        result == combat::EncounterResult::Cleared);
+    if (result == combat::EncounterResult::Cleared && combatScene.PassedCampaignExit() && flow.Advance())
+    {
+        const auto view = combatScene.CurrentPlayerView();
+        const auto inventory = combatScene.Inventory();
+        const int health = combatScene.PlayerHealth();
+        LoadStage(true);
+        combatScene.CarryPlayer(health, inventory, view);
+    }
 }
 
 void GameScene::Reset()
@@ -44,9 +52,10 @@ void GameScene::Clear()
     menu.Clear();
 }
 
-void GameScene::LoadStage()
+void GameScene::LoadStage(bool continuing)
 {
-    ++playerSpawnRevision;
+    if (!continuing)
+        ++playerSpawnRevision;
     switch (flow.Stage())
     {
     case CampaignStage::Entry:
@@ -67,31 +76,6 @@ void GameScene::LoadStage()
         break;
     }
     environment.SetEntryCamera();
-}
-
-bool GameScene::ReadyToAdvance() const
-{
-    if (flow.Screen() != CampaignScreen::Playing || AnalysisActive())
-    {
-        return false;
-    }
-    if (flow.Stage() == CampaignStage::Entry)
-    {
-        return true;
-    }
-    if (flow.Stage() == CampaignStage::Boss)
-    {
-        return false;
-    }
-    if (!combatScene.CanAnalyze())
-    {
-        return false;
-    }
-    if (combatScene.IsCombatMapMode())
-    {
-        return true;
-    }
-    return combatScene.DoorProgress() >= 1;
 }
 
 } // namespace aegis

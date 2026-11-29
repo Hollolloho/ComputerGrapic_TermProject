@@ -1,15 +1,14 @@
-// 장착 총, 떨어진 총, 보급과 총 파손을 관리한다. 무기 ID로 같은 총을 중복 처리하지 않는다.
+// 장착 총, 떨어진 총, 탄약과 총 파손을 관리한다. 무기 ID로 같은 총을 중복 처리하지 않는다.
 #include "weapon_inventory.h"
 #include "main/GameMath.h"
 #include <cmath>
 #include <glm/geometric.hpp>
+#include <glm/vec2.hpp>
 
 namespace aegis::combat
 {
 namespace
 {
-const ObjectId supplyId = 0xffffffffu;
-
 bool Direction(const glm::vec3& v)
 {
     const auto length2 = glm::dot(v, v);
@@ -22,17 +21,30 @@ void WeaponInventory::Reset()
     equipped = 1;
     nextId = 2;
     drops.clear();
-    breaks = supplies = pickups = 0;
+    ammoDrops.clear();
+    rounds = MagazineSize;
+    breaks = pickups = 0;
 }
 
-bool WeaponInventory::SetSupplyPosition(const glm::vec3& point)
+void WeaponInventory::SpawnAmmo(const glm::vec3& position)
 {
-    if (!IsFinite(point))
+    ammoDrops.push_back(position);
+}
+
+void WeaponInventory::CollectAmmo(const glm::vec3& eye, const std::vector<Collider>& obstacles)
+{
+    if (!NeedsAmmo())
+        return;
+    for (std::size_t i = 0; i < ammoDrops.size(); ++i)
     {
-        return false;
+        const auto& drop = ammoDrops[i];
+        const glm::vec2 distance(eye.x - drop.x, eye.z - drop.z);
+        if (glm::dot(distance, distance) > 0.85f * 0.85f || IsBlocked(eye, drop, obstacles))
+            continue;
+        ammoDrops.erase(ammoDrops.begin() + i);
+        ++rounds;
+        return;
     }
-    supplyPosition = point;
-    return true;
 }
 
 bool WeaponInventory::Break(ObjectId sourceId)
@@ -42,30 +54,35 @@ bool WeaponInventory::Break(ObjectId sourceId)
         return false;
     }
     equipped = 0;
+    rounds = 0;
     ++breaks;
     return true;
 }
 
-bool WeaponInventory::Drop(const glm::vec3& eye, const glm::vec3& direction)
+bool WeaponInventory::Drop(const glm::vec3& eye, const glm::vec3& direction,
+                           const std::vector<Collider>& obstacles)
 {
     if (!Armed() || !IsFinite(eye) || !Direction(direction) || drops.size() >= 64)
     {
         return false;
     }
     auto position = eye + glm::normalize(direction) * 0.9f;
-    position.y = 0.12f; // Fixed-floor test arena; world physics is external.
-    drops.push_back({equipped, position});
+    position.y = 0.12f;
+    if (IsBlocked(eye, position, obstacles))
+        position = {eye.x, 0.12f, eye.z};
+    drops.push_back({equipped, position, rounds});
     equipped = 0;
+    rounds = 0;
     return true;
 }
 
 bool WeaponInventory::SpawnDrop(const glm::vec3& position)
 {
-    if (!IsFinite(position) || drops.size() >= 64 || nextId == supplyId)
+    if (!IsFinite(position) || drops.size() >= 64)
     {
         return false;
     }
-    drops.push_back({nextId++, position});
+    drops.push_back({nextId++, position, MagazineSize});
     return true;
 }
 
@@ -78,8 +95,6 @@ bool WeaponInventory::FindInteraction(const glm::vec3& eye, const glm::vec3& dir
     }
     const auto end = eye + glm::normalize(direction) * 2.5f;
     std::vector<Collider> candidates;
-    candidates.push_back({supplyId, HitKind::Weapon, supplyPosition - glm::vec3(0.3f, 0.25f, 0.25f),
-                          supplyPosition + glm::vec3(0.3f, 0.25f, 0.25f)});
     for (const auto& drop : drops)
     {
         candidates.push_back({drop.id, HitKind::Weapon, drop.position - glm::vec3(0.25f, 0.12f, 0.25f),
@@ -117,10 +132,6 @@ WeaponInteraction WeaponInventory::Hint(const glm::vec3& eye, const glm::vec3& d
     {
         return WeaponInteraction::None;
     }
-    if (hit.objectId == supplyId)
-    {
-        return WeaponInteraction::Supply;
-    }
     return WeaponInteraction::Pickup;
 }
 
@@ -133,22 +144,13 @@ bool WeaponInventory::Interact(const glm::vec3& eye, const glm::vec3& direction,
         return false;
     }
     const ObjectId id = hit.objectId;
-    if (id == supplyId)
-    {
-        if (nextId == supplyId)
-        {
-            return false;
-        }
-        equipped = nextId++;
-        ++supplies;
-        return true;
-    }
     // 바닥의 총을 순서대로 찾고, 선택한 총만 목록에서 지운다.
     for (std::size_t index = 0; index < drops.size(); ++index)
     {
         if (drops[index].id == id)
         {
             equipped = drops[index].id;
+            rounds = drops[index].rounds;
             drops.erase(drops.begin() + index);
             ++pickups;
             return true;

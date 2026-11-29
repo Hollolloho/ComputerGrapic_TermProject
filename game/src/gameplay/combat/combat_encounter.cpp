@@ -5,10 +5,9 @@
 namespace aegis::combat
 {
 
-void CombatEncounter::ResetCombat(const glm::vec3& supplyPosition)
+void CombatEncounter::ResetCombat()
 {
     inventory.Reset();
-    inventory.SetSupplyPosition(supplyPosition);
     playerFlights.clear();
     enemyFlights.clear();
     impactShards.clear();
@@ -18,6 +17,24 @@ void CombatEncounter::ResetCombat(const glm::vec3& supplyPosition)
     health = 100;
     playerShots = enemyShots = 0;
     damageFlash = playerCooldown = 0;
+}
+
+void CombatEncounter::RecoverAfterClear()
+{
+    // 현재 체력의 25%를 올림해 회복한다.
+    health = std::min(100, health + (health + 3) / 4);
+}
+
+void CombatEncounter::CarryPlayer(int previousHealth, const WeaponInventory& previousInventory)
+{
+    health = previousHealth;
+    inventory = previousInventory;
+}
+
+void CombatEncounter::CollectAmmo(const glm::vec3& eye, const std::vector<Collider>& walls)
+{
+    if (result != EncounterResult::Failed)
+        inventory.CollectAmmo(eye, walls);
 }
 
 void CombatEncounter::UpdateShotCooldown(float realDeltaTime)
@@ -133,7 +150,7 @@ void CombatEncounter::ShatterBullet(const Bullet& bullet, bool enemy)
 
 bool CombatEncounter::Fire(const glm::vec3& eye, const glm::vec3& direction)
 {
-    if (result != EncounterResult::Running || !inventory.Armed() || playerCooldown > 0 ||
+    if (result != EncounterResult::Running || inventory.Rounds() <= 0 || playerCooldown > 0 ||
         playerFlights.size() >= 64)
     {
         return false;
@@ -144,6 +161,7 @@ bool CombatEncounter::Fire(const glm::vec3& eye, const glm::vec3& direction)
         return false;
     }
     playerFlights.push_back({shot, 0});
+    inventory.SpendRound();
     playerCooldown = 0.25f;
     ++playerShots;
     return true;
@@ -151,7 +169,8 @@ bool CombatEncounter::Fire(const glm::vec3& eye, const glm::vec3& direction)
 
 bool CombatEncounter::DropWeapon(const glm::vec3& eye, const glm::vec3& direction)
 {
-    return result != EncounterResult::Failed && inventory.Drop(eye, direction);
+    std::vector<Collider> storage;
+    return result != EncounterResult::Failed && inventory.Drop(eye, direction, InteractionColliders(storage));
 }
 
 bool CombatEncounter::Interact(const glm::vec3& eye, const glm::vec3& direction)

@@ -12,7 +12,7 @@ class CampaignMenu
 {
 public:
     bool Init(const std::filesystem::path& shaderDirectory = "shaders");
-    UiPage Page(const CampaignFlow& flow, bool readyToAdvance) const;
+    UiPage Page(const CampaignFlow& flow) const;
     UiAction SampleInput(GLFWwindow* window, bool active, const UiPage& page, bool& consumed);
     void Draw(const UiPage& page, int width, int height) const;
     void Clear();

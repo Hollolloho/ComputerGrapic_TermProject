@@ -43,7 +43,6 @@ public:
     std::vector<Collider> PlayerObstacles() const;
     static glm::vec3 CoreCenter() { return {7.8f, 3.15f, -56.0675f}; }
     static glm::vec3 PlayerRoot() { return {7.8f, 0, -48.2f}; }
-    static glm::vec3 SupplyPosition() { return {6.8f, 1.15f, -49.7f}; }
     static Collider CoreTarget();
 
 private:

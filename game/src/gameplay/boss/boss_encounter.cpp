@@ -14,7 +14,7 @@ BossEncounter::BossEncounter() : walls(boss_asset::walls.begin(), boss_asset::wa
 
 void BossEncounter::Reset()
 {
-    ResetCombat(boss_asset::supplyInteraction);
+    ResetCombat();
     phase = BossPhase::Warning;
     aimPoint = FiringRoot() + glm::vec3(0, 1.05f, 0);
     timer = 1.2f;
@@ -168,7 +168,6 @@ void BossEncounter::UpdatePlayerBullets(float gameDeltaTime)
             if (hit.kind == HitKind::Body && phase == BossPhase::Exposed)
             {
                 ++coreHits;
-                inventory.Break(bullet.sourceWeaponId);
                 phase = coreHits >= 3 ? BossPhase::Defeated : BossPhase::Closing;
                 timer = 0.6f; // Core is disabled immediately, even while panels travel shut.
                 if (coreHits >= 3)

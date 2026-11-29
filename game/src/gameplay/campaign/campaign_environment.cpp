@@ -110,12 +110,21 @@ void CampaignEnvironment::DrawEntry(int width, int height) const
 }
 
 void CampaignEnvironment::DrawBattle(const glm::mat4& viewProjection, const glm::vec3& eye,
-                                     bool useCombatMap, float doorProgress) const
+                                     bool useCombatMap, float doorProgress,
+                                     const std::array<CampaignDoor, 4>& doors) const
 {
     renderer.Begin(eye, {0.45f, 0.9f, 0.7f}, {1, 1, 1}, 2.5f, 0.45f);
     if (useCombatMap)
     {
         combatMap.Draw(viewProjection, eye);
+        renderer.Begin(eye, {0.45f, 0.9f, 0.7f}, {1, 1, 1}, 2.5f, 0.45f);
+        for (const auto& door : doors)
+        {
+            if (door.State() == DoorState::Open)
+                continue;
+            renderer.Draw(corridor[2].meshes, viewProjection, door.PanelModel(-1));
+            renderer.Draw(corridor[3].meshes, viewProjection, door.PanelModel(1));
+        }
         return;
     }
     for (std::size_t i = 0; i < corridor.size(); ++i)

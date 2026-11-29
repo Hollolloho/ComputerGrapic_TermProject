@@ -27,8 +27,22 @@ const combat::WeaponInventory& CombatScene::Inventory() const
     return activeBattle->Inventory();
 }
 
+bool CombatScene::ExitTarget(const glm::vec3& direction) const
+{
+    const auto* door = ActiveExit();
+    const auto eye = PlayerEye();
+    if (!door || door->State() == DoorState::Open || !door->IsInFront(eye))
+        return false;
+
+    combat::Hit hit;
+    return combat::FindFirstHit(eye, eye + direction * 2.5f, PlayerObstacles(), hit) &&
+           hit.objectId == door->Collider().id;
+}
+
 bool CombatScene::Interact(const glm::vec3& direction)
 {
+    if (ExitTarget(direction))
+        return ActiveExit()->Open();
     if (TerminalTarget(direction))
     {
         return analysis.Open(CanAnalyze(), TerminalCollider(), PlayerEye(), direction, encounter.Colliders());
@@ -54,18 +68,6 @@ combat::Collider CombatScene::TerminalCollider() const
     box.minimum += offset;
     box.maximum += offset;
     return box;
-}
-
-glm::vec3 CombatScene::SupplyPosition() const
-{
-    if (IsCoreMode()) return combat::CoreEncounter::SupplyPosition();
-    if (interlockMode)
-        return interlock_asset::supply;
-    if (maintenanceMode)
-    {
-        return combat_map_asset::maintenanceSupply;
-    }
-    return combatMapMode ? combat_map_asset::supply : combat::WeaponInventory::SupplyPosition();
 }
 
 bool CombatScene::TerminalTarget() const

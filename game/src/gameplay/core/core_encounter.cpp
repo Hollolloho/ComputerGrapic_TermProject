@@ -45,7 +45,7 @@ void CoreEncounter::SetEnvironment(const std::vector<Collider>& shotWalls,
 
 void CoreEncounter::Reset()
 {
-    ResetCombat(SupplyPosition());
+    ResetCombat();
     const glm::vec3 dronePositions[DroneCount] = {
         {2.4f, 3.2f, -52.8f}, {1.9f, 4.f, -57.25f}, {3.85f, 4.7f, -60.4f},
         {13.2f, 3.2f, -52.8f}, {13.7f, 4.f, -56.7f}, {11.6f, 4.7f, -60.6f}};
@@ -174,14 +174,14 @@ void CoreEncounter::UpdatePlayerBullets(float dt)
             if (hit.objectId == CoreId && CoreAlive())
             {
                 DamageCore(CoreHitDamage);
-                inventory.Break(flight.bullet.sourceWeaponId);
             }
             for (std::size_t i = 0; i < drones.size(); ++i)
             {
                 if (hit.objectId == WeaponId(i)) drones[i].Disarm();
                 if (hit.objectId == BodyId(i))
                 {
-                    inventory.Break(flight.bullet.sourceWeaponId);
+                    const auto point = drones[i].Position();
+                    inventory.SpawnAmmo({point.x, 0.16f, point.z});
                     if (drones[i].Armed())
                         inventory.SpawnDrop({drones[i].Muzzle().x, 0.12f, drones[i].Muzzle().z});
                     drones[i].Destroy();
@@ -192,7 +192,7 @@ void CoreEncounter::UpdatePlayerBullets(float dt)
                 const bool bodyHit = hit.objectId == BodyId(i + drones.size());
                 if (bodyHit || hit.objectId == WeaponId(i + drones.size()))
                 {
-                    inventory.Break(flight.bullet.sourceWeaponId);
+                    inventory.SpawnAmmo(turrets[i].Position() + glm::vec3(0, 0.16f, 0));
                     if (bodyHit && turrets[i].Armed())
                         inventory.SpawnDrop(turrets[i].Position() + glm::vec3(0, 0.12f, 0.9f));
                     turrets[i].Destroy();
