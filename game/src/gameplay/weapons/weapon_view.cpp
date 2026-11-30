@@ -57,7 +57,7 @@ void WeaponView::Update(double realDeltaTime, double gameDeltaTime, float strafe
         const float follow = 1.f - std::exp(-12.f * static_cast<float>(realDeltaTime));
         tiltZ += (targetTiltZ - tiltZ) * follow;
     }
-    muzzleEffect.Update(static_cast<float>(realDeltaTime), static_cast<float>(gameDeltaTime));
+    muzzleEffect.Update(static_cast<float>(gameDeltaTime));
 }
 
 glm::mat4 WeaponView::ViewmodelTransform() const

@@ -11,7 +11,8 @@ namespace aegis
 namespace
 {
 constexpr float FlashLifetime = .05f;
-constexpr float SmokeLifetime = .25f;
+// 사격 직후의 정상 시간 구간이 끝난 뒤에도 연기가 느린 세계 시간으로 이어진다.
+constexpr float SmokeLifetime = .35f;
 constexpr float FlashSizeScale = 1.15f;
 constexpr float SmokeOpacity = .70f;
 // 불꽃 PNG에서 흰 중심이 시작되는 가로 위치.
@@ -58,9 +59,12 @@ void MuzzleEffect::OnShot(const glm::vec3& muzzle, const glm::vec3& direction)
     smokeParticles.push_back({muzzle, velocity + glm::vec3(.03f, .10f, 0.f), 4.4f, 0.f});
 }
 
-void MuzzleEffect::Update(float realDeltaTime, float gameDeltaTime)
+void MuzzleEffect::Update(float gameDeltaTime)
 {
-    flashRemaining = std::max(0.f, flashRemaining - realDeltaTime);
+    if (!std::isfinite(gameDeltaTime) || gameDeltaTime <= 0.f)
+        return;
+
+    flashRemaining = std::max(0.f, flashRemaining - gameDeltaTime);
     for (auto& particle : smokeParticles)
     {
         particle.position += particle.velocity * gameDeltaTime;
