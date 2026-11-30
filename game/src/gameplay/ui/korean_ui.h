@@ -49,9 +49,10 @@ struct UiPage
     bool sign{};
     std::vector<UiButton> buttons;
     std::wstring counters, prompt;
-    int focus{-1};
+    int focus{-1}, pressed{-1};
     bool titleArt{};
     bool entryMenu{};
+    bool analysisMenu{};
 };
 
 class KoreanUi

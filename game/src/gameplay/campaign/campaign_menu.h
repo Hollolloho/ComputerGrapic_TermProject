@@ -2,7 +2,6 @@
 
 #include "campaign_flow.h"
 #include "gameplay/ui/korean_ui.h"
-#include <array>
 
 struct GLFWwindow;
 
@@ -30,8 +29,6 @@ private:
     GLuint titleProgram{};
     GLuint titleVao{};
     float titleIntroTime{};
-    std::array<float, 4> titleGlow{.58f, 0.f, 0.f, 0.f};
-    int hoveredTitleButton{-1};
     int pressedTitleButton{-1};
     float titlePressRemaining{};
     UiAction pendingTitleAction{UiAction::None};

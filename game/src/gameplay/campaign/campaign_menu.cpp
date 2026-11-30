@@ -57,29 +57,21 @@ bool CampaignMenu::Init(const std::filesystem::path& projectDirectory)
 
 void CampaignMenu::Draw(const UiPage& page, int width, int height) const
 {
-    if (page.titleArt)
-    {
-        DrawTitle(page, width, height);
-        return;
-    }
     auto drawPage = page;
     drawPage.focus = focusedPage == page.title ? focusedButton : FirstEnabledButton(page);
-    ui.Draw(drawPage, width, height, mouseX, mouseY);
+    if (page.titleArt)
+    {
+        drawPage.pressed = pressedTitleButton;
+        DrawTitle(drawPage, width, height);
+    }
+    else
+        ui.Draw(drawPage, width, height, mouseX, mouseY);
 }
 
 void CampaignMenu::DrawTitle(const UiPage& page, int width, int height) const
 {
     const float menuOpacity = glm::smoothstep(.56f, TitleIntroSeconds, titleIntroTime);
     const glm::mat4 transform(1.f);
-
-    // 그리기와 입력이 같은 버튼 위치를 사용한다.
-    std::array<glm::vec4, 4> boxes{};
-    for (std::size_t i = 0; i < boxes.size(); ++i)
-    {
-        const auto& button = page.buttons[i];
-        boxes[i] = {button.x / MenuWidth, button.y / MenuHeight,
-                    button.width / MenuWidth, button.height / MenuHeight};
-    }
 
     glDisable(GL_SCISSOR_TEST);
     glEnable(GL_BLEND);
@@ -89,12 +81,7 @@ void CampaignMenu::DrawTitle(const UiPage& page, int width, int height) const
     glUseProgram(titleProgram);
     glUniformMatrix4fv(glGetUniformLocation(titleProgram, "clipTransform"), 1, GL_FALSE, glm::value_ptr(transform));
     glUniform1f(glGetUniformLocation(titleProgram, "introTime"), titleIntroTime);
-    glUniform1f(glGetUniformLocation(titleProgram, "menuOpacity"), menuOpacity);
-    glUniform4fv(glGetUniformLocation(titleProgram, "buttonBoxes[0]"), static_cast<GLsizei>(boxes.size()),
-                 glm::value_ptr(boxes[0]));
-    glUniform1fv(glGetUniformLocation(titleProgram, "buttonGlow[0]"), static_cast<GLsizei>(titleGlow.size()), titleGlow.data());
-    glUniform1i(glGetUniformLocation(titleProgram, "pressedButton"), pressedTitleButton);
-    glUniform1f(glGetUniformLocation(titleProgram, "pressProgress"), 1.f - titlePressRemaining / TitlePressSeconds);
+    glUniform1f(glGetUniformLocation(titleProgram, "displayAspect"), static_cast<float>(width) / height);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, titleWordmark);
     glBindVertexArray(titleVao);
@@ -106,7 +93,7 @@ void CampaignMenu::DrawTitle(const UiPage& page, int width, int height) const
     glDepthMask(GL_TRUE);
     glEnable(GL_DEPTH_TEST);
     if (menuOpacity > 0.f)
-        ui.Draw(page, width, height, -1.f, -1.f, transform, menuOpacity);
+        ui.Draw(page, width, height, mouseX, mouseY, transform, menuOpacity);
 }
 
 void CampaignMenu::Clear()
@@ -116,8 +103,7 @@ void CampaignMenu::Clear()
     if (titleVao) glDeleteVertexArrays(1, &titleVao);
     titleWordmark = titleProgram = titleVao = 0;
     titleIntroTime = titlePressRemaining = 0.f;
-    titleGlow = {.58f, 0.f, 0.f, 0.f};
-    hoveredTitleButton = pressedTitleButton = -1;
+    pressedTitleButton = -1;
     pendingTitleAction = UiAction::None;
     ui.Clear();
     mouseHeld = enterHeld = upHeld = downHeld = tabHeld = false;
@@ -130,13 +116,6 @@ UiAction CampaignMenu::UpdateTitle(double realDeltaTime)
     if (!std::isfinite(realDeltaTime) || realDeltaTime <= 0.0) return UiAction::None;
     const auto dt = static_cast<float>(realDeltaTime);
     titleIntroTime = std::min(TitleIntroSeconds, titleIntroTime + dt);
-    const int focus = focusedPage == L"AEGIS" ? focusedButton : 0;
-    const float blend = 1.f - std::exp(-14.f * dt);
-    for (int i = 0; i < static_cast<int>(titleGlow.size()); ++i)
-    {
-        const float target = i == focus ? (i == hoveredTitleButton ? 1.f : .58f) : 0.f;
-        titleGlow[i] += (target - titleGlow[i]) * blend;
-    }
     if (pendingTitleAction == UiAction::None) return UiAction::None;
     titlePressRemaining = std::max(0.f, titlePressRemaining - dt);
     if (titlePressRemaining > 0.f) return UiAction::None;
@@ -150,7 +129,6 @@ UiAction CampaignMenu::SampleInput(GLFWwindow* window, bool active, const UiPage
 {
     double x{}, y{};
     int width{}, height{};
-    const glm::vec2 previousMouse(mouseX, mouseY);
     glfwGetCursorPos(window, &x, &y);
     glfwGetWindowSize(window, &width, &height);
     mouseX = width > 0 ? static_cast<float>(x) * MenuWidth / width : 0;
@@ -162,9 +140,9 @@ UiAction CampaignMenu::SampleInput(GLFWwindow* window, bool active, const UiPage
     const bool left = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
     const bool enter = glfwGetKey(window, GLFW_KEY_ENTER) == GLFW_PRESS;
     const bool up = glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS ||
-                    (page.titleArt && glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS);
+                    ((page.titleArt || page.entryMenu) && glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS);
     const bool down = glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS ||
-                      (page.titleArt && glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS);
+                      ((page.titleArt || page.entryMenu) && glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS);
     const bool tab = glfwGetKey(window, GLFW_KEY_TAB) == GLFW_PRESS;
     const bool shift = glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS ||
                        glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS;
@@ -176,28 +154,13 @@ UiAction CampaignMenu::SampleInput(GLFWwindow* window, bool active, const UiPage
     }
     consumed = false;
     UiAction selected = UiAction::None;
-    if (!page.titleArt || !active)
-        hoveredTitleButton = -1;
     if (active && pendingTitleAction == UiAction::None)
     {
-        if (page.titleArt && previousMouse != glm::vec2(mouseX, mouseY))
-        {
-            hoveredTitleButton = -1;
-            for (int i = 0; i < static_cast<int>(page.buttons.size()); ++i)
-            {
-                if (page.buttons[i].enabled && page.buttons[i].Contains(mouseX, mouseY))
-                {
-                    hoveredTitleButton = focusedButton = i;
-                    titleIntroTime = TitleIntroSeconds;
-                }
-            }
-        }
         const bool previous = (up && !upHeld) || (tab && !tabHeld && shift);
         const bool next = (down && !downHeld) || (tab && !tabHeld && !shift);
         if ((previous || next) && focusedButton >= 0)
         {
             if (page.titleArt) titleIntroTime = TitleIntroSeconds;
-            hoveredTitleButton = -1;
             focusedButton = NextEnabledButton(page, focusedButton, previous ? -1 : 1);
             consumed = true;
         }
@@ -252,16 +215,20 @@ UiPage CampaignMenu::Page(const CampaignFlow& flow) const
     switch (flow.Screen())
     {
     case CampaignScreen::Title:
+    {
         page.title = L"AEGIS";
         page.titleArt = true;
-        // 표시하는 글자보다 넓은 버튼 영역을 둔다.
+        const float right = MenuWidth - 48;
+        const float width = 284;
         page.buttons = {
-            {UiAction::Start,   L"게임 시작", 664, 405, 277, 56},
-            {UiAction::Help,    L"조작 안내", 664, 465, 277, 48},
-            {UiAction::Quit,    L"게임 종료", 664, 517, 277, 48},
-            {UiAction::Credits, L"제작·출처", 664, 686, 277, 36},
+            {UiAction::Start,   L"게임 시작", right - width, 347, width, 60},
+            {UiAction::Help,    L"조작 안내", right - width, 417, width, 53},
+            {UiAction::Quit,    L"게임 종료", right - width, 480, width, 53},
+            {UiAction::Credits, L"제작·출처", right - width, 555, width, 44},
         };
+        page.footer = L"↑↓ / Tab 이동  ·  Enter 선택";
         break;
+    }
     case CampaignScreen::Help:
         page.title = L"조작 안내";
         page.body = L"WASD 이동 · 마우스 시점 · 좌클릭 사격\n"
@@ -307,10 +274,10 @@ UiPage CampaignMenu::Page(const CampaignFlow& flow) const
             page.title = L"작전 준비";
             page.body = L"시설 내부의 AI 코어 무력화";
             page.buttons = {
-                {UiAction::Advance, L"작전 진입", 747, 649, 229, 54, true},
-                {UiAction::Analyze, L"드론 분석",  48, 649, 229, 54, true},
+                {UiAction::Advance, L"작전 진입", MenuWidth - 48 - 218, 648, 218, 59},
+                {UiAction::Analyze, L"드론 분석", MenuWidth - 48 - 218 - 14 - 184, 648, 184, 59},
             };
-            page.footer = L"↑↓ / Tab 선택  ·  Enter 확인  ·  Esc 메뉴";
+            page.footer = L"←→ / Tab 이동  ·  Enter 선택  ·  Esc 메뉴";
         }
         break;
     }

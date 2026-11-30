@@ -14,6 +14,7 @@ void GameScene::Draw(int width, int height, const Camera* playerCamera) const
         combatScene.Draw(width, height, &environment, playerCamera);
         UiPage page;
         page.panel = false;
+        page.analysisMenu = true;
         page.title = L"S-07 드론 분석";
         page.counters = L"시야각 " + std::to_wstring(static_cast<int>(combatScene.AnalysisState().FieldOfView())) + L"°";
         page.footer = L"드래그 회전    휠 확대·축소    E / Esc 돌아가기";

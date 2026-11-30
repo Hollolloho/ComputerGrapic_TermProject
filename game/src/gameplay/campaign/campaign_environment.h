@@ -36,7 +36,7 @@ private:
                        const CampaignDoor& door) const;
     void DrawDoor(const glm::mat4& viewProjection, const CampaignDoor& door) const;
 
-    std::vector<DrawMesh> entryRoom, entryTerminal;
+    std::vector<DrawMesh> entryRoom;
     std::array<CorridorObject, corridor_asset::placements.size()> corridor;
     CombatMap combatMap;
     MeshRenderer renderer;

@@ -1,7 +1,6 @@
 // 캠페인의 입구와 전투 환경을 불러오고 그린다.
 #include "campaign_environment.h"
 #include "campaign_layout.generated.h"
-#include "combat_map/terminal_layout.generated.h"
 #include <glm/gtc/matrix_transform.hpp>
 #include <cmath>
 #include <fstream>
@@ -74,8 +73,7 @@ bool CampaignEnvironment::InitCorridor(const std::filesystem::path& projectDirec
 
 bool CampaignEnvironment::InitEntry(const std::filesystem::path& root)
 {
-    return LoadDrawMeshes(root / campaign_asset::entryMesh, entryRoom) &&
-           LoadDrawMeshes(root / terminal_asset::mesh, entryTerminal);
+    return LoadDrawMeshes(root / campaign_asset::entryMesh, entryRoom);
 }
 
 void CampaignEnvironment::DrawEntry(int width, int height, const glm::mat4& viewProjection,
@@ -100,10 +98,6 @@ void CampaignEnvironment::DrawHangar(const glm::mat4& viewProjection, const glm:
                                       const CampaignDoor& door) const
 {
     hangar.Draw(entryRoom, viewProjection, eye, door);
-    renderer.Begin(eye, {-.3f, .5f, .8f}, {.35f, .73f, 1.f}, .85f, .08f);
-    renderer.Draw(entryTerminal, viewProjection,
-                  glm::rotate(glm::translate(glm::mat4(1), campaign_asset::terminalPosition),
-                              glm::radians(campaign_asset::terminalRotYDegrees), Up));
 }
 
 void CampaignEnvironment::DrawEntryDoor(const glm::mat4& viewProjection, const glm::vec3& eye,
@@ -159,7 +153,6 @@ void CampaignEnvironment::Clear()
     hangar.Clear();
     combatMap.Clear();
     ClearDrawMeshes(entryRoom);
-    ClearDrawMeshes(entryTerminal);
     renderer.Clear();
 }
 
