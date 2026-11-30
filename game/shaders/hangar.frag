@@ -60,30 +60,31 @@ vec3 FloorGlint()
 void main()
 {
     vec3 normal = normalize(worldNormal);
-    float pulse = 0.68 + 0.32 * cos(time * 1.570796);
-    float latePulse = 0.64 + 0.36 * cos(time * 1.570796 - 1.12);
-    float doorSignal = mix(pulse, 1.0, gateProgress * 0.78);
-    vec3 signal = vec3(0.89, 0.056, 0.026) * (0.51 + 0.62 * doorSignal + 0.30 * gateProgress);
+    // 후방의 타이틀 시점에서는 정비등의 전원을 끈다. 문에 가까워지는 동안 부드럽게 켠다.
+    float servicePower = 1.0 - smoothstep(3.75, 6.58, eyePosition.z);
+    float pulse = 1.0 + 0.22 * cos(time * 1.570796);
+    float latePulse = 1.0 + 0.26 * cos(time * 1.570796 - 1.12);
+    vec3 signal = vec3(0.89, 0.056, 0.026) * (0.93 + 0.36 * gateProgress) * pulse;
     vec3 light = vec3(0.009, 0.013, 0.018);
     vec3 worklight = vec3(0.39, 0.61, 0.70);
-    light += Light(vec3(0.0, 4.06, 2.48), worklight * 2.10 * WorkPower(1.10), normal);
-    light += Light(vec3(0.0, 4.06, 5.02), worklight * 1.34 * WorkPower(0.55), normal);
-    light += Light(vec3(0.0, 4.06, 7.64), worklight * 1.10 * WorkPower(0.0), normal);
+    light += Light(vec3(0.0, 4.06, 2.48), worklight * (2.10 * servicePower * WorkPower(1.10)), normal);
+    light += Light(vec3(0.0, 4.06, 5.02), worklight * (1.34 * servicePower * WorkPower(0.55)), normal);
+    light += Light(vec3(0.0, 4.06, 7.64), worklight * (1.10 * servicePower * WorkPower(0.0)), normal);
     light += Light(vec3(1.63, 2.58, 0.96), signal * 2.55, normal);
     light += Light(vec3(-1.68, 2.06, 1.82), signal * 0.92, normal);
-    light += Light(vec3(2.60, 2.10, 4.34), vec3(1.0, 0.069, 0.031) * (0.21 + 1.62 * latePulse), normal);
+    light += Light(vec3(2.60, 2.10, 4.34), vec3(1.0, 0.069, 0.031) * (1.25 * latePulse), normal);
     light += Light(vec3(-2.53, 0.49, 6.25), vec3(0.048, 0.27, 0.38) * 0.85, normal);
 
     vec3 linear;
     if (mode == 0)
     {
         float delay = worldPosition.z < 3.7 ? 1.10 : worldPosition.z < 6.4 ? 0.55 : 0.0;
-        float lampPower = material == 3 ? WorkPower(delay) : 0.41;
+        float lampPower = material == 3 ? servicePower * WorkPower(delay) : 0.41;
         linear = tint * 0.93 * Surface(normal) * light + emission * lampPower;
         if (material == 2)
             linear += signal * 0.75;
         if (normal.y > 0.96 && abs(worldPosition.y) < 0.002 && abs(worldPosition.x) < 1.79)
-            linear += FloorGlint() * WorkPower(delay);
+            linear += FloorGlint() * (servicePower * WorkPower(delay));
     }
     else
     {
