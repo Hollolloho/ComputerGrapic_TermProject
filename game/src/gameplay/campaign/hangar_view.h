@@ -25,11 +25,10 @@ private:
 
     bool LoadRoom(const std::filesystem::path& file);
     void DrawDoorFace(const glm::mat4& scene, const CampaignDoor& door) const;
-    void DrawVapor(const glm::mat4& scene) const;
 
     std::vector<RoomMesh> room;
-    GLuint program{}, doorTexture{}, surfaceTexture{}, concreteTexture{}, vaporAtlas{}, quadVao{};
-    GLint transform{}, model{}, mode{}, tint{}, emission{}, material{}, eyePosition{}, gateOpen{}, timeLocation{};
+    GLuint program{}, doorTexture{}, surfaceTexture{}, concreteTexture{}, quadVao{};
+    GLint transform{}, model{}, mode{}, tint{}, emission{}, material{}, eyePosition{}, gateProgress{}, timeLocation{};
     float time{};
 };
 } // namespace aegis

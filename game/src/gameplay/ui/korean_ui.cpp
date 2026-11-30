@@ -25,6 +25,7 @@ const COLORREF HealthFill = RGB(166, 164, 150);
 const COLORREF Rule = RGB(108, 112, 118);
 const COLORREF Alert = RGB(219, 112, 101);
 const COLORREF MenuAccent = RGB(125, 225, 211);
+const COLORREF EmergencyAccent = RGB(233, 112, 89);
 const COLORREF MenuText = RGB(228, 238, 238);
 const COLORREF MenuMuted = RGB(178, 199, 201);
 const COLORREF MenuBorder = RGB(63, 87, 96);
@@ -280,17 +281,19 @@ void DrawButtons(const MenuCanvas& canvas, const UiPage& page, int hover)
         const bool primary = b.action == UiAction::Advance;
         const bool hasIcon = primary || b.action == UiAction::Analyze;
         const COLORREF label = b.enabled ? (focused || hovered || primary ? MenuText : MenuMuted) : DimText;
-        const COLORREF border = focused ? MenuAccent : hovered ? MenuMuted : MenuBorder;
-        const COLORREF fill = focused ? RGB(18, 45, 49) : hovered ? RGB(23, 37, 44) : RGB(12, 24, 30);
+        const COLORREF accent = primary ? EmergencyAccent : MenuAccent;
+        const COLORREF border = focused ? accent : hovered ? MenuMuted : MenuBorder;
+        const COLORREF fill = focused ? (primary ? RGB(46, 24, 23) : RGB(18, 45, 49))
+                                    : hovered ? RGB(23, 37, 44) : RGB(12, 24, 30);
         canvas.Fill(b.x, b.y, b.width, b.height, fill);
         canvas.Frame(b.x, b.y, b.width, b.height, border);
         if (focused)
-            canvas.Fill(b.x + 1, b.y + 1, 3, b.height - 2, MenuAccent);
+            canvas.Fill(b.x + 1, b.y + 1, 3, b.height - 2, accent);
 
         const float left = (hasIcon ? 53.f : 20.f) * horizontalScale;
         if (hasIcon)
             DrawMenuIcon(canvas, b.action, b.x + 17.f * horizontalScale, b.y + b.height * .5f,
-                         focused || primary ? MenuAccent : label);
+                         focused || primary ? accent : label);
         canvas.Text(b.label, b.x + left, b.y, b.width - left - 15.f, b.height,
                     primary ? 24 : 22, focused || primary, label, SingleLine);
     }
@@ -307,21 +310,21 @@ void DrawTitleMenu(const MenuCanvas& canvas, const UiPage& page, int hover)
         const bool pressed = page.pressed == i;
         const bool start = row.action == UiAction::Start;
         const bool credits = row.action == UiAction::Credits;
-        if (start || focused || hovered)
-            canvas.Fill(row.x, row.y, row.width, row.height,
-                        pressed ? RGB(33, 75, 74) : focused ? RGB(18, 43, 46) : RGB(14, 25, 31));
-        if (!credits)
-            canvas.Fill(row.x, row.y + row.height - 1.f, row.width, 1, MenuBorder);
-        if (focused)
-            canvas.Fill(row.x, row.y + row.height - 2.f, row.width, 2, MenuAccent);
+        const float indent = 20.f * horizontalScale;
+        const int textSize = start ? 27 : credits ? 19 : 22;
+        const COLORREF label = focused || hovered || start ? RGB(241, 233, 228) : RGB(185, 181, 178);
 
-        const float indent = 17.f * horizontalScale;
-        canvas.Text(row.label, row.x + indent, row.y, row.width - 58.f * horizontalScale, row.height,
-                    start ? 28 : credits ? 19 : 23, start || focused,
-                    focused || hovered || start ? MenuText : MenuMuted, SingleLine);
-        if (start)
-            DrawMenuIcon(canvas, UiAction::Advance, row.x + row.width - 41.f * horizontalScale,
-                         row.y + row.height * .5f, focused ? MenuAccent : MenuMuted);
+        if (pressed)
+            canvas.Fill(row.x, row.y + 5, row.width, row.height - 10, RGB(48, 23, 21));
+        if (focused)
+            canvas.Fill(row.x + 1, row.y + (row.height - 25) * .5f, 3, 25, EmergencyAccent);
+        else if (hovered)
+        {
+            const float width = canvas.TextWidth(row.label, textSize, start);
+            canvas.Fill(row.x + indent, row.y + row.height * .79f, width, 1, MenuMuted);
+        }
+        canvas.Text(row.label, row.x + indent, row.y, row.width - indent * 2, row.height,
+                    textSize, start || focused, label, SingleLine);
     }
     if (!page.buttons.empty())
     {
@@ -334,7 +337,7 @@ void DrawTitleMenu(const MenuCanvas& canvas, const UiPage& page, int hover)
 void DrawEntryMenu(const MenuCanvas& canvas, const UiPage& page, int hover)
 {
     canvas.Fill(48, 620, 928, 1, MenuBorder);
-    canvas.Fill(48, 620, 48, 2, MenuAccent);
+    canvas.Fill(48, 620, 48, 2, EmergencyAccent);
     canvas.Text(page.title, 48, 640, 470, 49, 37, true, MenuText, SingleLine);
     canvas.Text(page.body, 49, 690, 460, 29, 19, false, MenuMuted, SingleLine);
     DrawButtons(canvas, page, hover);

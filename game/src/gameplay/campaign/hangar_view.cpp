@@ -16,8 +16,7 @@ bool HangarView::Init(const std::filesystem::path& root)
     doorTexture = LoadPngTexture(root / "asset/entry_room/runtime/blast_door.png", true, GL_CLAMP_TO_EDGE);
     surfaceTexture = LoadPngTexture(root / "asset/entry_room/runtime/hangar_metal.png", true, GL_REPEAT);
     concreteTexture = LoadPngTexture(root / "asset/entry_room/runtime/quarantine_concrete.png", true, GL_REPEAT);
-    vaporAtlas = LoadPngTexture(root / "asset/entry_room/runtime/hangar_vapor.png", false, GL_CLAMP_TO_EDGE);
-    if (!program || !doorTexture || !surfaceTexture || !concreteTexture || !vaporAtlas)
+    if (!program || !doorTexture || !surfaceTexture || !concreteTexture)
         return false;
 
     transform = glGetUniformLocation(program, "transform");
@@ -27,21 +26,19 @@ bool HangarView::Init(const std::filesystem::path& root)
     emission = glGetUniformLocation(program, "emission");
     material = glGetUniformLocation(program, "material");
     eyePosition = glGetUniformLocation(program, "eyePosition");
-    gateOpen = glGetUniformLocation(program, "gateOpen");
+    gateProgress = glGetUniformLocation(program, "gateProgress");
     timeLocation = glGetUniformLocation(program, "time");
     const auto doorSampler = glGetUniformLocation(program, "doorTexture");
     const auto surfaceSampler = glGetUniformLocation(program, "surfaceTexture");
-    const auto vaporSampler = glGetUniformLocation(program, "vaporAtlas");
     const auto concreteSampler = glGetUniformLocation(program, "concreteTexture");
     if (transform < 0 || model < 0 || mode < 0 || tint < 0 || emission < 0 || material < 0 ||
-        eyePosition < 0 || gateOpen < 0 || timeLocation < 0 || doorSampler < 0 ||
-        surfaceSampler < 0 || vaporSampler < 0 || concreteSampler < 0)
+        eyePosition < 0 || gateProgress < 0 || timeLocation < 0 || doorSampler < 0 ||
+        surfaceSampler < 0 || concreteSampler < 0)
         return false;
 
     glUseProgram(program);
     glUniform1i(doorSampler, 0);
     glUniform1i(surfaceSampler, 0);
-    glUniform1i(vaporSampler, 0);
     glUniform1i(concreteSampler, 1);
     glUseProgram(0);
     glGenVertexArrays(1, &quadVao);
@@ -71,6 +68,8 @@ bool HangarView::LoadRoom(const std::filesystem::path& file)
             draw.material = 1;
         else if (surface.name == "gate_signal")
             draw.material = 2;
+        else if (surface.name == "worklight")
+            draw.material = 3;
     }
     return !room.empty();
 }
@@ -90,7 +89,7 @@ void HangarView::Draw(const glm::mat4& scene, const glm::vec3& eye, const Campai
     glBindTexture(GL_TEXTURE_2D, surfaceTexture);
     glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, concreteTexture);
-    glUniform1i(gateOpen, door.State() == DoorState::Open);
+    glUniform1f(gateProgress, door.Progress());
     glUniform1i(mode, 0);
     // 경계에서 서로 닿는 두 바닥 면을 1mm 띄워 깜빡임을 방지한다.
     const auto roomModel = glm::translate(glm::mat4(1), glm::vec3(0, -.001f, 0));
@@ -108,7 +107,7 @@ void HangarView::Draw(const glm::mat4& scene, const glm::vec3& eye, const Campai
 
     if (door.State() != DoorState::Open)
         DrawDoorFace(scene, door);
-    DrawVapor(scene);
+    glBindTexture(GL_TEXTURE_2D, 0);
     glBindVertexArray(0);
     glUseProgram(0);
 }
@@ -130,28 +129,6 @@ void HangarView::DrawDoorFace(const glm::mat4& scene, const CampaignDoor& door) 
     glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-void HangarView::DrawVapor(const glm::mat4& scene) const
-{
-    glBindTexture(GL_TEXTURE_2D, vaporAtlas);
-    glBindVertexArray(quadVao);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glDepthMask(GL_FALSE);
-    // 문 옆 덕트를 따라 바닥 가까이에서만 증기가 흘러나온다.
-    for (const int side : {-1, 1})
-    {
-        const glm::vec3 origin(side * 2.35f, 0.f, side < 0 ? 1.18f : 4.48f);
-        const auto panel = glm::scale(glm::translate(glm::mat4(1.f), origin), glm::vec3(1.72f, .49f, 1.f));
-        glUniform1i(mode, side < 0 ? 3 : 4);
-        glUniformMatrix4fv(model, 1, GL_FALSE, glm::value_ptr(panel));
-        glUniformMatrix4fv(transform, 1, GL_FALSE, glm::value_ptr(scene * panel));
-        glDrawArrays(GL_TRIANGLES, 0, 6);
-    }
-    glDepthMask(GL_TRUE);
-    glDisable(GL_BLEND);
-    glBindTexture(GL_TEXTURE_2D, 0);
-}
-
 void HangarView::Clear()
 {
     for (auto& part : room)
@@ -161,9 +138,8 @@ void HangarView::Clear()
     if (doorTexture) glDeleteTextures(1, &doorTexture);
     if (surfaceTexture) glDeleteTextures(1, &surfaceTexture);
     if (concreteTexture) glDeleteTextures(1, &concreteTexture);
-    if (vaporAtlas) glDeleteTextures(1, &vaporAtlas);
     if (program) glDeleteProgram(program);
-    program = doorTexture = surfaceTexture = concreteTexture = vaporAtlas = quadVao = 0;
+    program = doorTexture = surfaceTexture = concreteTexture = quadVao = 0;
     time = 0.f;
 }
 } // namespace aegis

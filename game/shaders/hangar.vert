@@ -20,16 +20,8 @@ void main()
             vec2(0, 0), vec2(1, 0), vec2(1, 1), vec2(0, 0), vec2(1, 1), vec2(0, 1));
         vec2 point = corners[gl_VertexID];
         direction = vec3(0, 0, 1);
-        if (mode <= 2)
-        {
-            vertex = vec3(mix(-0.697, 0.697, point.x), mix(0.016, 2.89, point.y), 0.083);
-            doorUv = vec2(0.5 * (point.x + float(mode - 1)), point.y);
-        }
-        else
-        {
-            vertex = vec3(point.x - 0.5, point.y, 0.0);
-            doorUv = point;
-        }
+        vertex = vec3(mix(-0.697, 0.697, point.x), mix(0.016, 2.89, point.y), 0.083);
+        doorUv = vec2(0.5 * (point.x + float(mode - 1)), point.y);
     }
     worldPosition = vec3(model * vec4(vertex, 1));
     worldNormal = mat3(model) * direction;

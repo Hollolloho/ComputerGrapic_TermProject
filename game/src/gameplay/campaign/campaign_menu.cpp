@@ -218,13 +218,13 @@ UiPage CampaignMenu::Page(const CampaignFlow& flow) const
     {
         page.title = L"AEGIS";
         page.titleArt = true;
-        const float left = 62;
-        const float width = 274;
+        const float left = 70;
+        const float width = 244;
         page.buttons = {
-            {UiAction::Start,   L"게임 시작", left, 356, width, 60},
-            {UiAction::Help,    L"조작 안내", left, 426, width, 53},
-            {UiAction::Quit,    L"게임 종료", left, 489, width, 53},
-            {UiAction::Credits, L"제작·출처", left, 564, width, 44},
+            {UiAction::Start,   L"게임 시작", left, 327, width, 56},
+            {UiAction::Help,    L"조작 안내", left, 389, width, 51},
+            {UiAction::Quit,    L"게임 종료", left, 446, width, 51},
+            {UiAction::Credits, L"제작·출처", left, 519, width, 44},
         };
         page.footer = L"↑↓ / Tab 이동  ·  Enter 선택";
         break;

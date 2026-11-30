@@ -9,8 +9,8 @@ out vec4 color;
 float Wordmark()
 {
     float scale = displayAspect / (16.0 / 9.0);
-    float logoHeight = 0.070 * min(1.0, scale);
-    vec4 box = vec4(0.061, 0.413 - logoHeight, 0.242 / max(1.0, scale), logoHeight);
+    float logoHeight = 0.061 * min(1.0, scale);
+    vec4 box = vec4(0.0695, 0.377 - logoHeight, 0.213 / max(1.0, scale), logoHeight);
     vec2 point = (uv - box.xy) / box.zw;
     vec2 maskUv = vec2(0.060, 0.694) + point * vec2(0.879, -0.389);
     float ink = smoothstep(0.08, 0.96, texture(wordmarkMask, maskUv).r);
@@ -22,9 +22,9 @@ float Wordmark()
 
 void main()
 {
-    float shade = 0.83 * (1.0 - smoothstep(0.24, 0.57, uv.x));
+    float shade = 0.76 * (1.0 - smoothstep(0.19, 0.46, uv.x));
     float mark = Wordmark();
     float alpha = mix(shade, 1.0, mark);
-    vec3 ink = mix(vec3(0.025, 0.041, 0.055) * shade, vec3(0.92, 0.96, 0.96), mark);
+    vec3 ink = mix(vec3(0.026, 0.019, 0.022) * shade, vec3(0.95, 0.92, 0.90), mark);
     color = vec4(ink / max(alpha, 0.001), alpha);
 }

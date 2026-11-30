@@ -28,6 +28,7 @@ public:
     bool Passed(const glm::vec3& eye) const;
     bool IsInFront(const glm::vec3& eye) const;
     DoorState State() const { return state; }
+    float Progress() const { return progress; }
     combat::Collider Collider() const;
     glm::mat4 PanelModel(int side) const;
 
