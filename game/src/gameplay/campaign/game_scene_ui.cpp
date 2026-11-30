@@ -7,10 +7,20 @@ void GameScene::SampleInput(GLFWwindow* window, bool canReceiveInput, bool fireC
 {
     inputActive = canReceiveInput;
     bool consumed = false;
-    const auto action = menu.SampleInput(window, canReceiveInput && !AnalysisActive(), Page(), consumed);
-    ApplyAction(action);
-    const bool combatInputActive = canReceiveInput && !consumed && (flow.WorldRuns() || AnalysisActive());
+    const auto action = menu.SampleInput(window, canReceiveInput && !transition.Active() && !AnalysisActive(),
+                                         Page(), consumed);
+    ChooseAction(action);
+    const bool combatInputActive = canReceiveInput && !transition.Active() && !consumed &&
+                                   (flow.WorldRuns() || AnalysisActive());
     combatScene.SampleInput(window, combatInputActive, fireClicked);
+}
+
+void GameScene::ChooseAction(UiAction action)
+{
+    if (action == UiAction::Start || action == UiAction::Advance)
+        transition.Begin(action);
+    else
+        ApplyAction(action);
 }
 
 void GameScene::ApplyAction(UiAction action)
@@ -77,6 +87,7 @@ void GameScene::ApplyAction(UiAction action)
 
 bool GameScene::TogglePause()
 {
+    if (transition.Active()) return false;
     if (menu.CreditsVisible())
     {
         menu.ShowCredits(false);

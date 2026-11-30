@@ -6,6 +6,7 @@ uniform sampler2D wordmarkMask;
 uniform float titleTime;
 uniform float introTime;
 uniform float menuOpacity;
+uniform float wordmarkOpacity;
 uniform vec4 buttonBoxes[4];
 uniform float buttonGlow[4];
 uniform int pressedButton;
@@ -136,5 +137,5 @@ void main()
 
     for (int i = 0; i < 4; ++i)
         background += Red * menuOpacity * MenuLight(buttonBoxes[i], buttonGlow[i], i == pressedButton);
-    color = vec4(ShowWordmark(background), 1.0);
+    color = vec4(mix(background, ShowWordmark(background), wordmarkOpacity), 1.0);
 }

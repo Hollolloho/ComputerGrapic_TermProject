@@ -121,6 +121,8 @@
     <ClInclude Include="src\gameplay\campaign\campaign_door.h"><Filter>Gameplay\Campaign\Environment</Filter></ClInclude>
     <ClInclude Include="src\gameplay\campaign\campaign_menu.h"><Filter>Gameplay\Campaign\UI</Filter></ClInclude>
     <ClCompile Include="src\gameplay\campaign\campaign_menu.cpp"><Filter>Gameplay\Campaign\UI</Filter></ClCompile>
+    <ClInclude Include="src\gameplay\campaign\campaign_transition.h"><Filter>Gameplay\Campaign\UI</Filter></ClInclude>
+    <ClCompile Include="src\gameplay\campaign\campaign_transition.cpp"><Filter>Gameplay\Campaign\UI</Filter></ClCompile>
     <ClCompile Include="src\gameplay\campaign\game_scene_player.cpp"><Filter>Gameplay\Campaign\Scene</Filter></ClCompile>
     <ClCompile Include="src\gameplay\campaign\game_scene_render.cpp"><Filter>Gameplay\Campaign\Scene</Filter></ClCompile>
     <ClCompile Include="src\gameplay\campaign\game_scene_ui.cpp"><Filter>Gameplay\Campaign\Scene</Filter></ClCompile>
@@ -211,6 +213,8 @@
     <None Include="shaders\ui.vert"><Filter>Shaders</Filter></None>
     <None Include="shaders\ui.frag"><Filter>Shaders</Filter></None>
     <None Include="shaders\title_menu.frag"><Filter>Shaders</Filter></None>
+    <None Include="shaders\entry_menu.frag"><Filter>Shaders</Filter></None>
+    <None Include="shaders\campaign_transition.frag"><Filter>Shaders</Filter></None>
     <None Include="shaders\combat_box.vert"><Filter>Shaders</Filter></None>
     <None Include="shaders\combat_box.frag"><Filter>Shaders</Filter></None>
     <None Include="shaders\midboss_laser.vert"><Filter>Shaders</Filter></None>

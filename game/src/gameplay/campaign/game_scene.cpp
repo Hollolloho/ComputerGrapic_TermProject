@@ -7,7 +7,7 @@ bool GameScene::Init(const std::filesystem::path& projectDirectory)
 {
     Clear();
     if (!environment.Init(projectDirectory) || !combatScene.Init(projectDirectory) ||
-        !menu.Init(projectDirectory))
+        !menu.Init(projectDirectory) || !transition.Init(projectDirectory / "shaders"))
     {
         return false;
     }
@@ -18,9 +18,14 @@ bool GameScene::Init(const std::filesystem::path& projectDirectory)
 
 void GameScene::Update(double realDeltaTime, double baseGameDeltaTime, float strafeAmount)
 {
+    if (transition.Active())
+    {
+        ApplyAction(transition.Update(realDeltaTime));
+        return;
+    }
     if (flow.Screen() == CampaignScreen::Title && !menu.CreditsVisible())
     {
-        ApplyAction(menu.UpdateTitle(realDeltaTime));
+        ChooseAction(menu.UpdateTitle(realDeltaTime));
         return;
     }
     if (!flow.WorldRuns())
@@ -44,6 +49,7 @@ void GameScene::Update(double realDeltaTime, double baseGameDeltaTime, float str
 
 void GameScene::Reset()
 {
+    if (transition.Active()) return;
     const bool reset = flow.Screen() == CampaignScreen::Victory ? flow.Restart() : flow.Retry();
     if (reset)
     {
@@ -53,6 +59,7 @@ void GameScene::Reset()
 
 void GameScene::Clear()
 {
+    transition.Clear();
     combatScene.Clear();
     environment.Clear();
     menu.Clear();

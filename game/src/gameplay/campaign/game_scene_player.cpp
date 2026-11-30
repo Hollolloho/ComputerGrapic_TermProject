@@ -19,7 +19,7 @@ void GameScene::ClearPlayerView()
 
 bool GameScene::PlayerControlsActive() const
 {
-    return flow.WorldRuns() && !AnalysisActive() && !combatScene.DeathStarted();
+    return flow.WorldRuns() && !transition.Active() && !AnalysisActive() && !combatScene.DeathStarted();
 }
 
 void GameScene::ToggleShotDebug()

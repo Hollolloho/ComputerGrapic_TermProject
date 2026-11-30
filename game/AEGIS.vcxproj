@@ -95,6 +95,8 @@
     <ClInclude Include="src\gameplay\campaign\campaign_door.h" />
     <ClInclude Include="src\gameplay\campaign\campaign_menu.h" />
     <ClCompile Include="src\gameplay\campaign\campaign_menu.cpp" />
+    <ClInclude Include="src\gameplay\campaign\campaign_transition.h" />
+    <ClCompile Include="src\gameplay\campaign\campaign_transition.cpp" />
     <ClCompile Include="src\gameplay\campaign\game_scene_player.cpp" />
     <ClCompile Include="src\gameplay\campaign\game_scene_render.cpp" />
     <ClCompile Include="src\gameplay\campaign\game_scene_ui.cpp" />
@@ -184,6 +186,8 @@
     <None Include="shaders\ui.vert" />
     <None Include="shaders\ui.frag" />
     <None Include="shaders\title_menu.frag" />
+    <None Include="shaders\entry_menu.frag" />
+    <None Include="shaders\campaign_transition.frag" />
     <None Include="shaders\combat_box.vert" />
     <None Include="shaders\combat_box.frag" />
     <None Include="shaders\midboss_laser.vert" />

@@ -51,6 +51,7 @@ struct UiPage
     std::wstring counters, prompt;
     int focus{-1};
     bool titleArt{};
+    bool entryArt{};
 };
 
 class KoreanUi

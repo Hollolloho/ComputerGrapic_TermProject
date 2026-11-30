@@ -262,6 +262,37 @@ void DrawTitleText(const MenuCanvas& canvas, const UiPage& page)
     }
 }
 
+void DrawEntryMenu(const MenuCanvas& canvas, const UiPage& page, int hover)
+{
+    const COLORREF light = RGB(242, 235, 225);
+    const COLORREF muted = RGB(185, 178, 173);
+    const COLORREF accent = RGB(232, 119, 105);
+    canvas.Fill(610, 201, 44, 4, accent);
+    canvas.Text(page.title, 610, 222, 358, 63, 47, true, light, SingleLine);
+    canvas.Text(page.body, 610, 293, 358, 36, 20, false, muted, SingleLine);
+
+    for (int i = 0; i < static_cast<int>(page.buttons.size()); ++i)
+    {
+        const auto& button = page.buttons[i];
+        const bool primary = button.action == UiAction::Advance;
+        const bool focused = page.focus == i;
+        const bool hovered = hover == i;
+        const auto fill = primary ? RGB(74, 33, 33) : RGB(34, 34, 38);
+        canvas.Fill(button.x, button.y, button.width, button.height, fill);
+        canvas.Frame(button.x, button.y, button.width, button.height,
+                     focused ? accent : hovered ? muted : RGB(96, 83, 83));
+        if (focused)
+            canvas.Fill(button.x, button.y + 1, 4, button.height - 2, accent);
+        canvas.Text(button.label, button.x + 21, button.y + 8, button.width - 60, 36, 25, true, light, SingleLine);
+        const wchar_t* detail = primary ? L"첫 복도에서 전투 시작" : L"S-07 모델 자세히 보기";
+        canvas.Text(detail, button.x + 21, button.y + 43, button.width - 60, 26, 17, false, muted, SingleLine);
+        canvas.Text(L"›", button.x + button.width - 42, button.y, 24, button.height, 27, false,
+                    focused || hovered ? light : muted, SingleLine | DT_CENTER);
+    }
+    canvas.Text(page.footer, 610, 557, 358, 28, 16, false, muted, SingleLine);
+    canvas.Text(page.warning, 610, 590, 358, 28, 16, false, accent, SingleLine);
+}
+
 void AddCacheField(std::wstring& key, const std::wstring& field)
 {
     key += std::to_wstring(field.size()) + L"/" + field;
@@ -383,6 +414,10 @@ bool KoreanUi::Rasterize(const UiPage& page, int width, int height, int hover, U
     {
         DrawTitleText(canvas, page);
     }
+    else if (page.entryArt)
+    {
+        DrawEntryMenu(canvas, page, hover);
+    }
     else if (page.sign)
     {
         canvas.Fill(0, 0, 1024, 768, RGB(25, 27, 30));
@@ -402,7 +437,7 @@ bool KoreanUi::Rasterize(const UiPage& page, int width, int height, int hover, U
     {
         DrawHud(canvas, page);
     }
-    if (part == UiRegion::Full && !page.titleArt)
+    if (part == UiRegion::Full && !page.titleArt && !page.entryArt)
         DrawButtons(canvas, page, hover);
     GdiFlush();
     auto* rgba = static_cast<std::uint32_t*>(pixels);
@@ -447,7 +482,8 @@ void KoreanUi::Draw(const UiPage& page, int width, int height, float mouseX, flo
     int hover = -1;
     std::wstring key = L"SCREEN/" + std::to_wstring(width) + L"/" + std::to_wstring(height) + L"/" +
                        std::to_wstring(page.focus) + L"/" + std::to_wstring(page.health) +
-                       (page.danger ? L"D" : L"N") + (page.titleArt ? L"T" : page.sign ? L"S" : page.panel ? L"P" : L"H");
+                       (page.danger ? L"D" : L"N") +
+                       (page.titleArt ? L"T" : page.entryArt ? L"E" : page.sign ? L"S" : page.panel ? L"P" : L"H");
     AddCacheField(key, page.title);
     AddCacheField(key, page.body);
     AddCacheField(key, page.footer);
@@ -473,7 +509,8 @@ void KoreanUi::Draw(const UiPage& page, int width, int height, float mouseX, flo
     {
         const auto simpleHud = [](const UiPage& value)
         {
-            return !value.panel && !value.sign && value.buttons.empty() && value.title.empty() &&
+            return !value.panel && !value.sign && !value.titleArt && !value.entryArt &&
+                   value.buttons.empty() && value.title.empty() &&
                    value.body.empty() && value.counters.empty() && value.footer.empty();
         };
         const bool partialHud = cacheKey.find(L"SCREEN/") == 0 && textureWidth == width && textureHeight == height &&

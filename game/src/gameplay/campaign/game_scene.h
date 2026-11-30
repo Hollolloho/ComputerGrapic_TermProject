@@ -2,6 +2,7 @@
 
 #include "campaign_environment.h"
 #include "campaign_menu.h"
+#include "campaign_transition.h"
 #include "gameplay/combat/combat_scene.h"
 #include <cstdint>
 #include <filesystem>
@@ -50,12 +51,15 @@ public:
 
 private:
     void LoadStage(bool continuing = false);
+    void ChooseAction(UiAction action);
     void ApplyAction(UiAction action);
+    void DrawCurrent(int width, int height, const Camera* playerCamera, float uiOpacity = 1.f) const;
     UiPage Page() const;
 
     CampaignFlow flow;
     CampaignEnvironment environment;
     CampaignMenu menu;
+    CampaignTransition transition;
     CombatScene combatScene;
     std::uint64_t playerSpawnRevision{};
 
