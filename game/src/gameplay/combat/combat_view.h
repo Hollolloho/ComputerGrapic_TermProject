@@ -70,6 +70,7 @@ public:
     void Draw(int width, int height, const CombatViewState& state,
               const CampaignEnvironment* environment, const Camera* playerCamera,
               bool showPlayer, float weaponRaise) const;
+    void UpdateHangarDrone(double seconds);
     void DrawHangarDrone(const glm::mat4& viewProjection) const;
     void Clear();
 
@@ -95,6 +96,7 @@ private:
     MeshRenderer terminalRenderer;
     std::vector<DrawMesh> terminalMeshes;
     Drone drone, hangarDrone;
+    float hangarTime{};
     BossView bossView;
     MidbossView midbossView;
     CoreView coreView;

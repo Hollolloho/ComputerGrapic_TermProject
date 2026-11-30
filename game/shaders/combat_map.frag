@@ -11,6 +11,8 @@ uniform vec3 doorLightPos;
 uniform vec3 emergencyLightPos[32];
 uniform int emergencyLightCount;
 uniform vec3 eyePos;
+uniform sampler2D facadeTexture;
+uniform bool hasFacadeTexture;
 
 out vec4 fragColor;
 
@@ -47,7 +49,13 @@ void main()
         float angle = abs(worldPos.x) * 1.6 - worldPos.y;
         float groove = 1.0 - smoothstep(0.0, 0.035, abs(fract(angle + 0.5) - 0.5));
         vec3 metal = baseColor * vec3(0.22, 0.29, 0.37) * (1.0 - 0.38 * groove * side);
-        vec3 facade = clamp(metal + emissionColor + 0.74 * teal + 0.80 * alert, 0.0, 1.0);
+        vec3 lighting = metal + 0.74 * teal + 0.80 * alert;
+        if (hasFacadeTexture)
+        {
+            vec3 steel = texture(facadeTexture, worldPos.xy / vec2(2.23, 2.6)).rgb;
+            lighting *= mix(vec3(1.0), clamp(steel * 4.8 + 0.25, 0.35, 1.85), side * 0.91);
+        }
+        vec3 facade = clamp(lighting + emissionColor, 0.0, 1.0);
         fragColor = vec4(pow(facade, vec3(1.0 / 2.2)), 1.0);
         return;
     }
@@ -57,6 +65,15 @@ void main()
     vec3 emergencyLight = vec3(0.0);
     for (int i = 0; i < emergencyLightCount; ++i)
         emergencyLight += PointLight(N, emergencyLightPos[i], vec3(1.65, 0.045, 0.025), 4.8);
-    vec3 color = clamp(baseColor * light + emissionColor + doorLight + emergencyLight, 0.0, 1.0);
+    vec3 diffuse = baseColor * light;
+    if (hasFacadeTexture && abs(N.x) > 0.5 && abs(worldPos.x) > 2.98 &&
+        worldPos.z > -6.5 && worldPos.z < 0.0)
+    {
+        // 문 안쪽의 재질을 짧게 이어 붙여 격납고와 첫 복도를 한 공간처럼 연결한다.
+        float weight = 0.73 * smoothstep(-6.5, -2.2, worldPos.z);
+        vec3 steel = texture(facadeTexture, vec2(-worldPos.z, worldPos.y) / vec2(2.08, 2.38)).rgb;
+        diffuse *= mix(vec3(1.0), clamp(steel * 4.5 + 0.25, 0.32, 1.7), weight);
+    }
+    vec3 color = clamp(diffuse + emissionColor + doorLight + emergencyLight, 0.0, 1.0);
     fragColor = vec4(pow(color, vec3(1.0 / 2.2)), 1.0);
 }

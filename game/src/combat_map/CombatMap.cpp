@@ -132,6 +132,8 @@ bool CombatMap::Init(const std::filesystem::path& runtimeRoot)
 	colorLocation = glGetUniformLocation(shaderProgram, "baseColor");
 	emissionLocation = glGetUniformLocation(shaderProgram, "emissionColor");
 	eyeLocation = glGetUniformLocation(shaderProgram, "eyePos");
+	facadeTextureLocation = glGetUniformLocation(shaderProgram, "facadeTexture");
+	hasFacadeTextureLocation = glGetUniformLocation(shaderProgram, "hasFacadeTexture");
 	doorLightPosLocation = glGetUniformLocation(shaderProgram, "doorLightPos");
 	specularLocation = glGetUniformLocation(shaderProgram, "specularColor");
 	shininessLocation = glGetUniformLocation(shaderProgram, "shininess");
@@ -151,10 +153,18 @@ bool CombatMap::Init(const std::filesystem::path& runtimeRoot)
 	return true;
 }
 
-void CombatMap::Draw(const glm::mat4& scene, const glm::vec3& eye, bool entryOnly) const
+void CombatMap::Draw(const glm::mat4& scene, const glm::vec3& eye, bool entryOnly, GLuint entranceTexture) const
 {
 	// 맵 OBJ는 월드 위치로 제작돼 모델 행렬은 단위 행렬이다.
 	glUseProgram(shaderProgram);
+	const bool renderFacade = entranceTexture != 0;
+	glUniform1i(hasFacadeTextureLocation, renderFacade);
+	if (renderFacade)
+	{
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, entranceTexture);
+		glUniform1i(facadeTextureLocation, 0);
+	}
 	glUniformMatrix4fv(transformLocation, 1, GL_FALSE, glm::value_ptr(scene));
 	glUniform3fv(eyeLocation, 1, glm::value_ptr(eye));
 	// 첫 복도 문틀 위 청회색 등.
@@ -178,6 +188,8 @@ void CombatMap::Draw(const glm::mat4& scene, const glm::vec3& eye, bool entryOnl
 		for (const auto& mesh : meshes)
 			draw(mesh);
 	}
+	if (renderFacade)
+		glBindTexture(GL_TEXTURE_2D, 0);
 	glBindVertexArray(0);
 }
 

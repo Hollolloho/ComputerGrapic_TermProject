@@ -42,8 +42,8 @@ private:
 	GLint beamEyeLocation = -1;
 
 	std::vector<RotorSide> rotors{};
-	const glm::vec3 leftRotorPivot{ -1.02f, 0.04f, -0.02f };
-	const glm::vec3 rightRotorPivot{ 1.02f, 0.04f, -0.02f };
+	glm::vec3 leftRotorPivot{ -1.02f, 0.04f, -0.02f };
+	glm::vec3 rightRotorPivot{ 1.02f, 0.04f, -0.02f };
 	float rotorAngle = 0.f;
 public:
 	bool Init();

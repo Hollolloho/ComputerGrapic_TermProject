@@ -8,7 +8,7 @@ class CombatMap
 public:
 	bool Init();
 	bool Init(const std::filesystem::path& runtimeRoot);
-	void Draw(const glm::mat4& scene, const glm::vec3& eye, bool entryOnly = false) const;
+	void Draw(const glm::mat4& scene, const glm::vec3& eye, bool entryOnly = false, GLuint entranceTexture = 0) const;
 	void Clear();
 
 private:
@@ -19,6 +19,8 @@ private:
 	GLint colorLocation = -1;
 	GLint emissionLocation = -1;
 	GLint eyeLocation = -1;
+	GLint facadeTextureLocation = -1;
+	GLint hasFacadeTextureLocation = -1;
 	GLint doorLightPosLocation = -1;
 	GLint specularLocation = -1;
 	GLint shininessLocation = -1;

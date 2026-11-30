@@ -514,14 +514,23 @@ void CombatView::DrawDamageFeedback(int width, int height, float strength) const
     glEnable(GL_DEPTH_TEST);
 }
 
+void CombatView::UpdateHangarDrone(double seconds)
+{
+    if (!std::isfinite(seconds) || seconds <= 0.0)
+        return;
+    hangarTime = static_cast<float>(std::fmod(hangarTime + seconds, 6.0));
+    hangarDrone.UpdateRotor(seconds);
+}
+
 void CombatView::DrawHangarDrone(const glm::mat4& viewProjection) const
 {
     // 정비실의 전시 기체는 전투에 참가하지 않는다.
-    glm::mat4 model = glm::translate(glm::mat4(1.f), glm::vec3(-1.78f, 1.19f, 1.13f));
-    model = glm::rotate(model, glm::radians(24.f), glm::vec3(0.f, 1.f, 0.f));
+    const float hover = std::sin(hangarTime * 1.04719755f);
+    glm::mat4 model = glm::translate(glm::mat4(1.f), glm::vec3(-1.78f, 1.19f + .045f * hover, 1.13f));
+    model = glm::rotate(model, glm::radians(24.f + 2.3f * hover), glm::vec3(0.f, 1.f, 0.f));
     model = glm::rotate(model, glm::radians(12.f), glm::vec3(1.f, 0.f, 0.f));
     model = glm::scale(model, glm::vec3(.78f));
-    hangarDrone.Draw(viewProjection, model, false, false, true, {.60f, .76f, .89f});
+    hangarDrone.Draw(viewProjection, model, false, false, false, {.60f, .76f, .89f});
 }
 
 void CombatView::DrawAnalysis(int width, int height, const combat::AnalysisSession& analysis, bool inHangar) const
@@ -556,6 +565,7 @@ void CombatView::Clear()
     deathView.Clear();
     drone.Clear();
     hangarDrone.Clear();
+    hangarTime = 0.f;
     terminalRenderer.Clear();
     weapon.Clear();
     bulletView.Clear();

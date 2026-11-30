@@ -91,7 +91,7 @@ void CampaignEnvironment::DrawEntry(int width, int height, const glm::mat4& view
     glClearColor(0.025f, 0.04f, 0.065f, 1);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    combatMap.Draw(viewProjection, eye, true);
+    combatMap.Draw(viewProjection, eye, true, hangar.SurfaceTexture());
     DrawEntryDoor(viewProjection, eye, door);
     DrawHangar(viewProjection, eye, door);
 }
@@ -128,7 +128,8 @@ void CampaignEnvironment::DrawBattle(const glm::mat4& viewProjection, const glm:
     renderer.Begin(eye, {0.45f, 0.9f, 0.7f}, {1, 1, 1}, 2.5f, 0.45f);
     if (stage != CampaignStage::Entry)
     {
-        combatMap.Draw(viewProjection, eye);
+        const GLuint entranceTexture = stage == CampaignStage::Corridor ? hangar.SurfaceTexture() : 0;
+        combatMap.Draw(viewProjection, eye, false, entranceTexture);
         renderer.Begin(eye, {0.45f, 0.9f, 0.7f}, {1, 1, 1}, 2.5f, 0.45f);
         for (std::size_t i = 0; i + 1 < doors.size(); ++i)
             DrawDoor(viewProjection, doors[i]);

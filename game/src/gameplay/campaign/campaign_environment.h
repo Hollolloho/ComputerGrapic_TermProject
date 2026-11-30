@@ -15,6 +15,7 @@ class CampaignEnvironment
 {
 public:
     bool Init(const std::filesystem::path& root);
+    void Update(float seconds) { hangar.Update(seconds); }
     void DrawEntry(int width, int height, const glm::mat4& viewProjection,
                    const glm::vec3& eye, const CampaignDoor& door) const;
     void DrawBattle(const glm::mat4& viewProjection, const glm::vec3& eye,
