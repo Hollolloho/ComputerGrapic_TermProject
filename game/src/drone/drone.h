@@ -42,14 +42,14 @@ private:
 	GLint beamEyeLocation = -1;
 
 	std::vector<RotorSide> rotors{};
-	glm::vec3 leftRotorPivot{ -1.02f, 0.04f, -0.02f };
-	glm::vec3 rightRotorPivot{ 1.02f, 0.04f, -0.02f };
+	const glm::vec3 leftRotorPivot{ -1.02f, 0.04f, -0.02f };
+	const glm::vec3 rightRotorPivot{ 1.02f, 0.04f, -0.02f };
 	float rotorAngle = 0.f;
 public:
 	bool Init();
-	bool Init(const std::filesystem::path& runtimeRoot, bool displayOnly = false);
+	bool Init(const std::filesystem::path& runtimeRoot);
 	void Draw(const glm::mat4& scene, const glm::mat4& model, bool targetAcquired = false,
-		bool armed = true, bool staticPose = false, const glm::vec3& light = glm::vec3(1.f)) const;
+		bool armed = true, bool staticPose = false) const;
 	void DrawDebris(const glm::mat4& scene, const aegis::combat::EnemyDebris& debris, std::size_t piece) const;
 	void DrawAimLine(const glm::mat4& scene, const glm::vec3& origin, const glm::vec3& target,
 		const glm::vec3& viewer, float reach) const;

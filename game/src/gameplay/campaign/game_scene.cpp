@@ -19,10 +19,7 @@ bool GameScene::Init(const std::filesystem::path& projectDirectory)
 void GameScene::Update(double realDeltaTime, double baseGameDeltaTime, float strafeAmount)
 {
     if (flow.Stage() == CampaignStage::Entry || transition.Active())
-    {
         environment.Update(static_cast<float>(realDeltaTime));
-        combatScene.UpdateHangarDrone(realDeltaTime);
-    }
     if (transition.Active())
     {
         transition.Update(realDeltaTime, combatScene.EntryDoor());

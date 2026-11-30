@@ -70,8 +70,6 @@ public:
     void Draw(int width, int height, const CombatViewState& state,
               const CampaignEnvironment* environment, const Camera* playerCamera,
               bool showPlayer, float weaponRaise) const;
-    void UpdateHangarDrone(double seconds);
-    void DrawHangarDrone(const glm::mat4& viewProjection) const;
     void Clear();
 
 private:
@@ -88,15 +86,14 @@ private:
     void DrawBox(const glm::mat4& viewProjection, const glm::vec3& minimum, const glm::vec3& maximum,
                  const glm::vec3& color) const;
     void DrawDamageFeedback(int width, int height, float strength) const;
-    void DrawAnalysis(int width, int height, const combat::AnalysisSession& analysis, bool inHangar) const;
+    void DrawAnalysis(int width, int height, const combat::AnalysisSession& analysis) const;
 
     DeathView deathView;
     WeaponView weapon;
     BulletView bulletView;
     MeshRenderer terminalRenderer;
     std::vector<DrawMesh> terminalMeshes;
-    Drone drone, hangarDrone;
-    float hangarTime{};
+    Drone drone;
     BossView bossView;
     MidbossView midbossView;
     CoreView coreView;

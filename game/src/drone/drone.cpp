@@ -47,14 +47,13 @@ bool Drone::Init()
 	return Init(".");
 }
 
-bool Drone::Init(const std::filesystem::path& runtimeRoot, bool displayOnly)
+bool Drone::Init(const std::filesystem::path& runtimeRoot)
 {
 	Clear();
 
 	aegis::ModelData model;
 	std::string error;
-	const auto path = runtimeRoot / (displayOnly
-		? "asset/entry_room/runtime/obj/hangar_drone.obj" : "asset/drone/obj/drone_assembled.obj");
+	const std::filesystem::path path = runtimeRoot / "asset/drone/obj/drone_assembled.obj";
 	if (!aegis::LoadModel(path, model, error))
 	{
 		std::cerr << error << '\n';
@@ -80,7 +79,7 @@ bool Drone::Init(const std::filesystem::path& runtimeRoot, bool displayOnly)
 		return false;
 	}
 
-	if (!UploadMeshes(model, meshes) || (!displayOnly && !InitAimBeam(aimBeam)))
+	if (!UploadMeshes(model, meshes) || !InitAimBeam(aimBeam))
 	{
 		std::cerr << "Could not upload meshes: " << path << '\n';
 		Clear();
@@ -89,23 +88,6 @@ bool Drone::Init(const std::filesystem::path& runtimeRoot, bool displayOnly)
 
 	rotors.assign(model.meshes.size(), RotorSide::None);
 	parts.assign(model.meshes.size(), Body);
-	// 격납고 기체는 전시용이므로 전투 부품 분류와 파편을 만들지 않는다.
-	if (displayOnly)
-	{
-		leftRotorPivot = {-0.73f, 0.f, -0.052f};
-		rightRotorPivot = {0.73f, 0.f, -0.052f};
-		for (std::size_t i = 0; i < model.meshes.size(); ++i)
-		{
-			const auto& name = model.meshes[i].name;
-			if (name.starts_with("Rotor_blade_L_"))
-				rotors[i] = RotorSide::Left;
-			else if (name.starts_with("Rotor_blade_R_"))
-				rotors[i] = RotorSide::Right;
-		}
-		return true;
-	}
-	leftRotorPivot = {-1.02f, 0.04f, -0.02f};
-	rightRotorPivot = {1.02f, 0.04f, -0.02f};
 
 	for (std::size_t i = 0; i < model.meshes.size(); ++i)
 	{
@@ -149,7 +131,7 @@ bool Drone::Init(const std::filesystem::path& runtimeRoot, bool displayOnly)
 }
 
 void Drone::Draw(const glm::mat4& scene, const glm::mat4& model, bool targetAcquired,
-	bool armed, bool staticPose, const glm::vec3& light) const
+	bool armed, bool staticPose) const
 {
 	if (!shaderProgram)
 		return;
@@ -180,7 +162,7 @@ void Drone::Draw(const glm::mat4& scene, const glm::mat4& model, bool targetAcqu
 		const glm::mat4 transform = scene * partModel;
 		glUniformMatrix4fv(transformLocation, 1, GL_FALSE, glm::value_ptr(transform));
 		glUniformMatrix4fv(modelLocation, 1, GL_FALSE, glm::value_ptr(partModel));
-		glUniform3fv(colorLocation, 1, glm::value_ptr(mesh.color * light));
+		glUniform3fv(colorLocation, 1, glm::value_ptr(mesh.color));
 		glUniform3fv(emissionLocation, 1, glm::value_ptr(mesh.emission));
 		mesh.Draw();
 	}

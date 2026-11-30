@@ -35,7 +35,6 @@ void GameScene::Draw(int width, int height, const Camera* playerCamera) const
         {
             const auto scene = entrance.projection * entrance.view;
             environment.DrawEntry(width, height, scene, view.eye, combatScene.EntryDoor());
-            combatScene.DrawHangarDrone(scene);
         }
         else
         {

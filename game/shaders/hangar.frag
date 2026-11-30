@@ -94,12 +94,7 @@ void main()
                      (1.0 - smoothstep(0.82, 0.90, fract(worldPosition.z / 1.08)));
         float floor = (1.0 - step(0.003, abs(worldPosition.y))) * step(0.25, worldPosition.z);
         linear += floor * lane * part * vec3(0.06, 0.36, 0.45);
-        if (floor > 0.0)
-        {
-            vec2 underDrone = (worldPosition.xz - vec2(-1.78, 1.13)) / vec2(0.88, 0.47);
-            float contact = exp(-2.6 * dot(underDrone, underDrone));
-            linear = linear * (1.0 - 0.44 * contact) + FloorGlint();
-        }
+        if (floor > 0.0) linear += FloorGlint();
     }
     vec3 srgb = pow(linear / (1.0 + linear), vec3(1.0 / 2.2));
     color = vec4(srgb, 1);

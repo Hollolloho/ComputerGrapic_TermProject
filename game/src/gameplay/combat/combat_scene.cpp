@@ -154,11 +154,6 @@ void CombatScene::Draw(int width, int height, const CampaignEnvironment* environ
     combatView.Draw(width, height, state, environment, playerCamera, showPlayer, weaponRaise);
 }
 
-void CombatScene::DrawHangarDrone(const glm::mat4& viewProjection) const
-{
-    combatView.DrawHangarDrone(viewProjection);
-}
-
 void CombatScene::Clear()
 {
     analysis.Reset();
