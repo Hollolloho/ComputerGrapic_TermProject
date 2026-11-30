@@ -1,6 +1,5 @@
 // 캠페인의 입구와 전투 환경을 불러오고 그린다.
 #include "campaign_environment.h"
-#include "campaign_layout.generated.h"
 #include <glm/gtc/matrix_transform.hpp>
 #include <cmath>
 #include <fstream>
@@ -24,8 +23,7 @@ bool CampaignEnvironment::Init(const std::filesystem::path& root)
     // 메시 셰이더가 최종 색을 sRGB로 변환한다.
     glDisable(GL_FRAMEBUFFER_SRGB);
     glClearColor(0.16f, 0.19f, 0.24f, 1.0f);
-    return renderer.Init(root / "shaders") && InitCorridor(root) && InitEntry(root) &&
-           combatMap.Init(root) && hangar.Init(root);
+    return renderer.Init(root / "shaders") && InitCorridor(root) && combatMap.Init(root) && hangar.Init(root);
 }
 
 bool CampaignEnvironment::InitCorridor(const std::filesystem::path& projectDirectory)
@@ -71,11 +69,6 @@ bool CampaignEnvironment::InitCorridor(const std::filesystem::path& projectDirec
     return true;
 }
 
-bool CampaignEnvironment::InitEntry(const std::filesystem::path& root)
-{
-    return LoadDrawMeshes(root / campaign_asset::entryMesh, entryRoom);
-}
-
 void CampaignEnvironment::DrawEntry(int width, int height, const glm::mat4& viewProjection,
                                      const glm::vec3& eye, const CampaignDoor& door) const
 {
@@ -91,13 +84,7 @@ void CampaignEnvironment::DrawEntry(int width, int height, const glm::mat4& view
 
     combatMap.Draw(viewProjection, eye, true, hangar.SurfaceTexture());
     DrawEntryDoor(viewProjection, eye, door);
-    DrawHangar(viewProjection, eye, door);
-}
-
-void CampaignEnvironment::DrawHangar(const glm::mat4& viewProjection, const glm::vec3& eye,
-                                      const CampaignDoor& door) const
-{
-    hangar.Draw(entryRoom, viewProjection, eye, door);
+    hangar.Draw(viewProjection, eye, door);
 }
 
 void CampaignEnvironment::DrawEntryDoor(const glm::mat4& viewProjection, const glm::vec3& eye,
@@ -129,7 +116,7 @@ void CampaignEnvironment::DrawBattle(const glm::mat4& viewProjection, const glm:
             DrawDoor(viewProjection, doors[i]);
         DrawEntryDoor(viewProjection, eye, doors.back());
         if (stage == CampaignStage::Corridor && doors.back().State() != DoorState::Locked)
-            DrawHangar(viewProjection, eye, doors.back());
+            hangar.Draw(viewProjection, eye, doors.back());
         return;
     }
     for (std::size_t i = 0; i < corridor.size(); ++i)
@@ -152,7 +139,6 @@ void CampaignEnvironment::Clear()
     }
     hangar.Clear();
     combatMap.Clear();
-    ClearDrawMeshes(entryRoom);
     renderer.Clear();
 }
 

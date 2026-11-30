@@ -30,13 +30,10 @@ private:
     };
 
     bool InitCorridor(const std::filesystem::path& root);
-    bool InitEntry(const std::filesystem::path& root);
-    void DrawHangar(const glm::mat4& viewProjection, const glm::vec3& eye, const CampaignDoor& door) const;
     void DrawEntryDoor(const glm::mat4& viewProjection, const glm::vec3& eye,
                        const CampaignDoor& door) const;
     void DrawDoor(const glm::mat4& viewProjection, const CampaignDoor& door) const;
 
-    std::vector<DrawMesh> entryRoom;
     std::array<CorridorObject, corridor_asset::placements.size()> corridor;
     CombatMap combatMap;
     MeshRenderer renderer;

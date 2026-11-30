@@ -218,13 +218,13 @@ UiPage CampaignMenu::Page(const CampaignFlow& flow) const
     {
         page.title = L"AEGIS";
         page.titleArt = true;
-        const float right = MenuWidth - 48;
-        const float width = 284;
+        const float left = 62;
+        const float width = 274;
         page.buttons = {
-            {UiAction::Start,   L"게임 시작", right - width, 347, width, 60},
-            {UiAction::Help,    L"조작 안내", right - width, 417, width, 53},
-            {UiAction::Quit,    L"게임 종료", right - width, 480, width, 53},
-            {UiAction::Credits, L"제작·출처", right - width, 555, width, 44},
+            {UiAction::Start,   L"게임 시작", left, 356, width, 60},
+            {UiAction::Help,    L"조작 안내", left, 426, width, 53},
+            {UiAction::Quit,    L"게임 종료", left, 489, width, 53},
+            {UiAction::Credits, L"제작·출처", left, 564, width, 44},
         };
         page.footer = L"↑↓ / Tab 이동  ·  Enter 선택";
         break;
@@ -272,7 +272,7 @@ UiPage CampaignMenu::Page(const CampaignFlow& flow) const
         {
             page.entryMenu = true;
             page.title = L"작전 준비";
-            page.body = L"시설 내부의 AI 코어 무력화";
+            page.body = L"07번 격리 통로를 지나 AI 코어 무력화";
             page.buttons = {
                 {UiAction::Advance, L"작전 진입", MenuWidth - 48 - 218, 648, 218, 59},
                 {UiAction::Analyze, L"드론 분석", MenuWidth - 48 - 218 - 14 - 184, 648, 184, 59},

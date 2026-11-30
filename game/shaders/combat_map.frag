@@ -53,7 +53,7 @@ void main()
         if (hasFacadeTexture)
         {
             vec3 steel = texture(facadeTexture, worldPos.xy / vec2(2.23, 2.6)).rgb;
-            lighting *= mix(vec3(1.0), clamp(steel * 4.8 + 0.25, 0.35, 1.85), side * 0.91);
+            lighting *= 0.64 * mix(vec3(1.0), clamp(steel * 4.8 + 0.25, 0.35, 1.85), side * 0.91);
         }
         vec3 facade = clamp(lighting + emissionColor, 0.0, 1.0);
         fragColor = vec4(pow(facade, vec3(1.0 / 2.2)), 1.0);
@@ -73,6 +73,12 @@ void main()
         float weight = 0.73 * smoothstep(-6.5, -2.2, worldPos.z);
         vec3 steel = texture(facadeTexture, vec2(-worldPos.z, worldPos.y) / vec2(2.08, 2.38)).rgb;
         diffuse *= mix(vec3(1.0), clamp(steel * 4.5 + 0.25, 0.32, 1.7), weight);
+    }
+    if (hasFacadeTexture && worldPos.z < 0.0)
+    {
+        // 격리 통로의 낮은 조도를 문 안쪽에서 서서히 풀어준다.
+        float entrance = smoothstep(-8.0, -0.6, worldPos.z);
+        diffuse *= mix(vec3(1.0), vec3(0.59, 0.65, 0.70), entrance);
     }
     vec3 color = clamp(diffuse + emissionColor + doorLight + emergencyLight, 0.0, 1.0);
     fragColor = vec4(pow(color, vec3(1.0 / 2.2)), 1.0);

@@ -8,11 +8,11 @@ namespace aegis
 {
 namespace
 {
-const float ApproachSeconds = 1.35f;
+const float ApproachSeconds = 2.45f;
 const float WalkSeconds = 2.10f;
 const glm::vec3 Up(0.f, 1.f, 0.f);
-const glm::vec3 TitleEye(1.60f, 1.76f, 4.88f);
-const glm::vec3 TitleDirection = glm::normalize(glm::vec3(-2.4f, -.05f, -4.88f));
+const glm::vec3 TitleEye(-1.24f, 1.65f, 8.87f);
+const glm::vec3 TitleDirection = glm::normalize(glm::vec3(-1.55f, .08f, -8.87f));
 const glm::vec3 PrepEye = campaign_asset::playerStart + glm::vec3(0.f, player::EyeHeight, 0.f);
 const glm::vec3 PrepDirection(0.f, 0.f, -1.f);
 }
