@@ -132,7 +132,7 @@ void CombatScene::ObserveDestruction()
 }
 
 void CombatScene::Draw(int width, int height, const CampaignEnvironment* environment,
-                       const Camera* playerCamera) const
+                       const Camera* playerCamera, bool showPlayer, float weaponRaise) const
 {
     if (width <= 0 || height <= 0)
         return;
@@ -151,7 +151,12 @@ void CombatScene::Draw(int width, int height, const CampaignEnvironment* environ
         *activeBattle, encounter, IsCoreMode() ? &core : nullptr, IsBossMode() ? &boss : nullptr,
         analysis, feedback, destruction, debugPath
     };
-    combatView.Draw(width, height, state, environment, playerCamera);
+    combatView.Draw(width, height, state, environment, playerCamera, showPlayer, weaponRaise);
+}
+
+void CombatScene::DrawHangarDrone(const glm::mat4& viewProjection) const
+{
+    combatView.DrawHangarDrone(viewProjection);
 }
 
 void CombatScene::Clear()

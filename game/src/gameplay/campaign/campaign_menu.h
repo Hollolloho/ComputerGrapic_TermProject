@@ -16,26 +16,19 @@ public:
     UiPage Page(const CampaignFlow& flow) const;
     UiAction SampleInput(GLFWwindow* window, bool active, const UiPage& page, bool& consumed);
     UiAction UpdateTitle(double realDeltaTime);
-    void Draw(const UiPage& page, int width, int height, float opacity = 1.f) const;
-    void DrawEntryBackground(int width, int height) const;
+    void Draw(const UiPage& page, int width, int height) const;
     void Clear();
 
     void ShowCredits(bool show) { showCredits = show; }
     bool CreditsVisible() const { return showCredits; }
 
 private:
-    void DrawTitle(const UiPage& page, int width, int height, float opacity) const;
+    void DrawTitle(const UiPage& page, int width, int height) const;
 
     mutable KoreanUi ui;
-    GLuint titleTexture{};
     GLuint titleWordmark{};
     GLuint titleProgram{};
     GLuint titleVao{};
-    GLuint entryProgram{};
-    GLuint entryTexture{};
-    GLint entryTransformLocation{-1};
-    float entryAspect{16.f / 9.f};
-    float titleTime{};
     float titleIntroTime{};
     std::array<float, 4> titleGlow{.58f, 0.f, 0.f, 0.f};
     int hoveredTitleButton{-1};

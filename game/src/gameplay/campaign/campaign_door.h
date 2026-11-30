@@ -10,7 +10,8 @@ enum class DoorState
     Locked,
     Closed,
     Opening,
-    Open
+    Open,
+    Closing
 };
 
 class CampaignDoor
@@ -21,6 +22,7 @@ public:
     void Reset();
     bool Unlock();
     bool Open();
+    void Close();
     // 이번 갱신에서 완전히 열렸으면 true를 반환한다.
     bool Update(float realDeltaTime);
     bool Passed(const glm::vec3& eye) const;

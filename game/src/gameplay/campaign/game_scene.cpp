@@ -7,7 +7,7 @@ bool GameScene::Init(const std::filesystem::path& projectDirectory)
 {
     Clear();
     if (!environment.Init(projectDirectory) || !combatScene.Init(projectDirectory) ||
-        !menu.Init(projectDirectory) || !transition.Init(projectDirectory / "shaders"))
+        !menu.Init(projectDirectory))
     {
         return false;
     }
@@ -20,7 +20,7 @@ void GameScene::Update(double realDeltaTime, double baseGameDeltaTime, float str
 {
     if (transition.Active())
     {
-        ApplyAction(transition.Update(realDeltaTime));
+        transition.Update(realDeltaTime, combatScene.EntryDoor());
         return;
     }
     if (flow.Screen() == CampaignScreen::Title && !menu.CreditsVisible())
@@ -32,6 +32,8 @@ void GameScene::Update(double realDeltaTime, double baseGameDeltaTime, float str
     {
         return;
     }
+    if (flow.Stage() == CampaignStage::Corridor)
+        combatScene.EntryDoor().Update(static_cast<float>(realDeltaTime));
     combatScene.Update(realDeltaTime, baseGameDeltaTime, strafeAmount);
     const combat::EncounterResult result = combatScene.BattleResult();
     flow.ObserveBattle(result == combat::EncounterResult::Failed && !combatScene.DeathPlaying(),
@@ -72,7 +74,6 @@ void GameScene::LoadStage(bool continuing)
     combatScene.LoadStage(flow.Stage());
     if (!continuing)
         combatScene.PlaceStagePistols();
-    environment.SetEntryCamera();
 }
 
 } // namespace aegis

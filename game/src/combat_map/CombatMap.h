@@ -8,11 +8,12 @@ class CombatMap
 public:
 	bool Init();
 	bool Init(const std::filesystem::path& runtimeRoot);
-	void Draw(const glm::mat4& scene, const glm::vec3& eye) const;
+	void Draw(const glm::mat4& scene, const glm::vec3& eye, bool entryOnly = false) const;
 	void Clear();
 
 private:
 	std::vector<RenderMesh> meshes;
+	std::vector<std::size_t> entryMeshes;
 	GLuint shaderProgram = 0;
 	GLint transformLocation = -1;
 	GLint colorLocation = -1;

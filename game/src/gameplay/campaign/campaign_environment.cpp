@@ -1,8 +1,6 @@
 // 캠페인의 입구와 전투 환경을 불러오고 그린다.
 #include "campaign_environment.h"
 #include "campaign_layout.generated.h"
-#include "campaign_stage_layout.h"
-#include "gameplay/player/player_settings.h"
 #include "combat_map/terminal_layout.generated.h"
 #include <glm/gtc/matrix_transform.hpp>
 #include <cmath>
@@ -28,13 +26,7 @@ bool CampaignEnvironment::Init(const std::filesystem::path& root)
     glDisable(GL_FRAMEBUFFER_SRGB);
     glClearColor(0.16f, 0.19f, 0.24f, 1.0f);
     return renderer.Init(root / "shaders") && InitCorridor(root) && InitEntry(root) &&
-           combatMap.Init(root);
-}
-
-void CampaignEnvironment::SetEntryCamera()
-{
-    const auto& layout = GetCampaignStageLayout(CampaignStage::Entry);
-    camera.SetPose(layout.cameraStart, layout.cameraRotYDegrees, layout.cameraRotXDegrees);
+           combatMap.Init(root) && hangar.Init(root);
 }
 
 bool CampaignEnvironment::InitCorridor(const std::filesystem::path& projectDirectory)
@@ -86,7 +78,8 @@ bool CampaignEnvironment::InitEntry(const std::filesystem::path& root)
            LoadDrawMeshes(root / terminal_asset::mesh, entryTerminal);
 }
 
-void CampaignEnvironment::DrawEntry(int width, int height) const
+void CampaignEnvironment::DrawEntry(int width, int height, const glm::mat4& viewProjection,
+                                     const glm::vec3& eye, const CampaignDoor& door) const
 {
     glViewport(0, 0, width, height);
     glDisable(GL_SCISSOR_TEST);
@@ -95,20 +88,37 @@ void CampaignEnvironment::DrawEntry(int width, int height) const
     glEnable(GL_DEPTH_TEST);
     glDepthMask(GL_TRUE);
     glDisable(GL_CULL_FACE);
-    glClearColor(0.03f, 0.06f, 0.09f, 1);
+    glClearColor(0.025f, 0.04f, 0.065f, 1);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    const auto viewProjection =
-        glm::perspective(glm::radians(player::WorldFovY), static_cast<float>(width) / height, 0.05f, 80.0f) *
-        camera.ViewMatrix();
-    renderer.Begin(camera.EyePosition(), {0.45f, 0.9f, 0.7f}, {1, 1, 1}, 3, 0.35f);
-    renderer.Draw(entryRoom, viewProjection, glm::mat4(1));
-    for (const auto& object : corridor)
-    {
-        renderer.Draw(object.meshes, viewProjection, object.model);
-    }
+
+    combatMap.Draw(viewProjection, eye, true);
+    DrawEntryDoor(viewProjection, eye, door);
+    DrawHangar(viewProjection, eye, door);
+}
+
+void CampaignEnvironment::DrawHangar(const glm::mat4& viewProjection, const glm::vec3& eye,
+                                      const CampaignDoor& door) const
+{
+    hangar.Draw(entryRoom, viewProjection, eye, door);
+    renderer.Begin(eye, {-.3f, .5f, .8f}, {.35f, .73f, 1.f}, .85f, .08f);
     renderer.Draw(entryTerminal, viewProjection,
                   glm::rotate(glm::translate(glm::mat4(1), campaign_asset::terminalPosition),
                               glm::radians(campaign_asset::terminalRotYDegrees), Up));
+}
+
+void CampaignEnvironment::DrawEntryDoor(const glm::mat4& viewProjection, const glm::vec3& eye,
+                                         const CampaignDoor& door) const
+{
+    renderer.Begin(eye, {-.36f, .49f, .81f}, {.59f, .77f, .96f}, 1.12f, .08f);
+    DrawDoor(viewProjection, door);
+}
+
+void CampaignEnvironment::DrawDoor(const glm::mat4& viewProjection, const CampaignDoor& door) const
+{
+    if (door.State() == DoorState::Open)
+        return;
+    renderer.Draw(corridor[2].meshes, viewProjection, door.PanelModel(-1));
+    renderer.Draw(corridor[3].meshes, viewProjection, door.PanelModel(1));
 }
 
 void CampaignEnvironment::DrawBattle(const glm::mat4& viewProjection, const glm::vec3& eye,
@@ -120,13 +130,11 @@ void CampaignEnvironment::DrawBattle(const glm::mat4& viewProjection, const glm:
     {
         combatMap.Draw(viewProjection, eye);
         renderer.Begin(eye, {0.45f, 0.9f, 0.7f}, {1, 1, 1}, 2.5f, 0.45f);
-        for (const auto& door : doors)
-        {
-            if (door.State() == DoorState::Open)
-                continue;
-            renderer.Draw(corridor[2].meshes, viewProjection, door.PanelModel(-1));
-            renderer.Draw(corridor[3].meshes, viewProjection, door.PanelModel(1));
-        }
+        for (std::size_t i = 0; i + 1 < doors.size(); ++i)
+            DrawDoor(viewProjection, doors[i]);
+        DrawEntryDoor(viewProjection, eye, doors.back());
+        if (stage == CampaignStage::Corridor && doors.back().State() != DoorState::Locked)
+            DrawHangar(viewProjection, eye, doors.back());
         return;
     }
     for (std::size_t i = 0; i < corridor.size(); ++i)
@@ -147,6 +155,7 @@ void CampaignEnvironment::Clear()
     {
         ClearDrawMeshes(object.meshes);
     }
+    hangar.Clear();
     combatMap.Clear();
     ClearDrawMeshes(entryRoom);
     ClearDrawMeshes(entryTerminal);

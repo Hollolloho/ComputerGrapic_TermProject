@@ -68,7 +68,9 @@ public:
     glm::vec3 MuzzleWorld(const PlayerView& player) const;
     void OnShot(const glm::vec3& muzzle, const glm::vec3& direction);
     void Draw(int width, int height, const CombatViewState& state,
-              const CampaignEnvironment* environment, const Camera* playerCamera) const;
+              const CampaignEnvironment* environment, const Camera* playerCamera,
+              bool showPlayer, float weaponRaise) const;
+    void DrawHangarDrone(const glm::mat4& viewProjection) const;
     void Clear();
 
 private:
@@ -85,14 +87,14 @@ private:
     void DrawBox(const glm::mat4& viewProjection, const glm::vec3& minimum, const glm::vec3& maximum,
                  const glm::vec3& color) const;
     void DrawDamageFeedback(int width, int height, float strength) const;
-    void DrawAnalysis(int width, int height, const combat::AnalysisSession& analysis) const;
+    void DrawAnalysis(int width, int height, const combat::AnalysisSession& analysis, bool inHangar) const;
 
     DeathView deathView;
     WeaponView weapon;
     BulletView bulletView;
     MeshRenderer terminalRenderer;
     std::vector<DrawMesh> terminalMeshes;
-    Drone drone;
+    Drone drone, hangarDrone;
     BossView bossView;
     MidbossView midbossView;
     CoreView coreView;

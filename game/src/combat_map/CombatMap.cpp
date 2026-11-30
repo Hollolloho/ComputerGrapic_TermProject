@@ -142,10 +142,16 @@ bool CombatMap::Init(const std::filesystem::path& runtimeRoot)
 		Clear();
 		return false;
 	}
+	for (std::size_t i = 0; i < model.meshes.size(); ++i)
+	{
+		const auto& name = model.meshes[i].name;
+		if (name.starts_with("01_"))
+			entryMeshes.push_back(i);
+	}
 	return true;
 }
 
-void CombatMap::Draw(const glm::mat4& scene, const glm::vec3& eye) const
+void CombatMap::Draw(const glm::mat4& scene, const glm::vec3& eye, bool entryOnly) const
 {
 	// 맵 OBJ는 월드 위치로 제작돼 모델 행렬은 단위 행렬이다.
 	glUseProgram(shaderProgram);
@@ -153,19 +159,31 @@ void CombatMap::Draw(const glm::mat4& scene, const glm::vec3& eye) const
 	glUniform3fv(eyeLocation, 1, glm::value_ptr(eye));
 	// 첫 복도 문틀 위 청회색 등.
 	glUniform3f(doorLightPosLocation, 0.f, 3.11f, -17.73f);
-	for (const RenderMesh& mesh : meshes)
+	const auto draw = [&](const RenderMesh& mesh)
 	{
 		glUniform3fv(colorLocation, 1, glm::value_ptr(mesh.color));
 		glUniform3fv(emissionLocation, 1, glm::value_ptr(mesh.emission));
 		glUniform3fv(specularLocation, 1, glm::value_ptr(mesh.specular));
 		glUniform1f(shininessLocation, mesh.shininess);
 		mesh.Draw();
+	};
+	// 닫힌 격납고 뒤의 전투 구역은 첫 복도까지만 그린다.
+	if (entryOnly && !entryMeshes.empty())
+	{
+		for (const auto i : entryMeshes)
+			draw(meshes[i]);
+	}
+	else
+	{
+		for (const auto& mesh : meshes)
+			draw(mesh);
 	}
 	glBindVertexArray(0);
 }
 
 void CombatMap::Clear()
 {
+	entryMeshes.clear();
 	ClearMeshes(meshes);
 
 	if (shaderProgram)

@@ -23,7 +23,7 @@ public:
     void Reset();
     void OnShot(const glm::vec3& muzzle, const glm::vec3& direction);
     void Update(double realDeltaTime, double gameDeltaTime, float strafeAmount);
-    void Draw(float aspect, bool showFlash) const;
+    void Draw(float aspect, bool showFlash, float raise) const;
     void DrawWorldEffects(const glm::mat4& projection, const glm::mat4& view, bool showFlash) const;
     glm::vec3 MuzzleWorld(const PlayerView& player) const;
     void DrawWorld(const glm::mat4& projection, const glm::mat4& view, const glm::vec3& position,

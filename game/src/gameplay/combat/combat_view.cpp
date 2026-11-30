@@ -50,7 +50,8 @@ bool CombatView::Init(const std::filesystem::path& projectDirectory)
     glBindVertexArray(0);
     if (!deathView.Init(projectDirectory) ||
         !weapon.Init(projectDirectory) || !bulletView.Init(projectDirectory) || !terminalRenderer.Init(shaderDirectory) ||
-        !drone.Init(projectDirectory) || !InitTerminal(projectDirectory) || !bossView.Init(projectDirectory) ||
+        !drone.Init(projectDirectory) || !hangarDrone.Init(projectDirectory, true) ||
+        !InitTerminal(projectDirectory) || !bossView.Init(projectDirectory) ||
         !midbossView.Init(projectDirectory) ||
         !coreView.Init(projectDirectory) || !singleModel.Init(projectDirectory, combat::TurretType::SingleC) ||
         !twinModel.Init(projectDirectory, combat::TurretType::Twin))
@@ -370,11 +371,12 @@ void CombatView::DrawBox(const glm::mat4& viewProjection, const glm::vec3& minim
 }
 
 void CombatView::Draw(int width, int height, const CombatViewState& state,
-                      const CampaignEnvironment* environment, const Camera* playerCamera) const
+                      const CampaignEnvironment* environment, const Camera* playerCamera,
+                      bool showPlayer, float weaponRaise) const
 {
     if (state.analysis.Active())
     {
-        DrawAnalysis(width, height, state.analysis);
+        DrawAnalysis(width, height, state.analysis, state.stage == CampaignStage::Entry);
         return;
     }
     glViewport(0, 0, width, height);
@@ -397,7 +399,7 @@ void CombatView::Draw(int width, int height, const CombatViewState& state,
                            static_cast<float>(width) / height, 0.05f, 80.0f);
     const glm::mat4 view = playerCamera ? playerCamera->view : state.player.ViewMatrix();
     const glm::mat4 scene = projection * view;
-    const auto& eye = state.player.eye;
+    const auto& eye = playerCamera ? playerCamera->camPos : state.player.eye;
     if (state.boss)
     {
         bossView.Draw(projection, view, eye, *state.boss);
@@ -406,6 +408,8 @@ void CombatView::Draw(int width, int height, const CombatViewState& state,
     {
         const float entryDoorProgress = state.corridorMode ? state.encounter.DoorProgress() : 0.f;
         environment->DrawBattle(scene, eye, state.stage, entryDoorProgress, state.doors);
+        if (state.stage == CampaignStage::Corridor && state.doors.back().State() != DoorState::Locked)
+            DrawHangarDrone(scene);
     }
     if (state.corridorMode)
     {
@@ -451,10 +455,12 @@ void CombatView::Draw(int width, int height, const CombatViewState& state,
         // 마지막 발로 총이 파손되면 발사 위치에서 섬광을 그린다.
         weapon.DrawWorldEffects(projection, view, !inventory.Armed());
     }
-    if (inventory.Armed())
+    if (inventory.Armed() && weaponRaise > 0.f)
     {
-        weapon.Draw(static_cast<float>(width) / height, !deathStarted);
+        weapon.Draw(static_cast<float>(width) / height, showPlayer && !deathStarted, weaponRaise);
     }
+    if (!showPlayer)
+        return;
     // Crisp centre crosshair drawn in framebuffer pixels.
     glEnable(GL_SCISSOR_TEST);
     glClearColor(0.95f, 1, 0.7f, 1);
@@ -508,7 +514,17 @@ void CombatView::DrawDamageFeedback(int width, int height, float strength) const
     glEnable(GL_DEPTH_TEST);
 }
 
-void CombatView::DrawAnalysis(int width, int height, const combat::AnalysisSession& analysis) const
+void CombatView::DrawHangarDrone(const glm::mat4& viewProjection) const
+{
+    // 정비실의 전시 기체는 전투에 참가하지 않는다.
+    glm::mat4 model = glm::translate(glm::mat4(1.f), glm::vec3(-1.78f, 1.19f, 1.13f));
+    model = glm::rotate(model, glm::radians(24.f), glm::vec3(0.f, 1.f, 0.f));
+    model = glm::rotate(model, glm::radians(12.f), glm::vec3(1.f, 0.f, 0.f));
+    model = glm::scale(model, glm::vec3(.78f));
+    hangarDrone.Draw(viewProjection, model, false, false, true, {.60f, .76f, .89f});
+}
+
+void CombatView::DrawAnalysis(int width, int height, const combat::AnalysisSession& analysis, bool inHangar) const
 {
     glViewport(0, 0, width, height);
     glDisable(GL_FRAMEBUFFER_SRGB);
@@ -523,7 +539,10 @@ void CombatView::DrawAnalysis(int width, int height, const combat::AnalysisSessi
     const auto viewProjection =
         glm::perspective(glm::radians(analysis.FieldOfView()), static_cast<float>(width) / height, 0.05f, 30.0f) *
         glm::lookAt(eye, glm::vec3(0), glm::vec3(0, 1, 0));
-    drone.Draw(viewProjection, glm::mat4(1), false, true, true);
+    if (inHangar)
+        hangarDrone.Draw(viewProjection, glm::scale(glm::mat4(1), glm::vec3(1.6f)), false, false, true);
+    else
+        drone.Draw(viewProjection, glm::mat4(1), false, true, true);
 }
 
 void CombatView::Clear()
@@ -536,6 +555,7 @@ void CombatView::Clear()
     ClearDrawMeshes(terminalMeshes);
     deathView.Clear();
     drone.Clear();
+    hangarDrone.Clear();
     terminalRenderer.Clear();
     weapon.Clear();
     bulletView.Clear();

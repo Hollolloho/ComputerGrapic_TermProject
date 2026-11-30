@@ -17,10 +17,7 @@ void GameScene::SampleInput(GLFWwindow* window, bool canReceiveInput, bool fireC
 
 void GameScene::ChooseAction(UiAction action)
 {
-    if (action == UiAction::Start || action == UiAction::Advance)
-        transition.Begin(action);
-    else
-        ApplyAction(action);
+    ApplyAction(action);
 }
 
 void GameScene::ApplyAction(UiAction action)
@@ -35,6 +32,7 @@ void GameScene::ApplyAction(UiAction action)
         if (flow.Start())
         {
             LoadStage();
+            transition.BeginApproach();
         }
         break;
     case UiAction::Credits:
@@ -51,6 +49,7 @@ void GameScene::ApplyAction(UiAction action)
         if (flow.Stage() == CampaignStage::Entry && !AnalysisActive() && flow.Advance())
         {
             LoadStage();
+            transition.BeginEntry(combatScene.EntryDoor());
         }
         break;
     case UiAction::Analyze:

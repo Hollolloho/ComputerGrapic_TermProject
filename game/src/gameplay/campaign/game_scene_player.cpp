@@ -5,7 +5,7 @@ namespace aegis
 {
 bool GameScene::SetPlayerView(const PlayerView& view)
 {
-    if (!flow.WorldRuns() || AnalysisActive())
+    if (!flow.WorldRuns() || transition.Active() || AnalysisActive())
     {
         return false;
     }

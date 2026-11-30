@@ -53,7 +53,6 @@ private:
     void LoadStage(bool continuing = false);
     void ChooseAction(UiAction action);
     void ApplyAction(UiAction action);
-    void DrawCurrent(int width, int height, const Camera* playerCamera, float uiOpacity = 1.f) const;
     UiPage Page() const;
 
     CampaignFlow flow;

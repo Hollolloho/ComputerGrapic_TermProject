@@ -56,7 +56,10 @@ public:
     void Update(double realDeltaTime, double gameDeltaTime, float strafeAmount = 0.f);
     void Draw(int width, int height,
               const CampaignEnvironment* environment = nullptr,
-              const Camera* playerCamera = nullptr) const;
+              const Camera* playerCamera = nullptr, bool showPlayer = true, float weaponRaise = 1.f) const;
+    void DrawHangarDrone(const glm::mat4& viewProjection) const;
+    CampaignDoor& EntryDoor() { return campaignDoors.back(); }
+    const CampaignDoor& EntryDoor() const { return campaignDoors.back(); }
     void Clear();
 
     void LoadStage(CampaignStage nextStage);

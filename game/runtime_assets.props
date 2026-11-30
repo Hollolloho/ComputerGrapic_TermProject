@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\ui\title\aegis_main_menu.png" TargetPath="asset\ui\title\aegis_main_menu.png" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\ui\title\aegis_wordmark.png" TargetPath="asset\ui\title\aegis_wordmark.png" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\ui\entry\aegis_drone_bay.png" TargetPath="asset\ui\entry\aegis_drone_bay.png" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\drone\obj\debris\00_chassis.obj" TargetPath="asset\drone\obj\debris\00_chassis.obj" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\drone\obj\debris\01_top_shell.obj" TargetPath="asset\drone\obj\debris\01_top_shell.obj" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\drone\obj\debris\02_bottom_shell.obj" TargetPath="asset\drone\obj\debris\02_bottom_shell.obj" />
@@ -62,6 +60,9 @@
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\drone\obj\materials.mtl" TargetPath="asset\drone\obj\materials.mtl" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\entry_room\runtime\obj\entry_room.mtl" TargetPath="asset\entry_room\runtime\obj\entry_room.mtl" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\entry_room\runtime\obj\entry_room.obj" TargetPath="asset\entry_room\runtime\obj\entry_room.obj" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\entry_room\runtime\blast_door.png" TargetPath="asset\entry_room\runtime\blast_door.png" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\entry_room\runtime\obj\hangar_drone.obj" TargetPath="asset\entry_room\runtime\obj\hangar_drone.obj" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\entry_room\runtime\obj\hangar_drone.mtl" TargetPath="asset\entry_room\runtime\obj\hangar_drone.mtl" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\props\runtime\obj\analysis_terminal.obj" TargetPath="asset\props\runtime\obj\analysis_terminal.obj" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\props\runtime\obj\materials.mtl" TargetPath="asset\props\runtime\obj\materials.mtl" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\combat_map.frag" TargetPath="shaders\combat_map.frag" />
@@ -70,8 +71,8 @@
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\ui.vert" TargetPath="shaders\ui.vert" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\ui.frag" TargetPath="shaders\ui.frag" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\title_menu.frag" TargetPath="shaders\title_menu.frag" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\entry_menu.frag" TargetPath="shaders\entry_menu.frag" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\campaign_transition.frag" TargetPath="shaders\campaign_transition.frag" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\hangar.vert" TargetPath="shaders\hangar.vert" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\hangar.frag" TargetPath="shaders\hangar.frag" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\combat_box.vert" TargetPath="shaders\combat_box.vert" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\combat_box.frag" TargetPath="shaders\combat_box.frag" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\midboss_laser.vert" TargetPath="shaders\midboss_laser.vert" />

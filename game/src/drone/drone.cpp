@@ -47,13 +47,14 @@ bool Drone::Init()
 	return Init(".");
 }
 
-bool Drone::Init(const std::filesystem::path& runtimeRoot)
+bool Drone::Init(const std::filesystem::path& runtimeRoot, bool displayOnly)
 {
 	Clear();
 
 	aegis::ModelData model;
 	std::string error;
-	const std::filesystem::path path = runtimeRoot / "asset/drone/obj/drone_assembled.obj";
+	const auto path = runtimeRoot / (displayOnly
+		? "asset/entry_room/runtime/obj/hangar_drone.obj" : "asset/drone/obj/drone_assembled.obj");
 	if (!aegis::LoadModel(path, model, error))
 	{
 		std::cerr << error << '\n';
@@ -79,7 +80,7 @@ bool Drone::Init(const std::filesystem::path& runtimeRoot)
 		return false;
 	}
 
-	if (!UploadMeshes(model, meshes) || !InitAimBeam(aimBeam))
+	if (!UploadMeshes(model, meshes) || (!displayOnly && !InitAimBeam(aimBeam)))
 	{
 		std::cerr << "Could not upload meshes: " << path << '\n';
 		Clear();
@@ -88,6 +89,9 @@ bool Drone::Init(const std::filesystem::path& runtimeRoot)
 
 	rotors.assign(model.meshes.size(), RotorSide::None);
 	parts.assign(model.meshes.size(), Body);
+	// 격납고 기체는 전시용이므로 전투 부품 분류와 파편을 만들지 않는다.
+	if (displayOnly)
+		return true;
 
 	for (std::size_t i = 0; i < model.meshes.size(); ++i)
 	{
@@ -131,7 +135,7 @@ bool Drone::Init(const std::filesystem::path& runtimeRoot)
 }
 
 void Drone::Draw(const glm::mat4& scene, const glm::mat4& model, bool targetAcquired,
-	bool armed, bool staticPose) const
+	bool armed, bool staticPose, const glm::vec3& light) const
 {
 	if (!shaderProgram)
 		return;
@@ -162,7 +166,7 @@ void Drone::Draw(const glm::mat4& scene, const glm::mat4& model, bool targetAcqu
 		const glm::mat4 transform = scene * partModel;
 		glUniformMatrix4fv(transformLocation, 1, GL_FALSE, glm::value_ptr(transform));
 		glUniformMatrix4fv(modelLocation, 1, GL_FALSE, glm::value_ptr(partModel));
-		glUniform3fv(colorLocation, 1, glm::value_ptr(mesh.color));
+		glUniform3fv(colorLocation, 1, glm::value_ptr(mesh.color * light));
 		glUniform3fv(emissionLocation, 1, glm::value_ptr(mesh.emission));
 		mesh.Draw();
 	}

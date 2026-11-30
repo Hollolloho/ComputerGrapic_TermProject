@@ -37,6 +37,20 @@ vec3 PointLight(vec3 N, vec3 lightPos, vec3 lightColor, float radius)
 void main()
 {
     vec3 N = normalize(mapNormal);
+    // 격납고에 면한 문틀에만 청록색 정비등과 주황색 경고등을 비춘다.
+    if (eyePos.z > 0.0 && N.z > 0.5 && worldPos.z >= -0.014 &&
+        worldPos.z < 0.16 && abs(worldPos.x) < 3.11 && worldPos.y < 3.40)
+    {
+        vec3 teal = PointLight(N, vec3(-1.72, 3.1, 0.83), vec3(0.2, 0.90, 1.1), 4.6);
+        vec3 alert = PointLight(N, vec3(1.7, 2.85, 0.65), vec3(1.7, 0.28, 0.11), 3.9);
+        float side = step(1.77, abs(worldPos.x));
+        float angle = abs(worldPos.x) * 1.6 - worldPos.y;
+        float groove = 1.0 - smoothstep(0.0, 0.035, abs(fract(angle + 0.5) - 0.5));
+        vec3 metal = baseColor * vec3(0.22, 0.29, 0.37) * (1.0 - 0.38 * groove * side);
+        vec3 facade = clamp(metal + emissionColor + 0.74 * teal + 0.80 * alert, 0.0, 1.0);
+        fragColor = vec4(pow(facade, vec3(1.0 / 2.2)), 1.0);
+        return;
+    }
     vec3 lightDirection = normalize(vec3(-0.35, 0.9, 0.4));
     float light = 0.55 + 0.45 * max(dot(N, lightDirection), 0.0);
     vec3 doorLight = PointLight(N, doorLightPos, vec3(0.65, 0.80, 0.87), 5.5);

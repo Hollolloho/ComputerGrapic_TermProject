@@ -80,7 +80,7 @@ glm::vec3 WeaponView::MuzzleWorld(const PlayerView& player) const
     return glm::vec3(glm::inverse(player.ViewMatrix()) * muzzle);
 }
 
-void WeaponView::Draw(float aspect, bool showFlash) const
+void WeaponView::Draw(float aspect, bool showFlash, float raise) const
 {
     if (aspect <= 0)
         return;
@@ -89,7 +89,9 @@ void WeaponView::Draw(float aspect, bool showFlash) const
     glClear(GL_DEPTH_BUFFER_BIT);
     glEnable(GL_DEPTH_TEST);
     glDepthMask(GL_TRUE);
-    const auto mount = ViewmodelTransform();
+    auto mount = ViewmodelTransform();
+    // 복도에 들어설 때 총을 화면 아래에서 기존 장착 위치까지 들어 올린다.
+    mount[3].y -= .28f * (1.f - raise);
     DrawMeshes(projection, mount, recoil);
     if (showFlash)
     {

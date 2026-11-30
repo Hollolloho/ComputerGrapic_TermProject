@@ -1,116 +1,85 @@
 #include "campaign_transition.h"
-#include "loader/Shader.h"
+#include "campaign_layout.generated.h"
+#include "gameplay/player/player_settings.h"
 #include <algorithm>
 #include <cmath>
-#include <glm/gtc/type_ptr.hpp>
 
 namespace aegis
 {
-bool CampaignTransition::Init(const std::filesystem::path& shaders)
+namespace
 {
-    Clear();
-    program = LoadShaderProgram(shaders / "ui.vert", shaders / "campaign_transition.frag");
-    if (!program) return false;
-    const auto transformLocation = glGetUniformLocation(program, "clipTransform");
-    const auto frameLocation = glGetUniformLocation(program, "sceneFrame");
-    progressLocation = glGetUniformLocation(program, "progress");
-    imageLocation = glGetUniformLocation(program, "useImage");
-    if (transformLocation < 0 || frameLocation < 0 || progressLocation < 0 || imageLocation < 0)
-        return false;
-
-    glUseProgram(program);
-    const glm::mat4 transform(1.f);
-    glUniformMatrix4fv(transformLocation, 1, GL_FALSE, glm::value_ptr(transform));
-    glUniform1i(frameLocation, 0);
-    glUseProgram(0);
-    glGenVertexArrays(1, &vao);
-    glGenTextures(1, &texture);
-    glBindTexture(GL_TEXTURE_2D, texture);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glBindTexture(GL_TEXTURE_2D, 0);
-    return vao && texture;
+const float ApproachSeconds = 1.35f;
+const float WalkSeconds = 2.10f;
+const glm::vec3 Up(0.f, 1.f, 0.f);
+const glm::vec3 TitleEye(1.60f, 1.76f, 4.88f);
+const glm::vec3 TitleDirection = glm::normalize(glm::vec3(-2.4f, -.05f, -4.88f));
+const glm::vec3 PrepEye = campaign_asset::playerStart + glm::vec3(0.f, player::EyeHeight, 0.f);
+const glm::vec3 PrepDirection(0.f, 0.f, -1.f);
 }
 
-void CampaignTransition::Begin(UiAction next)
+void CampaignTransition::BeginApproach()
 {
-    action = next;
-    elapsed = 0.0;
-    capturedSide = -1;
+    phase = Phase::Approach;
+    progress = 0.f;
 }
 
-UiAction CampaignTransition::Update(double seconds)
+void CampaignTransition::BeginEntry(CampaignDoor& door)
 {
-    if (!Active() || !std::isfinite(seconds) || seconds <= 0.0) return UiAction::None;
-    const double previous = elapsed;
-    elapsed = std::min(Duration, elapsed + seconds);
-    // 가까운 문틀이 화면을 가리는 동안 장면을 넘긴다.
-    const auto next = previous < PassDoor && elapsed >= PassDoor ? action : UiAction::None;
-    if (elapsed >= Duration) action = UiAction::None;
-    return next;
+    door.Unlock();
+    door.Open();
+    phase = Phase::Opening;
+    progress = 0.f;
 }
 
-float CampaignTransition::WalkProgress() const
+void CampaignTransition::Update(double seconds, CampaignDoor& door)
 {
-    return static_cast<float>(glm::smoothstep(PassDoor, Duration, elapsed));
+    if (!Active() || !std::isfinite(seconds) || seconds <= 0.0)
+        return;
+
+    const float dt = static_cast<float>(seconds);
+    if (phase == Phase::Opening)
+    {
+        // 통로가 완전히 열린 뒤 카메라를 이동시킨다.
+        if (door.Update(dt))
+            phase = Phase::Walk;
+        return;
+    }
+
+    progress = std::min(1.f, progress + dt / (phase == Phase::Approach ? ApproachSeconds : WalkSeconds));
+    if (phase == Phase::Walk)
+    {
+        // 플레이어가 문에서 충분히 멀어진 후 뒤쪽 문을 닫는다.
+        if (progress >= .80f && door.State() == DoorState::Open)
+            door.Close();
+        door.Update(dt);
+    }
+    if (progress >= 1.f)
+        Clear();
 }
 
-bool CampaignTransition::NeedsCapture(int width, int height) const
+PlayerView CampaignTransition::View(bool title, const PlayerView& corridorView) const
 {
-    return !EnteringCorridor() && (capturedSide != (Leaving() ? 0 : 1) ||
-                                  textureWidth != width || textureHeight != height);
+    const float t = glm::smoothstep(0.f, 1.f, progress);
+    if (title)
+        return {TitleEye, TitleDirection, Up};
+    if (phase == Phase::Approach)
+        return {glm::mix(TitleEye, PrepEye, t),
+                glm::normalize(glm::mix(TitleDirection, PrepDirection, t)), Up};
+    if (phase == Phase::Walk)
+        return {glm::mix(PrepEye, corridorView.eye, t),
+                glm::normalize(glm::mix(PrepDirection, corridorView.forward, t)),
+                corridorView.up, corridorView.verticalFovDegrees};
+    return {PrepEye, PrepDirection, Up};
 }
 
-void CampaignTransition::Capture(int width, int height) const
+float CampaignTransition::WeaponRaise() const
 {
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, texture);
-    // 정지 배경은 한 장씩 보관하고 이동은 셰이더에서 그린다.
-    if (width != textureWidth || height != textureHeight)
-        glCopyTexImage2D(GL_TEXTURE_2D, 0, GL_RGB8, 0, 0, width, height, 0);
-    else
-        glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, 0, 0, width, height);
-    glBindTexture(GL_TEXTURE_2D, 0);
-    textureWidth = width;
-    textureHeight = height;
-    capturedSide = Leaving() ? 0 : 1;
-}
-
-void CampaignTransition::Draw(int width, int height) const
-{
-    const bool useImage = !EnteringCorridor() && capturedSide == (Leaving() ? 0 : 1) &&
-                          width == textureWidth && height == textureHeight;
-    glDisable(GL_SCISSOR_TEST);
-    glDisable(GL_CULL_FACE);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glDisable(GL_DEPTH_TEST);
-    glDepthMask(GL_FALSE);
-    glUseProgram(program);
-    glUniform1f(progressLocation, static_cast<float>(elapsed / Duration));
-    glUniform1i(imageLocation, useImage);
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, texture);
-    glBindVertexArray(vao);
-    glDrawArrays(GL_TRIANGLES, 0, 6);
-    glBindVertexArray(0);
-    glBindTexture(GL_TEXTURE_2D, 0);
-    glUseProgram(0);
-    glDisable(GL_BLEND);
-    glDepthMask(GL_TRUE);
-    glEnable(GL_DEPTH_TEST);
+    return phase == Phase::Walk ? glm::smoothstep(.78f, 1.f, progress) : 0.f;
 }
 
 void CampaignTransition::Clear()
 {
-    if (texture) glDeleteTextures(1, &texture);
-    if (vao) glDeleteVertexArrays(1, &vao);
-    if (program) glDeleteProgram(program);
-    texture = vao = program = 0;
-    progressLocation = imageLocation = -1;
-    textureWidth = textureHeight = 0;
-    Begin(UiAction::None);
+    phase = Phase::Idle;
+    progress = 0.f;
 }
 } // namespace aegis

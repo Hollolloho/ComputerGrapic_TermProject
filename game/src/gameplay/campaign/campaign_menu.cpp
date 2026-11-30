@@ -12,24 +12,8 @@ namespace
 {
 const float MenuWidth = 1024.f;
 const float MenuHeight = 768.f;
-const float TitleAspect = 1672.f / 941.f;
 const float TitlePressSeconds = .12f;
 const float TitleIntroSeconds = .95f;
-
-glm::vec2 ArtScale(int width, int height, float artAspect)
-{
-    if (width <= 0 || height <= 0) return glm::vec2(1.f);
-    const float aspect = static_cast<float>(width) / height;
-    return {std::min(1.f, artAspect / aspect), std::min(1.f, aspect / artAspect)};
-}
-
-glm::mat4 ArtTransform(const glm::vec2& scale)
-{
-    glm::mat4 transform(1.f);
-    transform[0].x = scale.x;
-    transform[1].y = scale.y;
-    return transform;
-}
 
 void AddMenuButton(UiPage& page, UiAction action, const wchar_t* label, float y, float height = 52)
 {
@@ -62,80 +46,31 @@ bool CampaignMenu::Init(const std::filesystem::path& projectDirectory)
     const auto shaders = projectDirectory / "shaders";
     if (!ui.Init(shaders)) return false;
     titleProgram = LoadShaderProgram(shaders / "ui.vert", shaders / "title_menu.frag");
-    titleTexture = LoadPngTexture(projectDirectory / "asset/ui/title/aegis_main_menu.png", false, GL_CLAMP_TO_EDGE);
     titleWordmark = LoadPngTexture(projectDirectory / "asset/ui/title/aegis_wordmark.png", false, GL_CLAMP_TO_EDGE);
-    if (!titleProgram || !titleTexture || !titleWordmark) return false;
+    if (!titleProgram || !titleWordmark) return false;
     glUseProgram(titleProgram);
-    glUniform1i(glGetUniformLocation(titleProgram, "titleImage"), 0);
-    glUniform1i(glGetUniformLocation(titleProgram, "wordmarkMask"), 1);
-    entryProgram = LoadShaderProgram(shaders / "ui.vert", shaders / "entry_menu.frag");
-    entryTexture = LoadPngTexture(projectDirectory / "asset/ui/entry/aegis_drone_bay.png", false, GL_CLAMP_TO_EDGE);
-    if (!entryProgram || !entryTexture) return false;
-    entryTransformLocation = glGetUniformLocation(entryProgram, "clipTransform");
-    glBindTexture(GL_TEXTURE_2D, entryTexture);
-    GLint imageWidth{}, imageHeight{};
-    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &imageWidth);
-    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &imageHeight);
-    glBindTexture(GL_TEXTURE_2D, 0);
-    if (entryTransformLocation < 0 || imageWidth <= 0 || imageHeight <= 0) return false;
-    entryAspect = static_cast<float>(imageWidth) / imageHeight;
-    glUseProgram(entryProgram);
-    glUniform1i(glGetUniformLocation(entryProgram, "bayImage"), 0);
+    glUniform1i(glGetUniformLocation(titleProgram, "wordmarkMask"), 0);
     glUseProgram(0);
     glGenVertexArrays(1, &titleVao);
     return titleVao != 0;
 }
 
-void CampaignMenu::Draw(const UiPage& page, int width, int height, float opacity) const
+void CampaignMenu::Draw(const UiPage& page, int width, int height) const
 {
     if (page.titleArt)
     {
-        DrawTitle(page, width, height, opacity);
+        DrawTitle(page, width, height);
         return;
     }
     auto drawPage = page;
     drawPage.focus = focusedPage == page.title ? focusedButton : FirstEnabledButton(page);
-    if (page.entryArt)
-    {
-        DrawEntryBackground(width, height);
-        if (opacity <= 0.f) return;
-        const auto scale = ArtScale(width, height, entryAspect);
-        const int uiWidth = std::max(1, static_cast<int>(std::round(width * scale.x)));
-        const int uiHeight = std::max(1, static_cast<int>(std::round(height * scale.y)));
-        ui.Draw(drawPage, uiWidth, uiHeight, mouseX, mouseY, ArtTransform(scale), opacity);
-        return;
-    }
-    if (opacity > 0.f)
-        ui.Draw(drawPage, width, height, mouseX, mouseY, glm::mat4(1.f), opacity);
+    ui.Draw(drawPage, width, height, mouseX, mouseY);
 }
 
-void CampaignMenu::DrawEntryBackground(int width, int height) const
+void CampaignMenu::DrawTitle(const UiPage& page, int width, int height) const
 {
-    const auto transform = ArtTransform(ArtScale(width, height, entryAspect));
-    glDisable(GL_SCISSOR_TEST);
-    const GLfloat black[] = {0.f, 0.f, 0.f, 1.f};
-    glClearBufferfv(GL_COLOR, 0, black);
-    glDisable(GL_BLEND);
-    glDisable(GL_DEPTH_TEST);
-    glDepthMask(GL_FALSE);
-    glUseProgram(entryProgram);
-    glUniformMatrix4fv(entryTransformLocation, 1, GL_FALSE, glm::value_ptr(transform));
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, entryTexture);
-    glBindVertexArray(titleVao);
-    glDrawArrays(GL_TRIANGLES, 0, 6);
-    glBindVertexArray(0);
-    glBindTexture(GL_TEXTURE_2D, 0);
-    glUseProgram(0);
-    glDepthMask(GL_TRUE);
-    glEnable(GL_DEPTH_TEST);
-}
-
-void CampaignMenu::DrawTitle(const UiPage& page, int width, int height, float opacity) const
-{
-    const auto scale = ArtScale(width, height, TitleAspect);
-    const float menuOpacity = glm::smoothstep(.56f, TitleIntroSeconds, titleIntroTime) * opacity;
-    const auto transform = ArtTransform(scale);
+    const float menuOpacity = glm::smoothstep(.56f, TitleIntroSeconds, titleIntroTime);
+    const glm::mat4 transform(1.f);
 
     // 그리기와 입력이 같은 버튼 위치를 사용한다.
     std::array<glm::vec4, 4> boxes{};
@@ -147,53 +82,40 @@ void CampaignMenu::DrawTitle(const UiPage& page, int width, int height, float op
     }
 
     glDisable(GL_SCISSOR_TEST);
-    const GLfloat black[] = {0.f, 0.f, 0.f, 1.f};
-    glClearBufferfv(GL_COLOR, 0, black);
-    glDisable(GL_BLEND);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDisable(GL_DEPTH_TEST);
     glDepthMask(GL_FALSE);
     glUseProgram(titleProgram);
     glUniformMatrix4fv(glGetUniformLocation(titleProgram, "clipTransform"), 1, GL_FALSE, glm::value_ptr(transform));
-    glUniform1f(glGetUniformLocation(titleProgram, "titleTime"), titleTime);
     glUniform1f(glGetUniformLocation(titleProgram, "introTime"), titleIntroTime);
     glUniform1f(glGetUniformLocation(titleProgram, "menuOpacity"), menuOpacity);
-    glUniform1f(glGetUniformLocation(titleProgram, "wordmarkOpacity"), opacity);
     glUniform4fv(glGetUniformLocation(titleProgram, "buttonBoxes[0]"), static_cast<GLsizei>(boxes.size()),
                  glm::value_ptr(boxes[0]));
     glUniform1fv(glGetUniformLocation(titleProgram, "buttonGlow[0]"), static_cast<GLsizei>(titleGlow.size()), titleGlow.data());
     glUniform1i(glGetUniformLocation(titleProgram, "pressedButton"), pressedTitleButton);
     glUniform1f(glGetUniformLocation(titleProgram, "pressProgress"), 1.f - titlePressRemaining / TitlePressSeconds);
     glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, titleTexture);
-    glActiveTexture(GL_TEXTURE1);
     glBindTexture(GL_TEXTURE_2D, titleWordmark);
     glBindVertexArray(titleVao);
     glDrawArrays(GL_TRIANGLES, 0, 6);
     glBindVertexArray(0);
     glBindTexture(GL_TEXTURE_2D, 0);
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, 0);
     glUseProgram(0);
-
-    // 배경만 움직이고 메뉴 글자는 같은 위치에 유지한다.
-    const int textWidth = std::max(1, static_cast<int>(std::round(width * scale.x)));
-    const int textHeight = std::max(1, static_cast<int>(std::round(height * scale.y)));
+    glDisable(GL_BLEND);
+    glDepthMask(GL_TRUE);
+    glEnable(GL_DEPTH_TEST);
     if (menuOpacity > 0.f)
-        ui.Draw(page, textWidth, textHeight, -1.f, -1.f, transform, menuOpacity);
+        ui.Draw(page, width, height, -1.f, -1.f, transform, menuOpacity);
 }
 
 void CampaignMenu::Clear()
 {
-    if (titleTexture) glDeleteTextures(1, &titleTexture);
     if (titleWordmark) glDeleteTextures(1, &titleWordmark);
     if (titleProgram) glDeleteProgram(titleProgram);
     if (titleVao) glDeleteVertexArrays(1, &titleVao);
-    if (entryTexture) glDeleteTextures(1, &entryTexture);
-    if (entryProgram) glDeleteProgram(entryProgram);
-    entryTexture = entryProgram = 0;
-    entryTransformLocation = -1;
-    titleTexture = titleWordmark = titleProgram = titleVao = 0;
-    titleTime = titleIntroTime = titlePressRemaining = 0.f;
+    titleWordmark = titleProgram = titleVao = 0;
+    titleIntroTime = titlePressRemaining = 0.f;
     titleGlow = {.58f, 0.f, 0.f, 0.f};
     hoveredTitleButton = pressedTitleButton = -1;
     pendingTitleAction = UiAction::None;
@@ -207,7 +129,6 @@ UiAction CampaignMenu::UpdateTitle(double realDeltaTime)
 {
     if (!std::isfinite(realDeltaTime) || realDeltaTime <= 0.0) return UiAction::None;
     const auto dt = static_cast<float>(realDeltaTime);
-    titleTime += dt;
     titleIntroTime = std::min(TitleIntroSeconds, titleIntroTime + dt);
     const int focus = focusedPage == L"AEGIS" ? focusedButton : 0;
     const float blend = 1.f - std::exp(-14.f * dt);
@@ -234,16 +155,6 @@ UiAction CampaignMenu::SampleInput(GLFWwindow* window, bool active, const UiPage
     glfwGetWindowSize(window, &width, &height);
     mouseX = width > 0 ? static_cast<float>(x) * MenuWidth / width : 0;
     mouseY = height > 0 ? static_cast<float>(y) * MenuHeight / height : 0;
-    if (page.titleArt || page.entryArt)
-    {
-        int framebufferWidth{}, framebufferHeight{};
-        glfwGetFramebufferSize(window, &framebufferWidth, &framebufferHeight);
-        const float artAspect = page.titleArt ? TitleAspect : entryAspect;
-        const auto scale = ArtScale(framebufferWidth, framebufferHeight, artAspect);
-        // 이미지 양옆이나 위아래의 여백을 빼고 버튼 좌표로 바꾼다.
-        mouseX = (mouseX - MenuWidth * .5f) / scale.x + MenuWidth * .5f;
-        mouseY = (mouseY - MenuHeight * .5f) / scale.y + MenuHeight * .5f;
-    }
     if (glfwGetInputMode(window, GLFW_CURSOR) == GLFW_CURSOR_DISABLED)
     {
         mouseX = mouseY = -1;
@@ -345,10 +256,10 @@ UiPage CampaignMenu::Page(const CampaignFlow& flow) const
         page.titleArt = true;
         // 표시하는 글자보다 넓은 버튼 영역을 둔다.
         page.buttons = {
-            {UiAction::Start,   L"게임 시작", 621, 599, 111, 57},
-            {UiAction::Help,    L"조작 안내", 744, 599, 111, 57},
-            {UiAction::Quit,    L"게임 종료", 867, 599, 111, 57},
-            {UiAction::Credits, L"제작·출처",  21, 698, 113, 46},
+            {UiAction::Start,   L"게임 시작", 664, 405, 277, 56},
+            {UiAction::Help,    L"조작 안내", 664, 465, 277, 48},
+            {UiAction::Quit,    L"게임 종료", 664, 517, 277, 48},
+            {UiAction::Credits, L"제작·출처", 664, 686, 277, 36},
         };
         break;
     case CampaignScreen::Help:
@@ -392,14 +303,14 @@ UiPage CampaignMenu::Page(const CampaignFlow& flow) const
         page.panel = false;
         if (flow.Stage() == CampaignStage::Entry)
         {
-            page.entryArt = true;
+            page.entryMenu = true;
             page.title = L"작전 준비";
-            page.body = L"시설 내부의 AI 코어를 무력화하세요.";
+            page.body = L"시설 내부의 AI 코어 무력화";
             page.buttons = {
-                {UiAction::Advance, L"작전 진입", 610, 350, 358, 80, true},
-                {UiAction::Analyze, L"드론 분석", 610, 448, 358, 80, true},
+                {UiAction::Advance, L"작전 진입", 747, 649, 229, 54, true},
+                {UiAction::Analyze, L"드론 분석",  48, 649, 229, 54, true},
             };
-            page.footer = L"↑↓ / Tab 선택    Enter 확인    Esc 메뉴";
+            page.footer = L"↑↓ / Tab 선택  ·  Enter 확인  ·  Esc 메뉴";
         }
         break;
     }

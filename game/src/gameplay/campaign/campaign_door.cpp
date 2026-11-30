@@ -41,8 +41,21 @@ bool CampaignDoor::Open()
     return true;
 }
 
+void CampaignDoor::Close()
+{
+    if (state == DoorState::Open)
+        state = DoorState::Closing;
+}
+
 bool CampaignDoor::Update(float realDeltaTime)
 {
+    if (state == DoorState::Closing)
+    {
+        progress = std::max(0.f, progress - realDeltaTime / OpeningSeconds);
+        if (progress == 0.f)
+            Reset();
+        return false;
+    }
     if (state != DoorState::Opening)
         return false;
     progress = std::min(1.f, progress + realDeltaTime / OpeningSeconds);

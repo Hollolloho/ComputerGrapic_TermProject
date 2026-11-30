@@ -257,40 +257,37 @@ void DrawTitleText(const MenuCanvas& canvas, const UiPage& page)
     for (const auto& button : page.buttons)
     {
         const bool credits = button.action == UiAction::Credits;
-        canvas.Text(button.label, button.x, button.y - 3.f, button.width, button.height,
-                    credits ? 21 : 25, false, credits ? SoftText : MainText, SingleLine | DT_CENTER);
+        const bool start = button.action == UiAction::Start;
+        canvas.Text(button.label, button.x + 20, button.y, button.width - 40, button.height,
+                    credits ? 17 : start ? 26 : 22, start, credits ? SoftText : MainText, SingleLine);
     }
 }
 
 void DrawEntryMenu(const MenuCanvas& canvas, const UiPage& page, int hover)
 {
-    const COLORREF light = RGB(242, 235, 225);
-    const COLORREF muted = RGB(185, 178, 173);
-    const COLORREF accent = RGB(232, 119, 105);
-    canvas.Fill(610, 201, 44, 4, accent);
-    canvas.Text(page.title, 610, 222, 358, 63, 47, true, light, SingleLine);
-    canvas.Text(page.body, 610, 293, 358, 36, 20, false, muted, SingleLine);
+    const COLORREF light = RGB(238, 244, 245);
+    const COLORREF muted = RGB(188, 204, 214);
+    const COLORREF accent = RGB(113, 228, 211);
+    canvas.Fill(48, 55, 34, 3, accent);
+    canvas.Text(page.title, 48, 67, 420, 55, 38, true, light, SingleLine);
+    canvas.Text(page.body, 49, 126, 330, 26, 19, false, muted, SingleLine);
 
     for (int i = 0; i < static_cast<int>(page.buttons.size()); ++i)
     {
         const auto& button = page.buttons[i];
-        const bool primary = button.action == UiAction::Advance;
-        const bool focused = page.focus == i;
-        const bool hovered = hover == i;
-        const auto fill = primary ? RGB(74, 33, 33) : RGB(34, 34, 38);
-        canvas.Fill(button.x, button.y, button.width, button.height, fill);
+        const bool selected = page.focus == i || hover == i;
+        canvas.Fill(button.x, button.y, button.width, button.height, RGB(16, 28, 35));
         canvas.Frame(button.x, button.y, button.width, button.height,
-                     focused ? accent : hovered ? muted : RGB(96, 83, 83));
-        if (focused)
-            canvas.Fill(button.x, button.y + 1, 4, button.height - 2, accent);
-        canvas.Text(button.label, button.x + 21, button.y + 8, button.width - 60, 36, 25, true, light, SingleLine);
-        const wchar_t* detail = primary ? L"첫 복도에서 전투 시작" : L"S-07 모델 자세히 보기";
-        canvas.Text(detail, button.x + 21, button.y + 43, button.width - 60, 26, 17, false, muted, SingleLine);
-        canvas.Text(L"›", button.x + button.width - 42, button.y, 24, button.height, 27, false,
-                    focused || hovered ? light : muted, SingleLine | DT_CENTER);
+                     selected ? accent : RGB(90, 111, 125));
+        if (selected)
+            canvas.Fill(button.x + 1, button.y + 1, 3, button.height - 2, accent);
+        canvas.Text(button.label, button.x + 17, button.y, button.width - 57, button.height,
+                    23, selected, light, SingleLine);
+        canvas.Text(L"›", button.x + button.width - 39, button.y, 25, button.height,
+                    27, false, selected ? accent : muted, SingleLine | DT_CENTER);
     }
-    canvas.Text(page.footer, 610, 557, 358, 28, 16, false, muted, SingleLine);
-    canvas.Text(page.warning, 610, 590, 358, 28, 16, false, accent, SingleLine);
+    canvas.Text(page.footer, 620, 713, 356, 24, 15, false, muted, SingleLine | DT_RIGHT);
+    canvas.Text(page.warning, 48, 713, 229, 24, 16, false, accent, SingleLine);
 }
 
 void AddCacheField(std::wstring& key, const std::wstring& field)
@@ -414,7 +411,7 @@ bool KoreanUi::Rasterize(const UiPage& page, int width, int height, int hover, U
     {
         DrawTitleText(canvas, page);
     }
-    else if (page.entryArt)
+    else if (page.entryMenu)
     {
         DrawEntryMenu(canvas, page, hover);
     }
@@ -437,7 +434,7 @@ bool KoreanUi::Rasterize(const UiPage& page, int width, int height, int hover, U
     {
         DrawHud(canvas, page);
     }
-    if (part == UiRegion::Full && !page.titleArt && !page.entryArt)
+    if (part == UiRegion::Full && !page.titleArt && !page.entryMenu)
         DrawButtons(canvas, page, hover);
     GdiFlush();
     auto* rgba = static_cast<std::uint32_t*>(pixels);
@@ -483,7 +480,7 @@ void KoreanUi::Draw(const UiPage& page, int width, int height, float mouseX, flo
     std::wstring key = L"SCREEN/" + std::to_wstring(width) + L"/" + std::to_wstring(height) + L"/" +
                        std::to_wstring(page.focus) + L"/" + std::to_wstring(page.health) +
                        (page.danger ? L"D" : L"N") +
-                       (page.titleArt ? L"T" : page.entryArt ? L"E" : page.sign ? L"S" : page.panel ? L"P" : L"H");
+                       (page.titleArt ? L"T" : page.entryMenu ? L"E" : page.sign ? L"S" : page.panel ? L"P" : L"H");
     AddCacheField(key, page.title);
     AddCacheField(key, page.body);
     AddCacheField(key, page.footer);
@@ -509,7 +506,7 @@ void KoreanUi::Draw(const UiPage& page, int width, int height, float mouseX, flo
     {
         const auto simpleHud = [](const UiPage& value)
         {
-            return !value.panel && !value.sign && !value.titleArt && !value.entryArt &&
+            return !value.panel && !value.sign && !value.titleArt && !value.entryMenu &&
                    value.buttons.empty() && value.title.empty() &&
                    value.body.empty() && value.counters.empty() && value.footer.empty();
         };
