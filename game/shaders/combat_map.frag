@@ -36,6 +36,14 @@ vec3 PointLight(vec3 N, vec3 lightPos, vec3 lightColor, float radius)
     return (baseColor * diffuse + 0.12 * specularColor * specular) * lightColor * attenuation;
 }
 
+// 멀수록 배경색으로 섞어 공간의 깊이를 만든다. 6m부터 22m까지 최대 85%.
+vec3 ApplyFog(vec3 displayColor)
+{
+    float distanceToEye = length(worldPos - eyePos);
+    float fog = 0.85 * smoothstep(6.0, 22.0, distanceToEye);
+    return mix(displayColor, vec3(0.025, 0.04, 0.065), fog);
+}
+
 void main()
 {
     vec3 N = normalize(mapNormal);
@@ -56,7 +64,7 @@ void main()
             lighting *= 0.64 * mix(vec3(1.0), clamp(steel * 4.8 + 0.25, 0.35, 1.85), side * 0.91);
         }
         vec3 facade = clamp(lighting + emissionColor, 0.0, 1.0);
-        fragColor = vec4(pow(facade, vec3(1.0 / 2.2)), 1.0);
+        fragColor = vec4(ApplyFog(pow(facade, vec3(1.0 / 2.2))), 1.0);
         return;
     }
     vec3 lightDirection = normalize(vec3(-0.35, 0.9, 0.4));
@@ -82,5 +90,5 @@ void main()
         diffuse *= mix(vec3(1.0), vec3(0.59, 0.65, 0.70), entrance);
     }
     vec3 color = clamp(diffuse + emissionColor + doorLight + emergencyLight, 0.0, 1.0);
-    fragColor = vec4(pow(color, vec3(1.0 / 2.2)), 1.0);
+    fragColor = vec4(ApplyFog(pow(color, vec3(1.0 / 2.2))), 1.0);
 }

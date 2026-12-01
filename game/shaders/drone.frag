@@ -47,5 +47,7 @@ void main()
     vec3 lightDirection = normalize(vec3(-0.35, 0.9, 0.4));
     float light = 0.35 + 0.45 * max(dot(normalize(droneNormal), lightDirection), 0.0);
     vec3 color = clamp(baseColor * light + emissionColor, 0.0, 1.0);
-    fragColor = vec4(pow(color, vec3(1.0 / 2.2)), opacity);
+    // 맵과 같은 거리 안개. 1/gl_FragCoord.w는 카메라 기준 깊이다.
+    float fog = 0.85 * smoothstep(6.0, 22.0, 1.0 / gl_FragCoord.w);
+    fragColor = vec4(mix(pow(color, vec3(1.0 / 2.2)), vec3(0.025, 0.04, 0.065), fog), opacity);
 }
