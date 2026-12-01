@@ -60,11 +60,12 @@ void main()
         return;
     }
     vec3 lightDirection = normalize(vec3(-0.35, 0.9, 0.4));
-    float light = 0.55 + 0.45 * max(dot(N, lightDirection), 0.0);
+    // 그늘진 면을 어둡게 낮춰 붉은 비상등이 더 돋보이게 한다.
+    float light = 0.25 + 0.55 * max(dot(N, lightDirection), 0.0);
     vec3 doorLight = PointLight(N, doorLightPos, vec3(0.65, 0.80, 0.87), 5.5);
     vec3 emergencyLight = vec3(0.0);
     for (int i = 0; i < emergencyLightCount; ++i)
-        emergencyLight += PointLight(N, emergencyLightPos[i], vec3(1.65, 0.045, 0.025), 4.8);
+        emergencyLight += PointLight(N, emergencyLightPos[i], vec3(1.65, 0.045, 0.025), 5.5);
     vec3 diffuse = baseColor * light;
     if (hasFacadeTexture && abs(N.x) > 0.5 && abs(worldPos.x) > 2.98 &&
         worldPos.z > -6.5 && worldPos.z < 0.0)
