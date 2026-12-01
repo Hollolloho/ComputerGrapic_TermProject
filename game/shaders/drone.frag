@@ -30,17 +30,23 @@ void main()
     {
         float along;
         float radius = BeamRadius(along);
+        // 총구 쪽은 굵고 밝게, 끝으로 갈수록 가늘고 약하게.
+        radius /= mix(1.0, 0.6, along);
+        float intensity = mix(1.0, 0.55, along);
         // 먼 거리에서 한 픽셀보다 가는 중심선도 이어지도록 픽셀 폭을 반영한다.
         float antialias = clamp(0.5 * fwidth(radius), 0.10, 0.35);
         if (!gl_FrontFacing)
             discard;
         float core = 1.0 - smoothstep(0.26 - antialias, 0.26 + antialias, radius);
+        // 총구에서 짧게 번지는 섬광.
+        float flare = 1.0 - smoothstep(0.0, 0.05, along);
+        core = max(core, flare * (1.0 - smoothstep(0.3, 0.9, radius)));
         float glow = 1.0 - smoothstep(0.08, 1.0, radius);
         float tip = smoothstep(0.97, 1.0, along) * (1.0 - smoothstep(0.18, 0.67, radius));
         float nearFade = smoothstep(0.16, 0.42, distance(worldPosition, eyePosition));
         vec3 color = mix(vec3(1.0, 0.13, 0.085), vec3(1.0, 0.96, 0.93), max(core, 0.85 * tip));
         float alpha = max(mix(0.34 * glow, 0.98, core), 0.88 * tip);
-        fragColor = vec4(color, alpha * nearFade);
+        fragColor = vec4(color, alpha * nearFade * intensity);
         return;
     }
 

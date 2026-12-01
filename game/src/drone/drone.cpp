@@ -239,6 +239,7 @@ void Drone::DrawAimLine(const glm::mat4& scene, const glm::vec3& origin, const g
 		glm::vec4(axis * length, 0), glm::vec4(origin, 1));
 	const glm::mat4 transform = scene * model;
 	const AimBlend blend;
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE); // 레이저는 빛처럼 더해지도록 가산 합성
 	glUseProgram(shaderProgram);
 	glUniformMatrix4fv(transformLocation, 1, GL_FALSE, glm::value_ptr(transform));
 	glUniformMatrix4fv(modelLocation, 1, GL_FALSE, glm::value_ptr(model));
@@ -246,6 +247,7 @@ void Drone::DrawAimLine(const glm::mat4& scene, const glm::vec3& origin, const g
 	glUniform3fv(beamEyeLocation, 1, glm::value_ptr(beamEye));
 	glUniform1i(beamLocation, GL_TRUE);
 	aimBeam.Draw();
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	glBindVertexArray(0);
 	glUseProgram(0);
 }
