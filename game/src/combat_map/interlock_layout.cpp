@@ -14,10 +14,16 @@ struct CoverMove
 
 // 본체뿐 아니라 같은 엄폐물의 테두리, 슬랫, 상태등도 함께 옮긴다.
 const CoverMove covers[] = {
-    // 중앙 사선을 열고 입구 왼쪽에 권총을 회수할 엄폐를 둔다.
-    {"Cover_B01", "B01_", 40642, 40660, {-2.65f, 0, 1.9f}},
     {"Cover_B02", "B02_", 40661, 40679, {-1.95f, 0, 4.1f}},
     {"Cover_B03", "B03_", 40680, 40698, {.27f, 0, 6.65f}}};
+
+// 입구 앞 엄폐(B01)는 빼고 양옆 B02·B03만 남긴다. 그리기와 충돌에서 모두 제외한다.
+const CoverMove removedCover = {"Cover_B01", "B01_", 40642, 40660, {}};
+}
+
+bool IsRemovedCover(const std::string& meshName)
+{
+    return meshName == removedCover.name || meshName.find(removedCover.prefix) == 0;
 }
 
 glm::vec3 CoverOffset(const std::string& meshName)
@@ -30,6 +36,11 @@ glm::vec3 CoverOffset(const std::string& meshName)
 
 void MoveCover(combat::Collider& collider)
 {
+    if (collider.id >= removedCover.firstCollider && collider.id <= removedCover.lastCollider)
+    {
+        collider.enabled = false;
+        return;
+    }
     for (const auto& move : covers)
     {
         if (collider.id < move.firstCollider || collider.id > move.lastCollider)

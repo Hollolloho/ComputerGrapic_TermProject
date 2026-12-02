@@ -12,6 +12,7 @@ const glm::vec3 supply(-0.75f, 1.15f, -20.35f);
 const glm::vec3 terminal(0.95f, 0.f, -20.35f);
 const glm::vec3 exitSign(2.6f, 2.55f, -30.5f);
 
+bool IsRemovedCover(const std::string& meshName);
 glm::vec3 CoverOffset(const std::string& meshName);
 void MoveCover(combat::Collider& collider);
 }

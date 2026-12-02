@@ -116,6 +116,9 @@ bool CombatMap::Init(const std::filesystem::path& runtimeRoot)
 		std::cerr << error << '\n';
 		return false;
 	}
+	// 사각방에서 뺀 엄폐물은 올리지 않는다.
+	std::erase_if(model.meshes, [](const aegis::ModelMesh& mesh)
+		{ return aegis::interlock_asset::IsRemovedCover(mesh.name); });
 	for (auto& mesh : model.meshes)
 	{
 		const auto offset = aegis::interlock_asset::CoverOffset(mesh.name);
