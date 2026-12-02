@@ -26,6 +26,7 @@ public:
     void Draw(float aspect, bool showFlash, float raise) const;
     void DrawWorldEffects(const glm::mat4& projection, const glm::mat4& view, bool showFlash) const;
     glm::vec3 MuzzleWorld(const PlayerView& player) const;
+    float Recoil() const { return recoil; }
     void DrawWorld(const glm::mat4& projection, const glm::mat4& view, const glm::vec3& position,
                    float rotYDegrees = 90) const;
     void Clear();

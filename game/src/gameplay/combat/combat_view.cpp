@@ -396,7 +396,13 @@ void CombatView::Draw(int width, int height, const CombatViewState& state,
         ? playerCamera->projection
         : glm::perspective(glm::radians(state.player.verticalFovDegrees),
                            static_cast<float>(width) / height, 0.05f, 80.0f);
-    const glm::mat4 view = playerCamera ? playerCamera->view : state.player.ViewMatrix();
+    glm::mat4 view = playerCamera ? playerCamera->view : state.player.ViewMatrix();
+    if (!deathStarted && weapon.Recoil() > 0.001f)
+    {
+        // 사격 반동: 화면만 살짝 위로 튀었다가 돌아온다. 조준과 피격 판정은 바꾸지 않는다.
+        // 카메라를 위로 a만큼 들면 뷰 행렬은 앞에 X축 -a 회전이 곱해진다.
+        view = glm::rotate(glm::mat4(1), -glm::radians(0.45f) * weapon.Recoil(), glm::vec3(1, 0, 0)) * view;
+    }
     const glm::mat4 scene = projection * view;
     const auto& eye = playerCamera ? playerCamera->camPos : state.player.eye;
     if (state.boss)

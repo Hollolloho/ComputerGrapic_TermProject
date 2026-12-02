@@ -14,7 +14,7 @@ public:
     bool Init(const std::filesystem::path& root);
     void Reset();
     void OnShot(const glm::vec3& muzzle, const glm::vec3& direction);
-    void Update(float realDeltaTime, float gameDeltaTime);
+    void Update(float gameDeltaTime);
     void DrawFlash(const glm::mat4& projection, const glm::vec3& center, const glm::vec3& forward) const;
     void DrawWorld(const glm::mat4& projection, const glm::mat4& view, bool showFlash) const;
     void Clear();
