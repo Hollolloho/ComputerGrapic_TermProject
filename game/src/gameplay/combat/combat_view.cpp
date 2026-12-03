@@ -53,7 +53,8 @@ bool CombatView::Init(const std::filesystem::path& projectDirectory)
         !drone.Init(projectDirectory) || !InitTerminal(projectDirectory) || !bossView.Init(projectDirectory) ||
         !midbossView.Init(projectDirectory) ||
         !coreView.Init(projectDirectory) || !singleModel.Init(projectDirectory, combat::TurretType::SingleC) ||
-        !twinModel.Init(projectDirectory, combat::TurretType::Twin))
+        !twinModel.Init(projectDirectory, combat::TurretType::Twin, &TwinFire) ||
+        !twinFire.Init(projectDirectory, TwinFire))
     {
         Clear();
         return false;
@@ -329,7 +330,6 @@ void CombatView::DrawBullets(const glm::mat4& projection, const glm::mat4& view,
 {
     const glm::vec3 playerColor(0.48f, 0.90f, 1.0f);
     const glm::vec3 enemyColor(1.0f, 0.15f, 0.08f);
-    const glm::vec3 turretColor(1.0f, 0.66f, 0.12f);
     for (const auto& flight : battle.PlayerFlights())
     {
         bulletView.Draw(projection, view, flight.bullet, playerColor, 0.04125f);
@@ -337,13 +337,32 @@ void CombatView::DrawBullets(const glm::mat4& projection, const glm::mat4& view,
     for (const auto& flight : battle.EnemyFlights())
     {
         const bool turretShot = flight.bulletStyle == combat::BulletStyle::Turret;
-        bulletView.Draw(projection, view, flight.bullet, turretShot ? turretColor : enemyColor,
-                        turretShot ? 0.08f : 0.04f);
+        bulletView.Draw(projection, view, flight.bullet, turretShot ? TwinFire.bulletColor : enemyColor,
+                        turretShot ? TwinFire.bulletRadius : 0.04f);
     }
     for (const auto& shard : battle.ImpactShards())
     {
         bulletView.DrawShard(projection, view, shard, shard.enemy ? enemyColor : playerColor);
     }
+}
+
+void CombatView::DrawTurretFire(const glm::mat4& projection, const glm::mat4& view,
+                                const CombatViewState& state) const
+{
+    if (state.boss)
+        return;
+    const auto drawAll = [&](const auto& turrets)
+    {
+        for (const auto& turret : turrets)
+        {
+            if (turret.Type() == combat::TurretType::Twin)
+                twinFire.Draw(projection, view, turret);
+        }
+    };
+    if (state.core)
+        drawAll(state.core->Turrets());
+    else
+        drawAll(state.encounter.Turrets());
 }
 
 void CombatView::DrawWeaponFragments(const glm::mat4& viewProjection, const combat::CombatFeedback& feedback) const
@@ -461,6 +480,7 @@ void CombatView::Draw(int width, int height, const CombatViewState& state,
     if (state.stage == CampaignStage::Interlock && !deathStarted)
         midbossView.DrawBeam(scene, eye, midboss);
     bulletView.DrawTrails(projection, view, eye, state.battle);
+    DrawTurretFire(projection, view, state);
     if (!deathStarted)
     {
         // 마지막 발로 총이 파손되면 발사 위치에서 섬광을 그린다.
@@ -550,6 +570,7 @@ void CombatView::Clear()
     coreView.Clear();
     singleModel.Clear();
     twinModel.Clear();
+    twinFire.Clear();
     ClearDrawMeshes(terminalMeshes);
     deathView.Clear();
     enemyShotEffect.Clear();

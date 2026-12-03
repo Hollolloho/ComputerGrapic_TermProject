@@ -53,6 +53,7 @@ void FixedTurret::Reset()
     phase = timer > 0 ? TurretPhase::Cooldown : TurretPhase::Idle;
     direction = RotateY({0, 0, 1}, spawnRotY);
     firingBarrel = 0;
+    shotAge.fill(1e3f);
     destroyedArmed = false;
     aimPoint = position + glm::vec3(0, pivotHeight, 0) + direction * 5.0f;
 }
@@ -140,7 +141,14 @@ std::array<Collider, FixedTurret::TargetCount> FixedTurret::Targets() const
 
 bool FixedTurret::Update(float gameDeltaTime, const glm::vec3& eye, const std::vector<Collider>& walls)
 {
-    if (!Armed() || !std::isfinite(gameDeltaTime) || gameDeltaTime <= 0 || !IsFinite(eye))
+    if (!std::isfinite(gameDeltaTime) || gameDeltaTime <= 0)
+    {
+        return false;
+    }
+    // 무력화된 뒤에도 달아오른 포신은 계속 식는다.
+    for (auto& age : shotAge)
+        age += gameDeltaTime;
+    if (!Armed() || !IsFinite(eye))
     {
         return false;
     }
@@ -163,7 +171,7 @@ bool FixedTurret::Update(float gameDeltaTime, const glm::vec3& eye, const std::v
         firingBarrel = 1;
         phase = TurretPhase::Cooldown;
         timer = 1.8f;
-        return !IsBlocked(Muzzle(), aimPoint, walls);
+        return Fire(walls);
     }
     const bool visible = glm::length(eye - position) < 18 &&
         (!IsBlocked(Muzzle(0), eye, walls) ||
@@ -203,6 +211,14 @@ bool FixedTurret::Update(float gameDeltaTime, const glm::vec3& eye, const std::v
         phase = TurretPhase::Cooldown;
         timer = 1.8f;
     }
-    return !IsBlocked(Muzzle(), aimPoint, walls);
+    return Fire(walls);
+}
+
+bool FixedTurret::Fire(const std::vector<Collider>& walls)
+{
+    if (IsBlocked(Muzzle(), aimPoint, walls))
+        return false;
+    shotAge[firingBarrel] = 0;
+    return true;
 }
 } // namespace aegis::combat

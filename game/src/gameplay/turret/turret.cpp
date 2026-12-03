@@ -1,5 +1,6 @@
 #include "turret.h"
 #include "gameplay/effects/destruction_effects.h"
+#include "gameplay/effects/turret_fire_effect.h"
 #include "loader/Shader.h"
 #include "loader/Texture.h"
 #include <glm/gtc/matrix_transform.hpp>
@@ -9,9 +10,11 @@
 
 namespace aegis
 {
-bool Turret::Init(const std::filesystem::path& root, combat::TurretType type)
+bool Turret::Init(const std::filesystem::path& root, combat::TurretType type,
+                  const TurretFireSettings* fireSettings)
 {
     Clear();
+    fire = fireSettings;
     program = LoadShaderProgram(root / "shaders/turret_model.vert", root / "shaders/turret_model.frag");
     if (!program)
     {
@@ -22,7 +25,11 @@ bool Turret::Init(const std::filesystem::path& root, combat::TurretType type)
     eyeLocation = glGetUniformLocation(program, "uEye");
     warningLocation = glGetUniformLocation(program, "uWarning");
     colorLocation = glGetUniformLocation(program, "uMaterialColor");
-    if (colorLocation < 0 || transformLocation < 0 || modelLocation < 0 || eyeLocation < 0 || warningLocation < 0)
+    heatColorLocation = glGetUniformLocation(program, "uHeatColor");
+    heatCenterLocation = glGetUniformLocation(program, "uHeatCenter");
+    heatRadiusLocation = glGetUniformLocation(program, "uHeatRadius");
+    if (colorLocation < 0 || transformLocation < 0 || modelLocation < 0 || eyeLocation < 0 || warningLocation < 0 ||
+        heatColorLocation < 0 || heatCenterLocation < 0 || heatRadiusLocation < 0)
     {
         std::cerr << "Turret shader uniforms are missing\n";
         Clear();
@@ -134,6 +141,7 @@ void Turret::Draw(const glm::mat4& viewProjection, const glm::vec3& eye,
     glDisable(GL_CULL_FACE);
     glUseProgram(program);
     glUniform3fv(eyeLocation, 1, glm::value_ptr(eye));
+    glUniform1f(heatRadiusLocation, fire ? fire->heatRadius : 0.f);
     glUniform1f(warningLocation, (turret.Phase() == combat::TurretPhase::Warning ||
         turret.Phase() == combat::TurretPhase::Firing) ? 1.0f : 0.0f);
     for (std::size_t i = 0; i < textures.size(); ++i)
@@ -149,8 +157,21 @@ void Turret::Draw(const glm::mat4& viewProjection, const glm::vec3& eye,
         }
         glUniform3fv(colorLocation, 1, glm::value_ptr(draw.mesh.baseColor));
         auto model = transforms[draw.group];
+        glm::vec3 heat(0);
         if (debrisAge >= 0)
+        {
             model = pieces[draw.piece] * model;
+        }
+        else if (draw.weapon && fire)
+        {
+            // 방금 쏜 포신만 뒤로 밀리고 끝이 달아오른다. piece 2·3이 포신 0·1이다.
+            const int index = draw.piece - 2;
+            model = glm::translate(RecoiledBarrel(turret, index, *fire), glm::vec3(0, -1.62f, 0)) * axes;
+            heat = fire->heatColor * fire->heatStrength * TurretHeat(*fire, turret.ShotAge(index));
+            const auto center = RecoiledMuzzle(turret, index, *fire);
+            glUniform3fv(heatCenterLocation, 1, glm::value_ptr(center));
+        }
+        glUniform3fv(heatColorLocation, 1, glm::value_ptr(heat));
         const auto transform = viewProjection * model;
         glUniformMatrix4fv(modelLocation, 1, GL_FALSE, glm::value_ptr(model));
         glUniformMatrix4fv(transformLocation, 1, GL_FALSE, glm::value_ptr(transform));

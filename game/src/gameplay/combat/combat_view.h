@@ -6,6 +6,7 @@
 #include "gameplay/core/core_view.h"
 #include "gameplay/effects/death_view.h"
 #include "gameplay/effects/enemy_shot_effect.h"
+#include "gameplay/effects/turret_fire_effect.h"
 #include "gameplay/rendering/mesh_renderer.h"
 #include "gameplay/turret/turret.h"
 #include "gameplay/weapons/bullet.h"
@@ -84,6 +85,7 @@ private:
     void DrawShotDebug(const glm::mat4& viewProjection, const ShotPath& path) const;
     void DrawCollisionBoxes(const glm::mat4& viewProjection, const CombatViewState& state) const;
     void DrawBullets(const glm::mat4& projection, const glm::mat4& view, const combat::CombatEncounter& battle) const;
+    void DrawTurretFire(const glm::mat4& projection, const glm::mat4& view, const CombatViewState& state) const;
     void DrawWeaponFragments(const glm::mat4& viewProjection, const combat::CombatFeedback& feedback) const;
     void DrawBox(const glm::mat4& viewProjection, const glm::vec3& minimum, const glm::vec3& maximum,
                  const glm::vec3& color) const;
@@ -101,6 +103,7 @@ private:
     MidbossView midbossView;
     CoreView coreView;
     Turret singleModel, twinModel;
+    TurretFireEffect twinFire;
     GLuint program{};
     GLuint vao{};
     GLuint vbo{};

@@ -126,6 +126,7 @@
     <ClCompile Include="src\gameplay\effects\death_view.cpp" />
     <ClCompile Include="src\gameplay\effects\muzzle_effect.cpp" />
     <ClCompile Include="src\gameplay\effects\enemy_shot_effect.cpp" />
+    <ClCompile Include="src\gameplay\effects\turret_fire_effect.cpp" />
     <ClCompile Include="src\gameplay\effects\destruction_effects.cpp" />
     <ClCompile Include="src\drone\drone_behavior.cpp" />
     <ClCompile Include="src\gameplay\turret\fixed_turret.cpp" />
@@ -167,6 +168,7 @@
     <ClInclude Include="src\gameplay\effects\death_view.h" />
     <ClInclude Include="src\gameplay\effects\muzzle_effect.h" />
     <ClInclude Include="src\gameplay\effects\enemy_shot_effect.h" />
+    <ClInclude Include="src\gameplay\effects\turret_fire_effect.h" />
     <ClInclude Include="src\gameplay\effects\destruction_effects.h" />
     <ClInclude Include="src\drone\drone_behavior.h" />
     <ClInclude Include="src\drone\drone_debris.generated.h" />
@@ -202,6 +204,8 @@
     <None Include="shaders\muzzle_effect.frag" />
     <None Include="shaders\enemy_shot.vert" />
     <None Include="shaders\enemy_shot.frag" />
+    <None Include="shaders\turret_fire_effect.vert" />
+    <None Include="shaders\turret_fire_effect.frag" />
     <None Include="shaders\mesh.vert" />
     <None Include="shaders\mesh.frag" />
     <None Include="shaders\bullet.vert" />

@@ -64,12 +64,16 @@ public:
     glm::mat4 HeadTransform() const;
     glm::mat4 BarrelTransform() const;
     float BarrelOffset(int barrel) const;
+    // 해당 포신이 마지막으로 발사한 뒤 지난 게임 시간. 발사 연출에 쓴다.
+    float ShotAge(int barrel) const { return shotAge[barrel]; }
     bool HasBarrels() const { return Alive() ? Armed() : destroyedArmed; }
     Collider Body() const;
     Collider Weapon(int barrel = 0) const;
     std::array<Collider, TargetCount> Targets() const;
 
 private:
+    bool Fire(const std::vector<Collider>& walls);
+
     glm::vec3 position{-1.55f, 0, -15.9f}, aimPoint{0}, direction{0, 0, 1};
     TurretPhase phase{TurretPhase::Idle};
     float timer{};
@@ -78,6 +82,7 @@ private:
     float spawnRotY{};
     float firstAimDelay{};
     int firingBarrel{};
+    std::array<float, 2> shotAge{1e3f, 1e3f};
     bool destroyedArmed{};
 };
 } // namespace aegis::combat
