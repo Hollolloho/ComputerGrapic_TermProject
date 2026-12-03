@@ -96,6 +96,9 @@ void CombatScene::UpdateVisualEffects(double realDeltaTime, double gameDeltaTime
     const bool rotateRotor = BattleResult() == combat::EncounterResult::Running &&
         (IsCoreMode() || (IsDroneMode() && encounter.EnemyAlive()) || !encounter.ExtraDrones().empty());
     combatView.Update(realDeltaTime, gameDeltaTime, strafeAmount, rotateRotor);
+    // 이번 프레임에 드론이 쏜 탄마다 총구 에너지 고리를 하나씩 만든다. 가져간 기록은 비워진다.
+    for (const auto& shot : activeBattle->TakeDroneShots())
+        combatView.OnDroneShot(shot.origin, shot.direction);
     feedback.Update(static_cast<float>(gameDeltaTime));
     const auto forward = PlayerForward();
     const auto right = glm::normalize(glm::cross(forward, CurrentPlayerView().up));

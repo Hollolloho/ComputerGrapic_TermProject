@@ -207,10 +207,9 @@ void BossEncounter::UpdateEnemyBullets(float gameDeltaTime, const glm::vec3& eye
             ShatterBullet(flight.bullet, true);
             if (hit.kind == HitKind::Body && hit.objectId == 24000)
             {
-                health = std::max(0, health - 25);
-                damageFlash = 0.3f;
+                DamagePlayer(25);
             }
-            else if (hit.kind == HitKind::Weapon)
+            else if (hit.kind == HitKind::Weapon && !cheat)
             {
                 inventory.Break(hit.objectId);
             }

@@ -28,6 +28,12 @@ void GameScene::ToggleShotDebug()
         combatScene.ToggleShotDebug();
 }
 
+void GameScene::ToggleCheat()
+{
+    if (PlayerControlsActive())
+        combatScene.ToggleCheat();
+}
+
 bool GameScene::HasExternalPlayerView() const
 {
     return combatScene.HasExternalPlayerView();

@@ -76,6 +76,14 @@ public:
 
     void PopulateHud(UiPage& page) const;
     void ToggleShotDebug() { shotDebug = !shotDebug; }
+    // F9 치트(무적·무한 탄약). 스테이지를 바꿔도 유지되도록 모든 전투에 같은 값을 넣는다.
+    void ToggleCheat()
+    {
+        cheat = !cheat;
+        encounter.SetCheat(cheat);
+        core.SetCheat(cheat);
+        boss.SetCheat(cheat);
+    }
 
     bool DeathStarted() const
     {
@@ -219,6 +227,7 @@ private:
     combat::CombatTime time;
     bool forceNormal{};
     bool shotDebug{};
+    bool cheat{};
     bool movementTimeAvailable{};
     double movementScale{0.05};
     combat::CombatFeedback feedback;

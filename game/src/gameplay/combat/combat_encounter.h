@@ -3,6 +3,7 @@
 #include "combat.h"
 #include "gameplay/effects/destruction_effects.h"
 #include "gameplay/weapons/weapon_inventory.h"
+#include <utility>
 
 namespace aegis::combat
 {
@@ -13,6 +14,13 @@ enum class EncounterResult
     Securing,
     Failed,
     Cleared
+};
+
+// 드론이 실제로 한 발 쏜 순간. 화면 연출이 프레임마다 한 번 가져가고 비운다.
+struct DroneShot
+{
+    glm::vec3 origin;
+    glm::vec3 direction;
 };
 
 class CombatEncounter
@@ -31,6 +39,9 @@ public:
 
     EncounterResult Result() const { return result; }
     int Health() const { return health; }
+    // 치트: 켜면 플레이어가 피해를 받지 않고, 탄을 쓰지 않으며, 들고 있는 총도 부서지지 않는다.
+    void SetCheat(bool enabled) { cheat = enabled; }
+    std::vector<DroneShot> TakeDroneShots() { return std::exchange(droneShots, {}); }
     void RecoverAfterClear();
     void CarryPlayer(int previousHealth, const WeaponInventory& previousInventory);
     void PlacePistol(const glm::vec3& position);
@@ -54,14 +65,18 @@ protected:
                        Hit& hit, const Hit* modelHit = nullptr);
     void RecordFlightTravel(Flight& flight, const glm::vec3& start, float gameDeltaTime, float travelTime);
     void ShatterBullet(const Bullet& bullet, bool enemy);
+    // 플레이어 피해를 한곳에서 처리한다. 치트 중이면 피해 없이 false를 돌려준다.
+    bool DamagePlayer(int amount);
 
     WeaponInventory inventory;
     std::vector<Flight> playerFlights, enemyFlights;
     std::vector<CrystalShard> impactShards;
+    std::vector<DroneShot> droneShots;
     EncounterResult result{EncounterResult::Running};
     int health{100};
     int enemyShots{};
     float damageFlash{};
+    bool cheat{};
 
 private:
     // 매 프레임 충돌체를 만드는 전투에서만 storage를 채운다.

@@ -325,6 +325,11 @@ void GameFrameWork::KeyCallBack(GLFWwindow* window, int key, int, int action, in
 	{
 		game.scene.ToggleShotDebug();
 	}
+	else if (key == GLFW_KEY_F9)
+	{
+		// 치트: 무적과 무한 탄약을 켜고 끈다.
+		game.scene.ToggleCheat();
+	}
 	else if (key == GLFW_KEY_R)
 	{
 		game.resetRequested = true;

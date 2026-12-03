@@ -31,6 +31,7 @@ public:
     void Clear();
     bool TogglePause();
     void ToggleShotDebug();
+    void ToggleCheat();
     bool QuitRequested() const { return quitRequested; }
     std::string StatusTitle() const;
 

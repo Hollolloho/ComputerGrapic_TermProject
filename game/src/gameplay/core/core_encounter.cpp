@@ -224,10 +224,9 @@ void CoreEncounter::UpdateEnemyBullets(float dt, const glm::vec3& eye, const glm
             ShatterBullet(flight.bullet, true);
             if (hit.objectId == PlayerId && hit.kind == HitKind::Body)
             {
-                health = std::max(0, health - BulletDamage);
-                damageFlash = 0.3f;
+                DamagePlayer(BulletDamage);
             }
-            else if (hit.kind == HitKind::Weapon)
+            else if (hit.kind == HitKind::Weapon && !cheat)
                 inventory.Break(hit.objectId);
         }
         if (health == 0) break;
@@ -243,6 +242,8 @@ void CoreEncounter::SpawnEnemyBullet(const glm::vec3& muzzle, const glm::vec3& t
     {
         enemyFlights.push_back({shot, 0, bulletStyle});
         ++enemyShots;
+        if (bulletStyle == BulletStyle::Drone)
+            droneShots.push_back({muzzle, target - muzzle});
     }
 }
 
@@ -274,8 +275,7 @@ void CoreEncounter::ApplyPulse(const glm::vec3& eye, float waveRadius)
     glm::vec3 origin = CoreCenter();
     origin.y = .9f;
     if (IsBlocked(origin, eye - glm::vec3(0, .6f, 0), walls)) return;
-    health = std::max(0, health - magnetic.damage);
-    damageFlash = 0.3f;
+    DamagePlayer(magnetic.damage);
 }
 
 void CoreEncounter::UpdateMagnetic(float dt, const glm::vec3& eye)

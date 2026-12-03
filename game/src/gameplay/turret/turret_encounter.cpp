@@ -263,11 +263,9 @@ void TurretEncounter::Update(float realDeltaTime, float gameDeltaTime, const glm
     const int laserDamage = midboss.Update(gameDeltaTime, eye, environment);
     UpdatePlayerBullets(gameDeltaTime);
     UpdateEnemyBullets(gameDeltaTime, eye, forward);
-    if (laserDamage > 0 && health > 0 && midboss.Alive())
+    if (laserDamage > 0 && health > 0 && midboss.Alive() && DamagePlayer(laserDamage))
     {
-        health = std::max(0, health - laserDamage);
         hitsTaken += laserDamage / Midboss::DamagePerTick;
-        damageFlash = .3f;
     }
     if (health == 0)
     {
@@ -509,13 +507,13 @@ void TurretEncounter::UpdateEnemyBullets(float gameDeltaTime, const glm::vec3& e
             ShatterBullet(flight.bullet, true);
             if (hit.kind == HitKind::Body && hit.objectId == playerId)
             {
-                health = std::max(0, health - 25);
-                ++hitsTaken;
-                damageFlash = 0.3f;
+                if (DamagePlayer(25))
+                    ++hitsTaken;
             }
             else if (hit.kind == HitKind::Weapon)
             {
-                inventory.Break(hit.objectId);
+                if (!cheat)
+                    inventory.Break(hit.objectId);
                 ++blockedEnemyShots;
             }
             else
@@ -548,6 +546,8 @@ void TurretEncounter::SpawnEnemyBullet(const glm::vec3& origin, const glm::vec3&
     }
     enemyFlights.push_back({bullet, 0, bulletStyle});
     ++enemyShots;
+    if (bulletStyle == BulletStyle::Drone)
+        droneShots.push_back({origin, target - origin});
 }
 
 void TurretEncounter::UpdatePrimaryTurret(float gameDeltaTime, const glm::vec3& eye)

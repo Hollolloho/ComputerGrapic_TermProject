@@ -65,6 +65,8 @@ void CombatScene::PopulateHud(UiPage& page) const
     {
         page.counters = L"코어 유효타 " + std::to_wstring(boss.CoreHits()) + L" / 3";
     }
+    if (cheat)
+        page.counters += L"\n치트: 무적·무한 탄약 (F9)";
     page.danger = page.health <= 25;
     if (result == combat::EncounterResult::Securing)
     {

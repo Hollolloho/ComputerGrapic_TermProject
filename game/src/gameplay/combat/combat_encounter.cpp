@@ -12,12 +12,22 @@ void CombatEncounter::ResetCombat()
     playerFlights.clear();
     enemyFlights.clear();
     impactShards.clear();
+    droneShots.clear();
     fadingTrails.clear();
     trailMotes.clear();
     result = EncounterResult::Running;
     health = 100;
     playerShots = enemyShots = 0;
     damageFlash = playerCooldown = 0;
+}
+
+bool CombatEncounter::DamagePlayer(int amount)
+{
+    if (cheat)
+        return false;
+    health = std::max(0, health - amount);
+    damageFlash = 0.3f;
+    return true;
 }
 
 void CombatEncounter::RecoverAfterClear()
@@ -190,7 +200,8 @@ bool CombatEncounter::Fire(const glm::vec3& origin, const glm::vec3& direction)
         return false;
     }
     playerFlights.push_back({shot, 0});
-    inventory.SpendRound();
+    if (!cheat)
+        inventory.SpendRound();
     playerCooldown = 0.25f;
     ++playerShots;
     return true;

@@ -48,7 +48,7 @@ bool CombatView::Init(const std::filesystem::path& projectDirectory)
     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), nullptr);
     glEnableVertexAttribArray(0);
     glBindVertexArray(0);
-    if (!deathView.Init(projectDirectory) ||
+    if (!deathView.Init(projectDirectory) || !enemyShotEffect.Init(projectDirectory) ||
         !weapon.Init(projectDirectory) || !bulletView.Init(projectDirectory) || !terminalRenderer.Init(shaderDirectory) ||
         !drone.Init(projectDirectory) || !InitTerminal(projectDirectory) || !bossView.Init(projectDirectory) ||
         !midbossView.Init(projectDirectory) ||
@@ -87,6 +87,7 @@ void CombatView::Reset()
 {
     weapon.Reset();
     drone.Reset();
+    enemyShotEffect.Reset();
 }
 
 void CombatView::Update(double realDeltaTime, double gameDeltaTime, float strafeAmount, bool rotateRotor)
@@ -96,6 +97,7 @@ void CombatView::Update(double realDeltaTime, double gameDeltaTime, float strafe
         drone.UpdateRotor(gameDeltaTime);
     }
     weapon.Update(realDeltaTime, gameDeltaTime, strafeAmount);
+    enemyShotEffect.Update(static_cast<float>(gameDeltaTime));
 }
 
 glm::vec3 CombatView::MuzzleWorld(const PlayerView& player) const
@@ -106,6 +108,11 @@ glm::vec3 CombatView::MuzzleWorld(const PlayerView& player) const
 void CombatView::OnShot(const glm::vec3& muzzle, const glm::vec3& direction)
 {
     weapon.OnShot(muzzle, direction);
+}
+
+void CombatView::OnDroneShot(const glm::vec3& muzzle, const glm::vec3& direction)
+{
+    enemyShotEffect.OnDroneShot(muzzle, direction);
 }
 
 void CombatView::DrawEnemies(const glm::mat4& viewProjection, const CombatViewState& state) const
@@ -450,6 +457,7 @@ void CombatView::Draw(int width, int height, const CombatViewState& state,
     // 불투명 월드 물체를 먼저 그린 뒤, 파편과 조준선을 합성한다.
     DrawDroneDebris(scene, state);
     DrawDroneAimLines(scene, state);
+    enemyShotEffect.Draw(scene);
     if (state.stage == CampaignStage::Interlock && !deathStarted)
         midbossView.DrawBeam(scene, eye, midboss);
     bulletView.DrawTrails(projection, view, eye, state.battle);
@@ -544,6 +552,7 @@ void CombatView::Clear()
     twinModel.Clear();
     ClearDrawMeshes(terminalMeshes);
     deathView.Clear();
+    enemyShotEffect.Clear();
     drone.Clear();
     terminalRenderer.Clear();
     weapon.Clear();
