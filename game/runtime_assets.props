@@ -82,6 +82,8 @@
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\effects\muzzle\smoke.png" TargetPath="asset\effects\muzzle\smoke.png" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\muzzle_effect.vert" TargetPath="shaders\muzzle_effect.vert" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\muzzle_effect.frag" TargetPath="shaders\muzzle_effect.frag" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\turret_fire_effect.vert" TargetPath="shaders\turret_fire_effect.vert" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\turret_fire_effect.frag" TargetPath="shaders\turret_fire_effect.frag" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\drone.frag" TargetPath="shaders\drone.frag" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\drone.vert" TargetPath="shaders\drone.vert" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\mesh.frag" TargetPath="shaders\mesh.frag" />

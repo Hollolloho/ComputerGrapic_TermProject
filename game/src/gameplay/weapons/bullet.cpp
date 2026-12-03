@@ -107,17 +107,23 @@ void BulletView::DrawTrails(const glm::mat4& projection, const glm::mat4& view, 
         if (flight.bullet.active)
             DrawTrail(projection, view, eye, {flight.bullet.position, flight.bullet.velocity, flight.age, 0.f, flight.bulletStyle});
     }
+    // 포탑 탄은 빛나지 않는 실탄이라 궤적 빛과 잔광 입자를 그리지 않는다.
     for (const auto& flight : encounter.EnemyFlights())
     {
-        if (flight.bullet.active)
+        if (flight.bullet.active && flight.bulletStyle != combat::BulletStyle::Turret)
             DrawTrail(projection, view, eye, {flight.bullet.position, flight.bullet.velocity, flight.age, 0.f, flight.bulletStyle});
     }
     for (const auto& trail : encounter.FadingTrails())
-        DrawTrail(projection, view, eye, trail);
+    {
+        if (trail.bulletStyle != combat::BulletStyle::Turret)
+            DrawTrail(projection, view, eye, trail);
+    }
 
     glUniform1i(effectLocation, 2);
     for (const auto& mote : encounter.TrailMotes())
     {
+        if (mote.bulletStyle == combat::BulletStyle::Turret)
+            continue;
         const float fade = 1.f - mote.age / combat::TrailMoteLifetime;
         const float size = mote.bulletStyle == combat::BulletStyle::Turret ? 0.030f : 0.019f;
         const float radius = size * (0.55f + 0.45f * fade);

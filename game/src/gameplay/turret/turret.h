@@ -6,10 +6,14 @@
 
 namespace aegis
 {
+struct TurretFireSettings;
+
 class Turret
 {
 public:
-    bool Init(const std::filesystem::path& root, combat::TurretType type);
+    // fireSettings가 있으면 쏜 포신의 반동과 열기를 그린다. 없으면 포신은 고정된다.
+    bool Init(const std::filesystem::path& root, combat::TurretType type,
+              const TurretFireSettings* fireSettings = nullptr);
     void Draw(const glm::mat4& viewProjection, const glm::vec3& eye,
               const combat::FixedTurret& turret, float debrisAge = -1.f) const;
     void Clear();
@@ -26,5 +30,7 @@ private:
     std::array<GLuint, 4> textures{};
     GLuint program{};
     GLint transformLocation{-1}, modelLocation{-1}, eyeLocation{-1}, warningLocation{-1}, colorLocation{-1};
+    GLint heatColorLocation{-1}, heatCenterLocation{-1}, heatRadiusLocation{-1};
+    const TurretFireSettings* fire{};
 };
 } // namespace aegis
