@@ -6,24 +6,19 @@
 
 namespace aegis
 {
-namespace
-{
-constexpr float RingLifetime = .25f;   // 게임 시간 기준 고리 수명
-constexpr float RingStartRadius = .03f;
-constexpr float RingEndRadius = .35f;
-const glm::vec3 RingColor(1.f, .13f, .085f); // 드론 조준 레이저와 같은 붉은색
-}
-
-bool EnemyShotEffect::Init(const std::filesystem::path& root)
+bool EnemyShotEffect::Init(const std::filesystem::path& root, const EnemyShotSettings& newSettings)
 {
     Clear();
+    settings = newSettings;
     // 고리는 사각형 하나에 그리고, 모양은 프래그먼트 셰이더에서 계산한다.
     const float vertices[] = {-1.f, -1.f, 1.f, -1.f, -1.f, 1.f, 1.f, 1.f};
     if (!InitPrimitive(root / "shaders/enemy_shot.vert", root / "shaders/enemy_shot.frag",
                        "ringColor", vertices, sizeof(vertices), 2, 2 * sizeof(float)))
         return false;
     fadeLocation = glGetUniformLocation(program, "fade");
-    return fadeLocation >= 0;
+    bandLocation = glGetUniformLocation(program, "band");
+    hotLocation = glGetUniformLocation(program, "hot");
+    return fadeLocation >= 0 && bandLocation >= 0 && hotLocation >= 0;
 }
 
 void EnemyShotEffect::Reset()
@@ -45,7 +40,7 @@ void EnemyShotEffect::Update(float gameDeltaTime)
         return;
     for (auto& ring : rings)
         ring.age += gameDeltaTime;
-    std::erase_if(rings, [](const Ring& ring) { return ring.age >= RingLifetime; });
+    std::erase_if(rings, [this](const Ring& ring) { return ring.age >= settings.lifetime; });
 }
 
 void EnemyShotEffect::Draw(const glm::mat4& viewProjection) const
@@ -57,12 +52,14 @@ void EnemyShotEffect::Draw(const glm::mat4& viewProjection) const
     glBlendFunc(GL_SRC_ALPHA, GL_ONE);
     glDepthMask(GL_FALSE);
     Begin();
-    glUniform3fv(colorLocation, 1, glm::value_ptr(RingColor));
+    glUniform3fv(colorLocation, 1, glm::value_ptr(settings.color));
+    glUniform2f(bandLocation, settings.bandCenter, settings.bandWidth);
+    glUniform3f(hotLocation, settings.hotCenter, settings.hotWidth, settings.hotMix);
     for (const auto& ring : rings)
     {
-        const float t = ring.age / RingLifetime;
+        const float t = ring.age / settings.lifetime;
         const float ease = 1.f - (1.f - t) * (1.f - t); // 처음에 빠르게 퍼지고 끝에서 느려진다.
-        const float radius = RingStartRadius + (RingEndRadius - RingStartRadius) * ease;
+        const float radius = settings.startRadius + (settings.endRadius - settings.startRadius) * ease;
         // 사격 방향에 수직인 평면에 고리를 놓는다.
         const glm::vec3 basis = std::abs(ring.direction.y) < .99f ? glm::vec3(0, 1, 0) : glm::vec3(1, 0, 0);
         const glm::vec3 right = glm::normalize(glm::cross(basis, ring.direction));
@@ -82,7 +79,7 @@ void EnemyShotEffect::Draw(const glm::mat4& viewProjection) const
 void EnemyShotEffect::Clear()
 {
     rings.clear();
-    fadeLocation = -1;
+    fadeLocation = bandLocation = hotLocation = -1;
     PrimitiveView::Clear();
 }
 } // namespace aegis
