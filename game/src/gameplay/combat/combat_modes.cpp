@@ -4,6 +4,7 @@
 #include "combat_map/corridor_layout.generated.h"
 #include "combat_map/interlock_layout.h"
 #include "combat_map/terminal_layout.generated.h"
+#include "gameplay/campaign/campaign_stage_fsm.h"
 #include "gameplay/campaign/campaign_stage_layout.h"
 #include <limits>
 
@@ -151,6 +152,24 @@ void CombatScene::PrepareCore()
     auto shotWalls = playerWalls;
     AddClosedDoors(shotWalls);
     core.SetEnvironment(shotWalls, playerWalls);
+}
+
+void CombatScene::PrepareDoorsFor(CampaignStage target)
+{
+    for (auto& door : campaignDoors)
+        door.Reset();
+    // FSM 상태표 순서상 target보다 앞선 스테이지의 출구는 이미 지나온 문이다.
+    for (const auto& state : CampaignStageTable)
+    {
+        if (state.stage == target)
+            break;
+        const auto exitId = GetCampaignStageLayout(state.stage).exit.id;
+        for (auto& door : campaignDoors)
+        {
+            if (exitId != 0 && door.Collider().id == exitId)
+                door.SetOpen();
+        }
+    }
 }
 
 void CombatScene::PlaceStagePistols()

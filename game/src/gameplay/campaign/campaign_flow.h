@@ -26,6 +26,8 @@ public:
     bool Start();
     bool ShowHelp();
     bool Advance();
+    // F키 바로가기: 어느 화면에서든(입구 연출 중 제외는 GameScene이 판단) target 스테이지를 플레이 상태로 시작한다.
+    bool JumpTo(CampaignStage target);
     bool TogglePause();
     bool ObserveBattle(bool failed, bool cleared);
     bool Retry();

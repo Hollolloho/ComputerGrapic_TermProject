@@ -1,4 +1,5 @@
 #include "campaign_flow.h"
+#include "campaign_stage_fsm.h"
 
 namespace aegis
 {
@@ -29,27 +30,21 @@ bool CampaignFlow::Advance()
     {
         return false;
     }
-    if (stage == CampaignStage::Entry)
+    // 진행 전이는 상태표의 다음 스테이지로만 간다.
+    const auto& state = FindStageState(stage);
+    if (!state.hasNext)
     {
-        stage = CampaignStage::Corridor;
-        return true;
+        return false;
     }
-    if (stage == CampaignStage::Corridor)
-    {
-        stage = CampaignStage::Interlock;
-        return true;
-    }
-    if (stage == CampaignStage::Interlock)
-    {
-        stage = CampaignStage::Maintenance;
-        return true;
-    }
-    if (stage == CampaignStage::Maintenance)
-    {
-        stage = CampaignStage::Boss;
-        return true;
-    }
-    return false;
+    stage = state.next;
+    return true;
+}
+
+bool CampaignFlow::JumpTo(CampaignStage target)
+{
+    stage = target;
+    screen = CampaignScreen::Playing;
+    return true;
 }
 
 bool CampaignFlow::TogglePause()

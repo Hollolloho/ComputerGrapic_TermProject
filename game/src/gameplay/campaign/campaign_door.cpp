@@ -41,6 +41,12 @@ bool CampaignDoor::Open()
     return true;
 }
 
+void CampaignDoor::SetOpen()
+{
+    state = DoorState::Open;
+    progress = 1.f;
+}
+
 void CampaignDoor::Close()
 {
     if (state == DoorState::Open)

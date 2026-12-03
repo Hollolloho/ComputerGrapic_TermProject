@@ -2,6 +2,7 @@
 #include "gameplay/player/player_motion.h"
 #include "gameplay/player/player_settings.h"
 #include "gameplay/player/player_view.h"
+#include "gameplay/campaign/campaign_stage_fsm.h"
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <algorithm>
@@ -334,5 +335,12 @@ void GameFrameWork::KeyCallBack(GLFWwindow* window, int key, int, int action, in
 	{
 		game.resetRequested = true;
 		game.restartFrameTime = true;
+	}
+	else
+	{
+		// F1~F4: 스테이지 FSM 바로가기 전이. 키와 스테이지 연결은 StageShortcuts 표에 있다.
+		aegis::CampaignStage stage;
+		if (aegis::FindStageShortcut(key, stage) && game.scene.JumpToStage(stage))
+			game.restartFrameTime = true;
 	}
 }

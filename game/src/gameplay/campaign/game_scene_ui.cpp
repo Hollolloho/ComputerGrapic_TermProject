@@ -1,5 +1,6 @@
 // 메뉴의 선택 결과를 캠페인 진행과 전투 장면에 전달한다.
 #include "game_scene.h"
+#include "campaign_stage_fsm.h"
 
 namespace aegis
 {
@@ -138,26 +139,7 @@ std::string GameScene::StatusTitle() const
     {
         screen = "CREDITS";
     }
-    const char* stage = "ENTRY";
-    switch (flow.Stage())
-    {
-    case CampaignStage::Entry:
-        stage = "ENTRY";
-        break;
-    case CampaignStage::Corridor:
-        stage = "CORRIDOR";
-        break;
-    case CampaignStage::Interlock:
-        stage = "INTERLOCK";
-        break;
-    case CampaignStage::Maintenance:
-        stage = "MAINTENANCE";
-        break;
-
-    case CampaignStage::Boss:
-        stage = "BOSS";
-        break;
-    }
+    const char* stage = FindStageState(flow.Stage()).name;
     return std::string("AEGIS CAMPAIGN | ") + screen + " | " + stage + " | " +
            combatScene.StatusTitle(false) + combatScene.TimeDebug();
 }

@@ -152,6 +152,7 @@
     <ClInclude Include="src\gameplay\boss\midboss_view.h" />
     <ClInclude Include="src\gameplay\boss\boss_layout.generated.h" />
     <ClInclude Include="src\gameplay\campaign\campaign_flow.h" />
+    <ClInclude Include="src\gameplay\campaign\campaign_stage_fsm.h" />
     <ClInclude Include="src\gameplay\campaign\campaign_layout.generated.h" />
     <ClInclude Include="src\gameplay\campaign\campaign_stage_layout.h" />
     <ClInclude Include="src\gameplay\core\core_encounter.h" />

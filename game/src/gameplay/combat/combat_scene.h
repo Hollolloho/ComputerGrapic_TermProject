@@ -65,6 +65,8 @@ public:
     void SetDroneMode(bool enabled);
     void SetBossMode(bool enabled);
     void PlaceStagePistols();
+    // 바로가기로 들어갈 때 문 상태를 정상 진행과 같게 맞춘다. 앞 스테이지 출구는 열림, 나머지는 잠김.
+    void PrepareDoorsFor(CampaignStage target);
     bool IsCoreMode() const { return activeBattle == &core; }
     const combat::CoreEncounter& CoreState() const { return core; }
 

@@ -32,6 +32,8 @@ public:
     bool TogglePause();
     void ToggleShotDebug();
     void ToggleCheat();
+    // F1~F4 바로가기 전이. 입구 연출 중에는 받지 않는다.
+    bool JumpToStage(CampaignStage target);
     bool QuitRequested() const { return quitRequested; }
     std::string StatusTitle() const;
 
@@ -51,6 +53,9 @@ public:
     const CombatScene& Combat() const;
 
 private:
+    // 스테이지 상태에 들어갈 때의 처리. 진행(continuing)은 체력·무기·시점을 이어받고,
+    // 바로가기는 그 스테이지를 처음부터(앞 출구는 열린 채로) 시작한다.
+    void EnterStage(bool continuing);
     void LoadStage(bool continuing = false);
     void ChooseAction(UiAction action);
     void ApplyAction(UiAction action);

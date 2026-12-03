@@ -23,6 +23,8 @@ public:
     bool Unlock();
     bool Open();
     void Close();
+    // 이미 지나온 문처럼 바로 완전히 열린 상태로 둔다(스테이지 바로가기용).
+    void SetOpen();
     // 이번 갱신에서 완전히 열렸으면 true를 반환한다.
     bool Update(float realDeltaTime);
     bool Passed(const glm::vec3& eye) const;

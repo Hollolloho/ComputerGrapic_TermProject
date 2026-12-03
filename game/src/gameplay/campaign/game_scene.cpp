@@ -41,14 +41,32 @@ void GameScene::Update(double realDeltaTime, double baseGameDeltaTime, float str
     flow.ObserveBattle(result == combat::EncounterResult::Failed && !combatScene.DeathPlaying(),
                        result == combat::EncounterResult::Cleared);
     if (result == combat::EncounterResult::Cleared && combatScene.PassedCampaignExit() && flow.Advance())
+        EnterStage(true);
+}
+
+bool GameScene::JumpToStage(CampaignStage target)
+{
+    if (transition.Active() || !flow.JumpTo(target))
+        return false;
+    EnterStage(false);
+    return true;
+}
+
+void GameScene::EnterStage(bool continuing)
+{
+    if (!continuing)
     {
-        const auto view = combatScene.CurrentPlayerView();
-        const auto inventory = combatScene.Inventory();
-        const int health = combatScene.PlayerHealth();
-        LoadStage(true);
-        combatScene.CarryPlayer(health, inventory, view);
-        combatScene.PlaceStagePistols();
+        // 앞 스테이지들을 정상 진행했을 때처럼 지나온 출구만 열어 둔다.
+        combatScene.PrepareDoorsFor(flow.Stage());
+        LoadStage();
+        return;
     }
+    const auto view = combatScene.CurrentPlayerView();
+    const auto inventory = combatScene.Inventory();
+    const int health = combatScene.PlayerHealth();
+    LoadStage(true);
+    combatScene.CarryPlayer(health, inventory, view);
+    combatScene.PlaceStagePistols();
 }
 
 void GameScene::Reset()
