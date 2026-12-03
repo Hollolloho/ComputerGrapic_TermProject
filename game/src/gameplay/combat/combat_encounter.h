@@ -42,6 +42,8 @@ public:
     // 치트: 켜면 플레이어가 피해를 받지 않고, 탄을 쓰지 않으며, 들고 있는 총도 부서지지 않는다.
     void SetCheat(bool enabled) { cheat = enabled; }
     std::vector<DroneShot> TakeDroneShots() { return std::exchange(droneShots, {}); }
+    // 보스가 발사한 순간. 드론 기록과 같은 모양(발사 위치·방향)으로 프레임마다 가져가고 비운다.
+    std::vector<DroneShot> TakeBossShots() { return std::exchange(bossShots, {}); }
     void RecoverAfterClear();
     void CarryPlayer(int previousHealth, const WeaponInventory& previousInventory);
     void PlacePistol(const glm::vec3& position);
@@ -72,6 +74,7 @@ protected:
     std::vector<Flight> playerFlights, enemyFlights;
     std::vector<CrystalShard> impactShards;
     std::vector<DroneShot> droneShots;
+    std::vector<DroneShot> bossShots;
     EncounterResult result{EncounterResult::Running};
     int health{100};
     int enemyShots{};

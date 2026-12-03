@@ -311,6 +311,10 @@ void CoreEncounter::UpdateMagnetic(float dt, const glm::vec3& eye)
             {
                 phase = MagneticPhase::Pulse;
                 pulseChecked = false;
+                // 자기장 파동이 퍼지기 시작한 순간, 코어 바닥 중심에서 플레이어 쪽(수평)을 향한 연출을 요청한다.
+                glm::vec3 toward = eye - combat_map_asset::corePosition;
+                toward.y = 0;
+                bossShots.push_back({combat_map_asset::corePosition, toward});
             }
             else if (phase == MagneticPhase::Pulse) phase = MagneticPhase::Recovery;
             else phase = MagneticPhase::Warning;

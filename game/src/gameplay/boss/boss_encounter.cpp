@@ -44,6 +44,7 @@ void BossEncounter::Shoot(const glm::vec3& eye)
         {
             enemyFlights.push_back({shot, 0});
             ++enemyShots;
+            bossShots.push_back({muzzle, shot.velocity});
         }
     }
 }

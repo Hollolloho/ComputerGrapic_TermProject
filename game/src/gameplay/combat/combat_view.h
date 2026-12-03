@@ -5,6 +5,7 @@
 #include "gameplay/boss/midboss_view.h"
 #include "gameplay/core/core_view.h"
 #include "gameplay/effects/death_view.h"
+#include "gameplay/effects/boss_fire_effect.h"
 #include "gameplay/effects/enemy_shot_effect.h"
 #include "gameplay/effects/turret_fire_effect.h"
 #include "gameplay/rendering/mesh_renderer.h"
@@ -70,6 +71,7 @@ public:
     glm::vec3 MuzzleWorld(const PlayerView& player) const;
     void OnShot(const glm::vec3& muzzle, const glm::vec3& direction);
     void OnDroneShot(const glm::vec3& muzzle, const glm::vec3& direction);
+    void OnBossFire(const glm::vec3& muzzle, const glm::vec3& direction);
     void Draw(int width, int height, const CombatViewState& state,
               const CampaignEnvironment* environment, const Camera* playerCamera,
               bool showPlayer, float weaponRaise) const;
@@ -94,6 +96,7 @@ private:
 
     DeathView deathView;
     EnemyShotEffect enemyShotEffect;
+    BossFireEffect bossFire;
     WeaponView weapon;
     BulletView bulletView;
     MeshRenderer terminalRenderer;

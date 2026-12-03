@@ -86,6 +86,11 @@
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\enemy_shot.frag" TargetPath="shaders\enemy_shot.frag" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\turret_fire_effect.vert" TargetPath="shaders\turret_fire_effect.vert" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\turret_fire_effect.frag" TargetPath="shaders\turret_fire_effect.frag" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\boss_fire_effect.vert" TargetPath="shaders\boss_fire_effect.vert" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\boss_fire_effect.frag" TargetPath="shaders\boss_fire_effect.frag" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\effects\boss_fire\kenney_twirl_02.png" TargetPath="asset\effects\boss_fire\kenney_twirl_02.png" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\effects\boss_fire\kenney_magic_02.png" TargetPath="asset\effects\boss_fire\kenney_magic_02.png" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\effects\boss_fire\spark_radial_spritesheet_13rice.png" TargetPath="asset\effects\boss_fire\spark_radial_spritesheet_13rice.png" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\drone.frag" TargetPath="shaders\drone.frag" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\drone.vert" TargetPath="shaders\drone.vert" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\mesh.frag" TargetPath="shaders\mesh.frag" />

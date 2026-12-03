@@ -13,6 +13,7 @@ void CombatEncounter::ResetCombat()
     enemyFlights.clear();
     impactShards.clear();
     droneShots.clear();
+    bossShots.clear();
     fadingTrails.clear();
     trailMotes.clear();
     result = EncounterResult::Running;

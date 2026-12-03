@@ -99,6 +99,9 @@ void CombatScene::UpdateVisualEffects(double realDeltaTime, double gameDeltaTime
     // 이번 프레임에 드론이 쏜 탄마다 총구 에너지 고리를 하나씩 만든다. 가져간 기록은 비워진다.
     for (const auto& shot : activeBattle->TakeDroneShots())
         combatView.OnDroneShot(shot.origin, shot.direction);
+    // 보스가 공격한 순간마다(코어 자기장 파동 등) 청자색 전자기장 연출을 하나씩 만든다.
+    for (const auto& shot : activeBattle->TakeBossShots())
+        combatView.OnBossFire(shot.origin, shot.direction);
     feedback.Update(static_cast<float>(gameDeltaTime));
     const auto forward = PlayerForward();
     const auto right = glm::normalize(glm::cross(forward, CurrentPlayerView().up));

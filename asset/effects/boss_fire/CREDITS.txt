@@ -1,0 +1,15 @@
+Boss fire effect textures (asset/effects/boss_fire)
+
+spark_radial_spritesheet_13rice.png
+  "Radial lightning effect" by 13rice
+  https://opengameart.org/content/radial-lightning-effect
+  License: CC0 (attribution appreciated: "13rice from OpenGameArt")
+  1024x512 sheet, 4 columns x 2 rows of 256x256 frames.
+  Frames 1-6 are used; frame 0 (top-left) and frame 7 (bottom-right) are empty.
+
+kenney_twirl_02.png  (original name: PNG/twirl_02.png)
+kenney_magic_02.png  (original name: PNG/magic_02.png)
+  "Particle Pack" by Kenney Vleugels (www.kenney.nl)
+  https://kenney.nl/assets/particle-pack
+  License: CC0 1.0 (http://creativecommons.org/publicdomain/zero/1.0/)
+  Copied unchanged from the pack archive already used for the player muzzle smoke.

@@ -54,7 +54,7 @@ bool CombatView::Init(const std::filesystem::path& projectDirectory)
         !midbossView.Init(projectDirectory) ||
         !coreView.Init(projectDirectory) || !singleModel.Init(projectDirectory, combat::TurretType::SingleC) ||
         !twinModel.Init(projectDirectory, combat::TurretType::Twin, &TwinFire) ||
-        !twinFire.Init(projectDirectory, TwinFire))
+        !twinFire.Init(projectDirectory, TwinFire) || !bossFire.Init(projectDirectory, BossEmGround))
     {
         Clear();
         return false;
@@ -89,6 +89,7 @@ void CombatView::Reset()
     weapon.Reset();
     drone.Reset();
     enemyShotEffect.Reset();
+    bossFire.Reset();
 }
 
 void CombatView::Update(double realDeltaTime, double gameDeltaTime, float strafeAmount, bool rotateRotor)
@@ -99,6 +100,7 @@ void CombatView::Update(double realDeltaTime, double gameDeltaTime, float strafe
     }
     weapon.Update(realDeltaTime, gameDeltaTime, strafeAmount);
     enemyShotEffect.Update(static_cast<float>(gameDeltaTime));
+    bossFire.Update(static_cast<float>(gameDeltaTime));
 }
 
 glm::vec3 CombatView::MuzzleWorld(const PlayerView& player) const
@@ -114,6 +116,11 @@ void CombatView::OnShot(const glm::vec3& muzzle, const glm::vec3& direction)
 void CombatView::OnDroneShot(const glm::vec3& muzzle, const glm::vec3& direction)
 {
     enemyShotEffect.OnDroneShot(muzzle, direction);
+}
+
+void CombatView::OnBossFire(const glm::vec3& muzzle, const glm::vec3& direction)
+{
+    bossFire.OnFire(muzzle, direction);
 }
 
 void CombatView::DrawEnemies(const glm::mat4& viewProjection, const CombatViewState& state) const
@@ -479,6 +486,7 @@ void CombatView::Draw(int width, int height, const CombatViewState& state,
     enemyShotEffect.Draw(scene);
     if (state.stage == CampaignStage::Interlock && !deathStarted)
         midbossView.DrawBeam(scene, eye, midboss);
+    bossFire.Draw(scene);
     bulletView.DrawTrails(projection, view, eye, state.battle);
     DrawTurretFire(projection, view, state);
     if (!deathStarted)
@@ -574,6 +582,7 @@ void CombatView::Clear()
     ClearDrawMeshes(terminalMeshes);
     deathView.Clear();
     enemyShotEffect.Clear();
+    bossFire.Clear();
     drone.Clear();
     terminalRenderer.Clear();
     weapon.Clear();
