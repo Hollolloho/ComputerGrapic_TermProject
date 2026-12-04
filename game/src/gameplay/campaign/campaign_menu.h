@@ -28,6 +28,9 @@ private:
     GLuint titleWordmark{};
     GLuint titleProgram{};
     GLuint titleVao{};
+    GLint titleClipTransformLocation{-1};
+    GLint titleIntroTimeLocation{-1};
+    GLint titleAspectLocation{-1};
     float titleIntroTime{};
     int pressedTitleButton{-1};
     float titlePressRemaining{};

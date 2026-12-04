@@ -51,6 +51,10 @@ bool CampaignMenu::Init(const std::filesystem::path& projectDirectory)
     glUseProgram(titleProgram);
     glUniform1i(glGetUniformLocation(titleProgram, "wordmarkMask"), 0);
     glUseProgram(0);
+    // 타이틀 화면은 매 프레임 그리므로 uniform 위치를 처음 한 번만 찾는다.
+    titleClipTransformLocation = glGetUniformLocation(titleProgram, "clipTransform");
+    titleIntroTimeLocation = glGetUniformLocation(titleProgram, "introTime");
+    titleAspectLocation = glGetUniformLocation(titleProgram, "displayAspect");
     glGenVertexArrays(1, &titleVao);
     return titleVao != 0;
 }
@@ -79,9 +83,9 @@ void CampaignMenu::DrawTitle(const UiPage& page, int width, int height) const
     glDisable(GL_DEPTH_TEST);
     glDepthMask(GL_FALSE);
     glUseProgram(titleProgram);
-    glUniformMatrix4fv(glGetUniformLocation(titleProgram, "clipTransform"), 1, GL_FALSE, glm::value_ptr(transform));
-    glUniform1f(glGetUniformLocation(titleProgram, "introTime"), titleIntroTime);
-    glUniform1f(glGetUniformLocation(titleProgram, "displayAspect"), static_cast<float>(width) / height);
+    glUniformMatrix4fv(titleClipTransformLocation, 1, GL_FALSE, glm::value_ptr(transform));
+    glUniform1f(titleIntroTimeLocation, titleIntroTime);
+    glUniform1f(titleAspectLocation, static_cast<float>(width) / height);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, titleWordmark);
     glBindVertexArray(titleVao);

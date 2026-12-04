@@ -211,9 +211,13 @@ void CoreEncounter::UpdatePlayerBullets(float dt)
 
 void CoreEncounter::UpdateEnemyBullets(float dt, const glm::vec3& eye, const glm::vec3& forward)
 {
+    // 적탄은 적을 맞혀도 아무것도 바꾸지 않으므로 충돌 대상 목록은 한 번만 만들고 탄마다 복사해 쓴다.
+    const auto guardTargets = enemyFlights.empty() ? std::vector<Collider>{} : Targets();
+    std::vector<Collider> targets;
+    targets.reserve(guardTargets.size() + 2);
     for (auto& flight : enemyFlights)
     {
-        auto targets = Targets();
+        targets.assign(guardTargets.begin(), guardTargets.end());
         // 발사한 수호기의 몸·무기는 자기 탄환의 충돌 대상에서 뺀다.
         const auto guard = flight.bullet.sourceWeaponId - GuardShotBase;
         for (auto& target : targets)

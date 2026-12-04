@@ -38,6 +38,20 @@ namespace
 		}
 		return shader;
 	}
+
+	// 드라이버는 셰이더를 처음 그릴 때 기계어로 바꾸므로 그 순간 프레임이 끊긴다(포탑 첫 발사, 첫 자기장 파동 등).
+	// 불러올 때 점 하나 크기의 빈 삼각형을 한 번 그려 그 시간을 로딩 중으로 옮긴다. 화면에는 아무것도 남지 않는다.
+	void WarmUpProgram(GLuint program)
+	{
+		GLuint vao = 0;
+		glGenVertexArrays(1, &vao);
+		glBindVertexArray(vao);
+		glUseProgram(program);
+		glDrawArrays(GL_TRIANGLES, 0, 3);
+		glUseProgram(0);
+		glBindVertexArray(0);
+		glDeleteVertexArrays(1, &vao);
+	}
 }
 
 GLuint LoadShaderProgram(const std::filesystem::path& vertexPath,
@@ -80,5 +94,6 @@ GLuint LoadShaderProgram(const std::filesystem::path& vertexPath,
 		glDeleteProgram(program);
 		return 0;
 	}
+	WarmUpProgram(program);
 	return program;
 }

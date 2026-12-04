@@ -375,6 +375,9 @@ bool KoreanUi::Init(const std::filesystem::path& shaderDirectory)
     glUseProgram(program);
     glUniform1i(glGetUniformLocation(program, "ui"), 0);
     glUseProgram(0);
+    // 매 프레임 그릴 때 쓰는 uniform 위치는 처음 한 번만 찾는다.
+    clipTransformLocation = glGetUniformLocation(program, "clipTransform");
+    opacityLocation = glGetUniformLocation(program, "opacity");
     glGenVertexArrays(1, &vao);
     glGenTextures(1, &texture);
     glBindTexture(GL_TEXTURE_2D, texture);
@@ -526,14 +529,22 @@ bool KoreanUi::Rasterize(const UiPage& page, int width, int height, int hover, U
             pixel = rgb != 0 ? (rgb | 0xff000000u) : shade;
         }
     }
-    GLint oldRowLength{};
-    glGetIntegerv(GL_UNPACK_ROW_LENGTH, &oldRowLength);
-    glPixelStorei(GL_UNPACK_ROW_LENGTH, canvasWidth);
+    // 일부 영역만 다시 그렸으면 그 줄들을 빈틈없이 모아 올린다.
+    // GL_UNPACK_ROW_LENGTH로 큰 캔버스에서 바로 올리면 드라이버가 느린 경로를 타 한 번에 6ms쯤 멈춘다(180Hz 한 프레임).
+    const void* upload = pixels;
+    if (rasterWidth != canvasWidth)
+    {
+        uploadRows.resize(static_cast<std::size_t>(rasterWidth) * rasterHeight);
+        for (int y = 0; y < rasterHeight; ++y)
+            std::copy_n(static_cast<const std::uint32_t*>(pixels) + y * canvasWidth, rasterWidth,
+                        uploadRows.data() + static_cast<std::size_t>(y) * rasterWidth);
+        upload = uploadRows.data();
+    }
     glBindTexture(GL_TEXTURE_2D, texture);
     if (textureWidth == width && textureHeight == height)
     {
         glTexSubImage2D(GL_TEXTURE_2D, 0, region.left, region.top, rasterWidth, rasterHeight,
-                        GL_BGRA, GL_UNSIGNED_BYTE, pixels);
+                        GL_BGRA, GL_UNSIGNED_BYTE, upload);
     }
     else
     {
@@ -542,7 +553,6 @@ bool KoreanUi::Rasterize(const UiPage& page, int width, int height, int hover, U
         textureHeight = height;
     }
     glBindTexture(GL_TEXTURE_2D, 0);
-    glPixelStorei(GL_UNPACK_ROW_LENGTH, oldRowLength);
     RestoreDC(dc, savedDc);
     return true;
 }
@@ -655,9 +665,8 @@ void KoreanUi::DrawWorld(const std::wstring& title, const std::wstring& body, co
 void KoreanUi::DrawTexture(const glm::mat4& transform, float opacity) const
 {
     glUseProgram(program);
-    glUniformMatrix4fv(glGetUniformLocation(program, "clipTransform"), 1, GL_FALSE,
-                       glm::value_ptr(transform));
-    glUniform1f(glGetUniformLocation(program, "opacity"), opacity);
+    glUniformMatrix4fv(clipTransformLocation, 1, GL_FALSE, glm::value_ptr(transform));
+    glUniform1f(opacityLocation, opacity);
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, texture);
     glBindVertexArray(vao);
@@ -698,6 +707,7 @@ void KoreanUi::Clear()
         glDeleteVertexArrays(1, &vao);
     }
     program = texture = vao = 0;
+    clipTransformLocation = opacityLocation = -1;
     cacheKey.clear();
     cachedTimeStatus.clear();
     cachedPage = {};

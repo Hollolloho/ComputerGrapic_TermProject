@@ -1,5 +1,6 @@
 #pragma once
 #include <GL/glew.h>
+#include <cstdint>
 #include <filesystem>
 #include <string>
 #include <glm/glm.hpp>
@@ -74,6 +75,8 @@ private:
     GLuint program{};
     GLuint texture{};
     GLuint vao{};
+    GLint clipTransformLocation{-1};
+    GLint opacityLocation{-1};
     std::wstring cacheKey;
     std::wstring cachedTimeStatus;
     UiPage cachedPage;
@@ -84,5 +87,6 @@ private:
     void* canvasPixels{};
     int canvasWidth{}, canvasHeight{};
     std::vector<std::pair<std::wstring, void*>> fonts;
+    std::vector<std::uint32_t> uploadRows; // 부분 갱신을 올릴 때 다시 쓰는 버퍼
 };
 } // namespace aegis

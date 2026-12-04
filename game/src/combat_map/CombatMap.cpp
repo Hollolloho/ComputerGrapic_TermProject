@@ -4,6 +4,7 @@
 #include "loader/model_loader.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <iostream>
 #include <limits>
@@ -152,8 +153,43 @@ bool CombatMap::Init(const std::filesystem::path& runtimeRoot)
 		const auto& name = model.meshes[i].name;
 		if (name.starts_with("01_"))
 			entryMeshes.push_back(i);
+		// UploadMeshes는 모델 메시 순서 그대로 올리므로 같은 번호의 경계 상자를 둔다.
+		MeshBounds bounds{ model.meshes[i].vertices.front().position, model.meshes[i].vertices.front().position };
+		for (const auto& vertex : model.meshes[i].vertices)
+		{
+			bounds.low = glm::min(bounds.low, vertex.position);
+			bounds.high = glm::max(bounds.high, vertex.position);
+		}
+		meshBounds.push_back(bounds);
 	}
 	return true;
+}
+
+namespace
+{
+	// 시야 절두체의 여섯 평면(ax + by + cz + d >= 0이 안쪽). 행렬의 행을 더하고 빼서 얻는다.
+	std::array<glm::vec4, 6> FrustumPlanes(const glm::mat4& scene)
+	{
+		const glm::vec4 row0(scene[0][0], scene[1][0], scene[2][0], scene[3][0]);
+		const glm::vec4 row1(scene[0][1], scene[1][1], scene[2][1], scene[3][1]);
+		const glm::vec4 row2(scene[0][2], scene[1][2], scene[2][2], scene[3][2]);
+		const glm::vec4 row3(scene[0][3], scene[1][3], scene[2][3], scene[3][3]);
+		return { row3 + row0, row3 - row0, row3 + row1, row3 - row1, row3 + row2, row3 - row2 };
+	}
+
+	// 상자가 어느 한 평면의 완전히 바깥이면 화면에 보이지 않는다. 애매하면 그린다.
+	bool BoxVisible(const std::array<glm::vec4, 6>& planes, const glm::vec3& low, const glm::vec3& high)
+	{
+		for (const auto& plane : planes)
+		{
+			const glm::vec3 farthest(plane.x >= 0.f ? high.x : low.x,
+				plane.y >= 0.f ? high.y : low.y,
+				plane.z >= 0.f ? high.z : low.z);
+			if (plane.x * farthest.x + plane.y * farthest.y + plane.z * farthest.z + plane.w < 0.f)
+				return false;
+		}
+		return true;
+	}
 }
 
 void CombatMap::Draw(const glm::mat4& scene, const glm::vec3& eye, bool entryOnly, GLuint entranceTexture) const
@@ -172,8 +208,14 @@ void CombatMap::Draw(const glm::mat4& scene, const glm::vec3& eye, bool entryOnl
 	glUniform3fv(eyeLocation, 1, glm::value_ptr(eye));
 	// 첫 복도 문틀 위 청회색 등.
 	glUniform3f(doorLightPosLocation, 0.f, 3.11f, -17.73f);
-	const auto draw = [&](const RenderMesh& mesh)
+	// 맵 전체(메시 800여 개)를 매 프레임 그리지 않고 시야 밖 메시는 건너뛴다. 보이는 결과는 같다.
+	const auto planes = FrustumPlanes(scene);
+	const auto draw = [&](std::size_t index)
 	{
+		const auto& bounds = meshBounds[index];
+		if (!BoxVisible(planes, bounds.low, bounds.high))
+			return;
+		const auto& mesh = meshes[index];
 		glUniform3fv(colorLocation, 1, glm::value_ptr(mesh.color));
 		glUniform3fv(emissionLocation, 1, glm::value_ptr(mesh.emission));
 		glUniform3fv(specularLocation, 1, glm::value_ptr(mesh.specular));
@@ -184,12 +226,12 @@ void CombatMap::Draw(const glm::mat4& scene, const glm::vec3& eye, bool entryOnl
 	if (entryOnly && !entryMeshes.empty())
 	{
 		for (const auto i : entryMeshes)
-			draw(meshes[i]);
+			draw(i);
 	}
 	else
 	{
-		for (const auto& mesh : meshes)
-			draw(mesh);
+		for (std::size_t i = 0; i < meshes.size(); ++i)
+			draw(i);
 	}
 	if (renderFacade)
 		glBindTexture(GL_TEXTURE_2D, 0);
@@ -199,6 +241,7 @@ void CombatMap::Draw(const glm::mat4& scene, const glm::vec3& eye, bool entryOnl
 void CombatMap::Clear()
 {
 	entryMeshes.clear();
+	meshBounds.clear();
 	ClearMeshes(meshes);
 
 	if (shaderProgram)
