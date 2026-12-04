@@ -8,6 +8,7 @@ uniform vec3 color;
 uniform int effect;
 uniform vec2 effectFade;
 uniform int bulletStyle;
+uniform vec3 hotColor; // effect 3(포탑 예광탄)의 뜨거운 심 색
 out vec4 fragColor;
 
 float segmentDistance(vec2 p, vec2 start, vec2 end)
@@ -38,7 +39,7 @@ float crackLine(float distanceToCrack, float width, float pixel)
 
 void main()
 {
-    if (effect != 0)
+    if (effect == 1 || effect == 2)
     {
         vec2 point = effectUv * 2.0 - 1.0;
         float edge = effect == 1 ? abs(point.x) : length(point);
@@ -54,6 +55,17 @@ void main()
         else if (bulletStyle == 2)
             light = mix(vec3(1.0, 0.46, 0.08), vec3(1.0, 0.91, 0.43), core);
         fragColor = vec4(light, mix(0.38 * glow, 0.90, core) * fade * nearFade);
+        return;
+    }
+
+    if (effect == 3)
+    {
+        // 포탑 예광탄: 스스로 빛나는 금빛 몸통. 정면을 향한 면과 앞쪽 끝일수록 흰 심처럼 달아오른다.
+        vec3 n = normalize(viewNormal);
+        float facing = clamp(dot(n, normalize(-viewPosition)), 0.0, 1.0);
+        float nose = smoothstep(-0.4, 2.4, crystalPosition.z);
+        vec3 lit = mix(color, hotColor, clamp(facing * facing * 0.8 + nose * 0.5, 0.0, 1.0));
+        fragColor = vec4(lit, 1.0);
         return;
     }
 

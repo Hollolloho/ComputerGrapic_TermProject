@@ -52,7 +52,7 @@ bool CombatView::Init(const std::filesystem::path& projectDirectory)
         !weapon.Init(projectDirectory) || !bulletView.Init(projectDirectory) || !terminalRenderer.Init(shaderDirectory) ||
         !drone.Init(projectDirectory) || !InitTerminal(projectDirectory) || !bossView.Init(projectDirectory) ||
         !midbossView.Init(projectDirectory) ||
-        !coreView.Init(projectDirectory) || !singleModel.Init(projectDirectory, combat::TurretType::SingleC) ||
+        !coreView.Init(projectDirectory) || !singleModel.Init(projectDirectory, combat::TurretType::SingleC, &TwinFire) ||
         !twinModel.Init(projectDirectory, combat::TurretType::Twin, &TwinFire) ||
         !twinFire.Init(projectDirectory, TwinFire) || !bossFire.Init(projectDirectory, BossEmGround))
     {
@@ -344,8 +344,10 @@ void CombatView::DrawBullets(const glm::mat4& projection, const glm::mat4& view,
     for (const auto& flight : battle.EnemyFlights())
     {
         const bool turretShot = flight.bulletStyle == combat::BulletStyle::Turret;
-        bulletView.Draw(projection, view, flight.bullet, turretShot ? TwinFire.bulletColor : enemyColor,
-                        turretShot ? TwinFire.bulletRadius : 0.04f);
+        if (turretShot)
+            bulletView.DrawTracer(projection, view, flight.bullet, TwinFire);
+        else
+            bulletView.Draw(projection, view, flight.bullet, enemyColor, 0.04f);
     }
     for (const auto& shard : battle.ImpactShards())
     {
@@ -362,8 +364,7 @@ void CombatView::DrawTurretFire(const glm::mat4& projection, const glm::mat4& vi
     {
         for (const auto& turret : turrets)
         {
-            if (turret.Type() == combat::TurretType::Twin)
-                twinFire.Draw(projection, view, turret);
+            twinFire.Draw(projection, view, turret);
         }
     };
     if (state.core)

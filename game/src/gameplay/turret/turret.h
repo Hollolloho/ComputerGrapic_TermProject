@@ -19,6 +19,9 @@ public:
     void Clear();
 
 private:
+    // 빨간 센서 발광 배율. 경고 진행에 따라 밝아지며 깜빡이고, 쏜 순간 번쩍인다.
+    float SensorGlow(const combat::FixedTurret& turret) const;
+
     struct TurretMesh
     {
         DrawMesh mesh;

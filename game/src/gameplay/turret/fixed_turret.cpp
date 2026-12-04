@@ -1,6 +1,7 @@
 // 제자리 포탑의 조준 경고와 사격 간격을 세계 시간으로 갱신한다.
 #include "fixed_turret.h"
 #include "main/GameMath.h"
+#include <glm/gtc/constants.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <algorithm>
 #include <cmath>
@@ -12,7 +13,6 @@ namespace
 const float pivotHeight = 1.62f;
 const float barrelReach = 1.115f;
 const float twinBarrelOffset = 0.57f;
-const float TwinShotInterval = 0.15f;
 
 Collider TurnedBox(ObjectId id, HitKind kind, const glm::mat4& transform,
                    const glm::vec3& low, const glm::vec3& high, bool enabled)
@@ -24,7 +24,86 @@ Collider TurnedBox(ObjectId id, HitKind kind, const glm::mat4& transform,
                         glm::abs(forward) * halfSize.z;
     return {id, kind, center - extent, center + extent, enabled, halfSize, right, up};
 }
+
+// HeadTransform·BarrelTransform과 같은 규칙: 좌우는 atan2(x, z), 상하는 asin(y).
+glm::vec3 AimDirection(float yaw, float pitch)
+{
+    return {std::cos(pitch) * std::sin(yaw), std::sin(pitch), std::cos(pitch) * std::cos(yaw)};
+}
+
+// 임계 감쇠 스프링으로 current를 target에 다가가게 한다(처음 빠르고, 넘치지 않고 멈춤).
+// velocity는 프레임 사이에 유지되는 회전 속도이고, 한 프레임 회전은 maxSpeed * dt를 넘지 않는다.
+float DampAngle(float current, float target, float& velocity, float turnTime, float maxSpeed, float dt)
+{
+    const float omega = 2.f / std::max(turnTime, 1e-4f);
+    const float x = omega * dt;
+    const float decay = 1.f / (1.f + x + .48f * x * x + .235f * x * x * x);
+    const float error = current - target;
+    const float temp = (velocity + omega * error) * dt;
+    velocity = (velocity - omega * temp) * decay;
+    float next = target + (error + temp) * decay;
+    // 목표를 넘어가면 목표에서 멈춘다.
+    if ((target - current > 0.f) == (next > target))
+    {
+        next = target;
+        velocity = 0.f;
+    }
+    const float step = std::clamp(next - current, -maxSpeed * dt, maxSpeed * dt);
+    velocity = std::clamp(velocity, -maxSpeed, maxSpeed);
+    return current + step;
+}
+
+// 남은 각도가 lock 안이면 목표에 딱 맞추고 멈춰 떨림을 없앤다.
+float LockAngle(float current, float target, float& velocity, float lock)
+{
+    if (std::abs(target - current) > lock)
+        return current;
+    velocity = 0.f;
+    return target;
+}
+
+// 좌우 각도 차이를 -π~π로 감아 짧은 쪽으로 돌게 한다.
+float WrapAngle(float angle)
+{
+    return std::remainder(angle, 2.f * glm::pi<float>());
+}
 } // namespace
+
+glm::vec3 FixedTurret::Pivot() const
+{
+    return position + glm::vec3(0, pivotHeight, 0);
+}
+
+void FixedTurret::TurnToward(const glm::vec3& target, float gameDeltaTime)
+{
+    const auto delta = target - Pivot();
+    if (glm::dot(delta, delta) < 1e-8f)
+        return;
+    const auto toward = glm::normalize(delta);
+    const float targetYaw = std::atan2(toward.x, toward.z);
+    const float targetPitch = std::clamp(std::asin(std::clamp(toward.y, -1.f, 1.f)),
+                                         glm::radians(TurretAim.pitchMin), glm::radians(TurretAim.pitchMax));
+    // 좌우는 목표를 현재 각도 기준 ±π 안으로 옮겨 짧은 쪽으로 돈다.
+    const float nearYaw = yaw + WrapAngle(targetYaw - yaw);
+    const float lock = glm::radians(TurretAim.lockAngle);
+    float nextYaw = DampAngle(yaw, nearYaw, yawVelocity, TurretAim.turnTime, glm::radians(TurretAim.yawSpeed),
+                              gameDeltaTime);
+    nextYaw = LockAngle(nextYaw, nearYaw, yawVelocity, lock);
+    float nextPitch = DampAngle(pitch, targetPitch, pitchVelocity, TurretAim.turnTime,
+                                glm::radians(TurretAim.pitchSpeed), gameDeltaTime);
+    pitch = LockAngle(nextPitch, targetPitch, pitchVelocity, lock);
+    yaw = WrapAngle(nextYaw);
+    direction = AimDirection(yaw, pitch);
+}
+
+bool FixedTurret::AimedAt(const glm::vec3& target) const
+{
+    const auto delta = target - Pivot();
+    if (glm::dot(delta, delta) < 1e-8f)
+        return true;
+    const float cosine = glm::dot(direction, glm::normalize(delta));
+    return cosine >= std::cos(glm::radians(TurretAim.fireTolerance));
+}
 
 bool FixedTurret::SetPosition(const glm::vec3& point)
 {
@@ -51,11 +130,15 @@ void FixedTurret::Reset()
 {
     timer = firstAimDelay;
     phase = timer > 0 ? TurretPhase::Cooldown : TurretPhase::Idle;
-    direction = RotateY({0, 0, 1}, spawnRotY);
+    // 생성·재시작할 때는 배치 방향을 바로 잡아 엉뚱한 쪽에서 돌아오지 않게 한다.
+    yaw = WrapAngle(spawnRotY);
+    pitch = 0;
+    yawVelocity = pitchVelocity = 0;
+    direction = AimDirection(yaw, pitch);
     firingBarrel = 0;
     shotAge.fill(1e3f);
     destroyedArmed = false;
-    aimPoint = position + glm::vec3(0, pivotHeight, 0) + direction * 5.0f;
+    aimPoint = Pivot() + direction * 5.0f;
 }
 
 void FixedTurret::Disarm()
@@ -152,17 +235,9 @@ bool FixedTurret::Update(float gameDeltaTime, const glm::vec3& eye, const std::v
     {
         return false;
     }
-    if (phase == TurretPhase::Cooldown)
-    {
-        timer -= gameDeltaTime;
-        if (timer <= 0)
-        {
-            phase = TurretPhase::Idle;
-        }
-        return false;
-    }
     if (phase == TurretPhase::Firing)
     {
+        TurnToward(aimPoint, gameDeltaTime);
         timer -= gameDeltaTime;
         if (timer > 0)
             return false;
@@ -170,12 +245,24 @@ bool FixedTurret::Update(float gameDeltaTime, const glm::vec3& eye, const std::v
         // 첫 탄의 조준점을 유지한 채 오른쪽 포신에서 이어 쏜다.
         firingBarrel = 1;
         phase = TurretPhase::Cooldown;
-        timer = 1.8f;
+        timer = TurretAim.cooldownSeconds;
         return Fire(walls);
     }
-    const bool visible = glm::length(eye - position) < 18 &&
+    const bool visible = glm::length(eye - position) < TurretAim.detectRange &&
         (!IsBlocked(Muzzle(0), eye, walls) ||
          (type == TurretType::Twin && !IsBlocked(Muzzle(1), eye, walls)));
+    if (phase == TurretPhase::Cooldown)
+    {
+        // 식는 동안에도 보이는 플레이어를 따라 돌아 다음 조준을 준비한다.
+        if (visible)
+            TurnToward(eye, gameDeltaTime);
+        timer -= gameDeltaTime;
+        if (timer <= 0)
+        {
+            phase = TurretPhase::Idle;
+        }
+        return false;
+    }
     if (!visible)
     {
         phase = TurretPhase::Idle;
@@ -189,33 +276,38 @@ bool FixedTurret::Update(float gameDeltaTime, const glm::vec3& eye, const std::v
         {
             return false;
         }
-        direction = glm::normalize(delta);
+        // 조준점만 고정하고, 머리·포신은 경고 시간 동안 그쪽으로 돌아간다.
         aimPoint = eye;
         firingBarrel = 0;
         phase = TurretPhase::Warning;
-        timer = 1.2f;
+        timer = TurretAim.warningSeconds;
+        TurnToward(aimPoint, gameDeltaTime);
         return false;
     }
+    TurnToward(aimPoint, gameDeltaTime);
     timer -= gameDeltaTime;
-    if (timer > 0)
+    // 경고 시간이 끝나도 포신이 조준점을 향할 때까지는 쏘지 않는다.
+    if (timer > 0 || !AimedAt(aimPoint))
     {
         return false;
     }
     if (type == TurretType::Twin)
     {
         phase = TurretPhase::Firing;
-        timer = TwinShotInterval;
+        timer = TurretAim.twinShotInterval;
     }
     else
     {
         phase = TurretPhase::Cooldown;
-        timer = 1.8f;
+        timer = TurretAim.cooldownSeconds;
     }
     return Fire(walls);
 }
 
 bool FixedTurret::Fire(const std::vector<Collider>& walls)
 {
+    // 탄은 순간 목표 방향이 아니라 지금 포신이 향한 선 위, 고정 조준점과 같은 거리로 간다.
+    aimPoint = Pivot() + direction * glm::length(aimPoint - Pivot());
     if (IsBlocked(Muzzle(), aimPoint, walls))
         return false;
     shotAge[firingBarrel] = 0;

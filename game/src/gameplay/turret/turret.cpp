@@ -5,6 +5,7 @@
 #include "loader/Texture.h"
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 
@@ -71,7 +72,7 @@ bool Turret::Init(const std::filesystem::path& root, combat::TurretType type,
         draw.piece = base ? 0 : 1;
         if (draw.weapon)
         {
-            // Twin의 두 포신은 OBJ X축의 서로 다른 쪽에 있다. 게임 X축은 반대다.
+            // Twin?????ъ떊? OBJ X異뺤쓽 ?쒕줈 ?ㅻⅨ 履쎌뿉 ?덈떎. 寃뚯엫 X異뺤? 諛섎???
             draw.piece = type == combat::TurretType::Twin && source.vertices.front().position.x < 0 ? 3 : 2;
         }
     }
@@ -104,6 +105,31 @@ bool Turret::Init(const std::filesystem::path& root, combat::TurretType type,
     return !meshes.empty();
 }
 
+float Turret::SensorGlow(const combat::FixedTurret& turret) const
+{
+    const auto phase = turret.Phase();
+    if (!fire)
+        return phase == combat::TurretPhase::Warning || phase == combat::TurretPhase::Firing ? 1.f : 0.f;
+    float glow = 0.f;
+    if (phase == combat::TurretPhase::Warning)
+    {
+        // 議곗????쒖옉?섎㈃ ?대몼寃?耳쒖졇 ?먯젏 諛앹븘吏怨? ?앹쑝濡?媛덉닔濡?鍮좊Ⅴ寃?源쒕묀?몃떎.
+        const float progress = turret.WarningProgress();
+        const float elapsed = progress * combat::TurretAim.warningSeconds;
+        const float blink = .5f + .5f * std::cos(6.2831853f * fire->warningBlinkRate * elapsed * (1.f + progress));
+        glow = (fire->warningMin + (1.f - fire->warningMin) * progress) * (1.f - fire->warningBlinkDepth * blink);
+    }
+    else if (phase == combat::TurretPhase::Firing)
+    {
+        glow = 1.f;
+    }
+    // ???쒓컙 ?쇱꽌媛 踰덉찉?몃떎.
+    const float age = std::min(turret.ShotAge(0), turret.ShotAge(1));
+    if (age < fire->fireFlashTime)
+        glow += fire->fireFlashStrength * (1.f - age / fire->fireFlashTime);
+    return glow;
+}
+
 void Turret::Draw(const glm::mat4& viewProjection, const glm::vec3& eye,
                   const combat::FixedTurret& turret, float debrisAge) const
 {
@@ -111,7 +137,7 @@ void Turret::Draw(const glm::mat4& viewProjection, const glm::vec3& eye,
     {
         return;
     }
-    // 배포 OBJ는 Z 상향, +Y 정면이다. (-x, z, y)로 회전해 게임 축에 맞춘다.
+    // 諛고룷 OBJ??Z ?곹뼢, +Y ?뺣㈃?대떎. (-x, z, y)濡??뚯쟾??寃뚯엫 異뺤뿉 留욎텣??
     const auto turn = glm::rotate(glm::mat4(1), glm::radians(180.0f), glm::vec3(0, 1, 0));
     const auto axes = glm::rotate(turn, glm::radians(-90.0f), glm::vec3(1, 0, 0));
     const auto position = glm::translate(glm::mat4(1), turret.Position());
@@ -142,8 +168,7 @@ void Turret::Draw(const glm::mat4& viewProjection, const glm::vec3& eye,
     glUseProgram(program);
     glUniform3fv(eyeLocation, 1, glm::value_ptr(eye));
     glUniform1f(heatRadiusLocation, fire ? fire->heatRadius : 0.f);
-    glUniform1f(warningLocation, (turret.Phase() == combat::TurretPhase::Warning ||
-        turret.Phase() == combat::TurretPhase::Firing) ? 1.0f : 0.0f);
+    glUniform1f(warningLocation, SensorGlow(turret));
     for (std::size_t i = 0; i < textures.size(); ++i)
     {
         glActiveTexture(GL_TEXTURE0 + static_cast<GLenum>(i));
@@ -164,7 +189,7 @@ void Turret::Draw(const glm::mat4& viewProjection, const glm::vec3& eye,
         }
         else if (draw.weapon && fire)
         {
-            // 방금 쏜 포신만 뒤로 밀리고 끝이 달아오른다. piece 2·3이 포신 0·1이다.
+            // 諛⑷툑 ???ъ떊留??ㅻ줈 諛由ш퀬 ?앹씠 ?ъ븘?ㅻⅨ?? piece 2쨌3???ъ떊 0쨌1?대떎.
             const int index = draw.piece - 2;
             model = glm::translate(RecoiledBarrel(turret, index, *fire), glm::vec3(0, -1.62f, 0)) * axes;
             heat = fire->heatColor * fire->heatStrength * TurretHeat(*fire, turret.ShotAge(index));

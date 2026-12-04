@@ -1,5 +1,6 @@
 #include "bullet.h"
 #include "gameplay/combat/combat_encounter.h"
+#include "gameplay/effects/turret_fire_effect.h"
 #include "loader/Shader.h"
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
@@ -58,8 +59,9 @@ bool BulletView::Init(const std::filesystem::path& root)
     effectLocation = glGetUniformLocation(program, "effect");
     effectFadeLocation = glGetUniformLocation(program, "effectFade");
     bulletStyleLocation = glGetUniformLocation(program, "bulletStyle");
+    hotColorLocation = glGetUniformLocation(program, "hotColor");
     if (transformLocation < 0 || modelViewLocation < 0 || colorLocation < 0 ||
-        effectLocation < 0 || effectFadeLocation < 0 || bulletStyleLocation < 0 ||
+        effectLocation < 0 || effectFadeLocation < 0 || bulletStyleLocation < 0 || hotColorLocation < 0 ||
         !LoadCrystal(directory / "crystal_bullet.obj", body) ||
         !LoadCrystal(directory / "crystal_chip.obj", chip) || !InitEffectQuad(effectQuad))
     {
@@ -76,6 +78,19 @@ void BulletView::Draw(const glm::mat4& projection, const glm::mat4& view, const 
         return;
     const glm::mat4 model = glm::scale(FlightTransform(bullet.position, bullet.velocity), glm::vec3(radius));
     DrawModel(body, projection, view * model, color);
+}
+
+void BulletView::DrawTracer(const glm::mat4& projection, const glm::mat4& view, const combat::Bullet& bullet,
+                            const TurretFireSettings& settings) const
+{
+    if (!bullet.active || !program)
+        return;
+    // 가늘고 긴 예광탄: 모델을 폭·길이 배율로 늘리고, 빛나는 금빛(effect 3)으로 그린다.
+    const glm::vec3 scale(settings.bulletWidth, settings.bulletWidth, settings.bulletLength);
+    const glm::mat4 model = glm::scale(FlightTransform(bullet.position, bullet.velocity), scale);
+    glUseProgram(program);
+    glUniform3fv(hotColorLocation, 1, glm::value_ptr(settings.bulletHotColor));
+    DrawModel(body, projection, view * model, settings.bulletColor, 3);
 }
 
 void BulletView::DrawShard(const glm::mat4& projection, const glm::mat4& view, const combat::CrystalShard& shard,
@@ -107,22 +122,23 @@ void BulletView::DrawTrails(const glm::mat4& projection, const glm::mat4& view, 
         if (flight.bullet.active)
             DrawTrail(projection, view, eye, {flight.bullet.position, flight.bullet.velocity, flight.age, 0.f, flight.bulletStyle});
     }
-    // 포탑 탄은 빛나지 않는 실탄이라 궤적 빛과 잔광 입자를 그리지 않는다.
+    // 포탑 탄은 TwinFire.bulletTrail이 켜져 있을 때만 주황 궤적과 불티를 남긴다.
+    const bool turretTrails = TwinFire.bulletTrail;
     for (const auto& flight : encounter.EnemyFlights())
     {
-        if (flight.bullet.active && flight.bulletStyle != combat::BulletStyle::Turret)
+        if (flight.bullet.active && (turretTrails || flight.bulletStyle != combat::BulletStyle::Turret))
             DrawTrail(projection, view, eye, {flight.bullet.position, flight.bullet.velocity, flight.age, 0.f, flight.bulletStyle});
     }
     for (const auto& trail : encounter.FadingTrails())
     {
-        if (trail.bulletStyle != combat::BulletStyle::Turret)
+        if (turretTrails || trail.bulletStyle != combat::BulletStyle::Turret)
             DrawTrail(projection, view, eye, trail);
     }
 
     glUniform1i(effectLocation, 2);
     for (const auto& mote : encounter.TrailMotes())
     {
-        if (mote.bulletStyle == combat::BulletStyle::Turret)
+        if (!turretTrails && mote.bulletStyle == combat::BulletStyle::Turret)
             continue;
         const float fade = 1.f - mote.age / combat::TrailMoteLifetime;
         const float size = mote.bulletStyle == combat::BulletStyle::Turret ? 0.030f : 0.019f;
@@ -172,12 +188,12 @@ void BulletView::DrawEffect(const glm::mat4& projection, const glm::mat4& modelV
 }
 
 void BulletView::DrawModel(const std::vector<RenderMesh>& meshes, const glm::mat4& projection,
-                           const glm::mat4& modelView, const glm::vec3& color) const
+                           const glm::mat4& modelView, const glm::vec3& color, int effect) const
 {
     if (!program)
         return;
     glUseProgram(program);
-    glUniform1i(effectLocation, 0);
+    glUniform1i(effectLocation, effect);
     glUniformMatrix4fv(transformLocation, 1, GL_FALSE, glm::value_ptr(projection * modelView));
     glUniformMatrix4fv(modelViewLocation, 1, GL_FALSE, glm::value_ptr(modelView));
     glUniform3fv(colorLocation, 1, glm::value_ptr(color));

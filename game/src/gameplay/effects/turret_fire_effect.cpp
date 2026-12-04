@@ -93,10 +93,36 @@ void TurretFireEffect::Draw(const glm::mat4& projection, const glm::mat4& view,
     glDepthMask(GL_FALSE);
     Begin();
     glActiveTexture(GL_TEXTURE0);
-    for (int barrel = 0; barrel < 2; ++barrel)
+    const int barrels = turret.Type() == combat::TurretType::Twin ? 2 : 1;
+    // 경고 중에는 포신 가운데에서 고정 조준점까지 조준 레이저가 점점 짙어진다.
+    if (turret.Phase() == combat::TurretPhase::Warning && turret.HasBarrels())
+    {
+        const float progress = turret.WarningProgress();
+        const auto start = barrels == 2 ? (turret.Muzzle(0) + turret.Muzzle(1)) * .5f : turret.Muzzle(0);
+        const float alpha = settings.aimLineAlphaMin + (settings.aimLineAlphaMax - settings.aimLineAlphaMin) * progress;
+        const glm::vec3 toAim = turret.AimPoint() - start;
+        const float length = glm::length(toAim) - settings.aimLineStopShort;
+        if (length > 0.f)
+        {
+            const glm::vec3 end = start + toAim * (length / glm::length(toAim));
+            glUniform1i(proceduralLocation, 2);
+            DrawBeam(projection, glm::vec3(view * glm::vec4(start, 1)), glm::vec3(view * glm::vec4(end, 1)),
+                     settings.aimLineWidth, glm::vec4(settings.aimLineColor, alpha));
+        }
+    }
+    for (int barrel = 0; barrel < barrels; ++barrel)
     {
         const float age = turret.ShotAge(barrel);
         const auto muzzle = turret.Muzzle(barrel);
+
+        if (age < settings.glowLifetime)
+        {
+            // 쏜 순간 총구 둘레가 잠깐 환하게 번쩍인다.
+            const float life = 1.f - age / settings.glowLifetime;
+            glUniform1i(proceduralLocation, 1);
+            DrawSprite(projection, glm::vec3(view * glm::vec4(RecoiledMuzzle(turret, barrel, settings), 1)),
+                       glm::vec2(settings.glowSize), 0.f, glm::vec4(settings.glowColor, life));
+        }
 
         if (age < settings.flameLifetime)
         {
@@ -147,6 +173,23 @@ void TurretFireEffect::DrawSprite(const glm::mat4& projection, const glm::vec3& 
     const auto model = glm::translate(glm::mat4(1), center);
     const auto rotation = glm::rotate(model, angle, glm::vec3(0, 0, 1));
     const auto transform = projection * glm::scale(rotation, glm::vec3(size, 1));
+    glUniformMatrix4fv(transformLocation, 1, GL_FALSE, glm::value_ptr(transform));
+    glUniform4fv(colorLocation, 1, glm::value_ptr(color));
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+}
+
+void TurretFireEffect::DrawBeam(const glm::mat4& projection, const glm::vec3& start, const glm::vec3& end, float width,
+                                const glm::vec4& color) const
+{
+    // view 공간의 선분에 사각형을 놓고, 폭은 선분과 시선에 모두 수직으로 세워 늘 카메라를 향하게 한다.
+    const glm::vec3 along = end - start;
+    const glm::vec3 middle = (start + end) * .5f;
+    glm::vec3 side = glm::cross(along, middle);
+    if (glm::dot(side, side) < 1e-10f)
+        return;
+    side = glm::normalize(side) * width;
+    const glm::mat4 model(glm::vec4(along, 0), glm::vec4(side, 0), glm::vec4(0, 0, 1, 0), glm::vec4(middle, 1));
+    const auto transform = projection * model;
     glUniformMatrix4fv(transformLocation, 1, GL_FALSE, glm::value_ptr(transform));
     glUniform4fv(colorLocation, 1, glm::value_ptr(color));
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
