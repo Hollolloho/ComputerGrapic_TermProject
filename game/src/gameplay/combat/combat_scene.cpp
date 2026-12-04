@@ -102,11 +102,39 @@ void CombatScene::UpdateVisualEffects(double realDeltaTime, double gameDeltaTime
     // 보스가 공격한 순간마다(코어 자기장 파동 등) 청자색 전자기장 연출을 하나씩 만든다.
     for (const auto& shot : activeBattle->TakeBossShots())
         combatView.OnBossFire(shot.origin, shot.direction);
+    // 모든 레이저(포탑·드론 조준선, 중간 보스 빔)가 플레이어를 겨누는지로 화면 가장자리 붉은 경고를 갱신한다.
+    combatView.UpdateTargetWarning(gameDeltaTime, CollectLaserTargets(static_cast<float>(gameDeltaTime)));
     feedback.Update(static_cast<float>(gameDeltaTime));
     const auto forward = PlayerForward();
     const auto right = glm::normalize(glm::cross(forward, CurrentPlayerView().up));
     const auto origin = PlayerEye() + forward * 0.8f + right * 0.22f + glm::vec3(0, -0.14f, 0);
     feedback.Observe(PlayerHealth(), Inventory().Breaks(), origin, right, forward);
+}
+
+std::vector<LaserTarget> CombatScene::CollectLaserTargets(float gameDeltaTime) const
+{
+    // 화면에 그리는 조건(CombatView::DrawEnemies, DrawDroneAimLines, 중간 보스 빔)과 같은 대상만 모은다.
+    std::vector<LaserTarget> lasers;
+    const auto eye = PlayerEye();
+    if (IsCoreMode())
+    {
+        for (const auto& turret : core.Turrets())
+            lasers.push_back(TurretLaserTarget(turret, eye, gameDeltaTime));
+        for (const auto& drone : core.Drones())
+            lasers.push_back(DroneLaserTarget(drone, eye));
+        return lasers;
+    }
+    for (const auto& turret : encounter.Turrets())
+        lasers.push_back(TurretLaserTarget(turret, eye, gameDeltaTime));
+    if (IsBossMode())
+        return lasers;
+    if (encounter.IsDroneMode() && encounter.EnemyAlive())
+        lasers.push_back(DroneLaserTarget(encounter.DroneState(), eye));
+    for (const auto& drone : encounter.ExtraDrones())
+        lasers.push_back(DroneLaserTarget(drone, eye));
+    if (encounter.MidbossState().Alive())
+        lasers.push_back(MidbossLaserTarget(encounter.MidbossState(), eye));
+    return lasers;
 }
 
 void CombatScene::ObserveDestruction()

@@ -54,7 +54,8 @@ bool CombatView::Init(const std::filesystem::path& projectDirectory)
         !midbossView.Init(projectDirectory) ||
         !coreView.Init(projectDirectory) || !singleModel.Init(projectDirectory, combat::TurretType::SingleC, &TwinFire) ||
         !twinModel.Init(projectDirectory, combat::TurretType::Twin, &TwinFire) ||
-        !twinFire.Init(projectDirectory, TwinFire) || !bossFire.Init(projectDirectory, BossEmGround))
+        !twinFire.Init(projectDirectory, TwinFire) || !bossFire.Init(projectDirectory, BossEmGround) ||
+        !targetVignette.Init(projectDirectory))
     {
         Clear();
         return false;
@@ -90,6 +91,12 @@ void CombatView::Reset()
     drone.Reset();
     enemyShotEffect.Reset();
     bossFire.Reset();
+    targetVignette.Reset();
+}
+
+void CombatView::UpdateTargetWarning(double gameDeltaTime, std::span<const LaserTarget> lasers)
+{
+    targetVignette.Update(static_cast<float>(gameDeltaTime), lasers);
 }
 
 void CombatView::Update(double realDeltaTime, double gameDeltaTime, float strafeAmount, bool rotateRotor)
@@ -510,6 +517,9 @@ void CombatView::Draw(int width, int height, const CombatViewState& state,
     glClear(GL_COLOR_BUFFER_BIT);
     glDisable(GL_SCISSOR_TEST);
     DrawDamageFeedback(width, height, state.feedback.DamageStrength());
+    // 레이저가 플레이어를 겨누면 화면 가장자리가 연한 붉은색으로 물든다.
+    if (!deathStarted)
+        targetVignette.Draw(static_cast<float>(width) / height);
     if (state.destruction.DeathPlaying())
     {
         deathView.Draw(state.destruction.DeathProgress(), static_cast<float>(width) / height);
@@ -584,6 +594,7 @@ void CombatView::Clear()
     deathView.Clear();
     enemyShotEffect.Clear();
     bossFire.Clear();
+    targetVignette.Clear();
     drone.Clear();
     terminalRenderer.Clear();
     weapon.Clear();

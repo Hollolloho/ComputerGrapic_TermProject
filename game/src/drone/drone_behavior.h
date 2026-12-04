@@ -50,6 +50,8 @@ public:
     }
 
     float WarningElapsed() const;
+    // 경고 단계의 진행 비율(0~1). 경고 중이 아니면 0이다.
+    float WarningProgress() const;
 
     float RotationYRadians() const
     {

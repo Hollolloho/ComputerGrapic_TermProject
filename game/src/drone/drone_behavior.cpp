@@ -23,6 +23,11 @@ float DroneBehavior::WarningElapsed() const
     return phase == DronePhase::Warning ? static_cast<float>(WarningDuration - timer) : 0.f;
 }
 
+float DroneBehavior::WarningProgress() const
+{
+    return std::clamp(WarningElapsed() / static_cast<float>(WarningDuration), 0.f, 1.f);
+}
+
 bool DroneBehavior::SetSpawn(const glm::vec3& point, float rotYRadians, float endZ)
 {
     if (!IsFinite(point) || !std::isfinite(rotYRadians) || !std::isfinite(endZ))

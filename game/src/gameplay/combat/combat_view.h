@@ -7,12 +7,14 @@
 #include "gameplay/effects/death_view.h"
 #include "gameplay/effects/boss_fire_effect.h"
 #include "gameplay/effects/enemy_shot_effect.h"
+#include "gameplay/effects/target_vignette.h"
 #include "gameplay/effects/turret_fire_effect.h"
 #include "gameplay/rendering/mesh_renderer.h"
 #include "gameplay/turret/turret.h"
 #include "gameplay/weapons/bullet.h"
 #include "gameplay/weapons/weapon_view.h"
 #include <array>
+#include <span>
 #include <filesystem>
 
 struct Camera;
@@ -68,6 +70,8 @@ public:
     bool Init(const std::filesystem::path& projectDirectory);
     void Reset();
     void Update(double realDeltaTime, double gameDeltaTime, float strafeAmount, bool rotateRotor);
+    // 이번 프레임 레이저들의 표적 상태로 화면 가장자리 경고 세기를 갱신한다.
+    void UpdateTargetWarning(double gameDeltaTime, std::span<const LaserTarget> lasers);
     glm::vec3 MuzzleWorld(const PlayerView& player) const;
     void OnShot(const glm::vec3& muzzle, const glm::vec3& direction);
     void OnDroneShot(const glm::vec3& muzzle, const glm::vec3& direction);
@@ -97,6 +101,7 @@ private:
     DeathView deathView;
     EnemyShotEffect enemyShotEffect;
     BossFireEffect bossFire;
+    TargetVignetteView targetVignette;
     WeaponView weapon;
     BulletView bulletView;
     MeshRenderer terminalRenderer;

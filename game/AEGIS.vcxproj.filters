@@ -154,6 +154,7 @@
     <ClCompile Include="src\gameplay\effects\enemy_shot_effect.cpp"><Filter>Gameplay\Effects</Filter></ClCompile>
     <ClCompile Include="src\gameplay\effects\turret_fire_effect.cpp"><Filter>Gameplay\Effects</Filter></ClCompile>
     <ClCompile Include="src\gameplay\effects\boss_fire_effect.cpp"><Filter>Gameplay\Effects</Filter></ClCompile>
+    <ClCompile Include="src\gameplay\effects\target_vignette.cpp"><Filter>Gameplay\Effects</Filter></ClCompile>
     <ClCompile Include="src\gameplay\effects\destruction_effects.cpp"><Filter>Gameplay\Effects</Filter></ClCompile>
     <ClCompile Include="src\drone\drone_behavior.cpp"><Filter>Drone</Filter></ClCompile>
     <ClCompile Include="src\gameplay\turret\fixed_turret.cpp"><Filter>Gameplay\Turret</Filter></ClCompile>
@@ -198,6 +199,7 @@
     <ClInclude Include="src\gameplay\effects\enemy_shot_effect.h"><Filter>Gameplay\Effects</Filter></ClInclude>
     <ClInclude Include="src\gameplay\effects\turret_fire_effect.h"><Filter>Gameplay\Effects</Filter></ClInclude>
     <ClInclude Include="src\gameplay\effects\boss_fire_effect.h"><Filter>Gameplay\Effects</Filter></ClInclude>
+    <ClInclude Include="src\gameplay\effects\target_vignette.h"><Filter>Gameplay\Effects</Filter></ClInclude>
     <ClInclude Include="src\gameplay\effects\destruction_effects.h"><Filter>Gameplay\Effects</Filter></ClInclude>
     <ClInclude Include="src\drone\drone_behavior.h"><Filter>Drone</Filter></ClInclude>
     <ClInclude Include="src\drone\drone_debris.generated.h"><Filter>Drone</Filter></ClInclude>
@@ -238,6 +240,8 @@
     <None Include="shaders\turret_fire_effect.frag"><Filter>Shaders</Filter></None>
     <None Include="shaders\boss_fire_effect.vert"><Filter>Shaders</Filter></None>
     <None Include="shaders\boss_fire_effect.frag"><Filter>Shaders</Filter></None>
+    <None Include="shaders\target_vignette.vert"><Filter>Shaders</Filter></None>
+    <None Include="shaders\target_vignette.frag"><Filter>Shaders</Filter></None>
     <None Include="shaders\core.vert"><Filter>Shaders</Filter></None>
     <None Include="shaders\core.frag"><Filter>Shaders</Filter></None>
     <None Include="shaders\mesh.vert"><Filter>Shaders</Filter></None>
