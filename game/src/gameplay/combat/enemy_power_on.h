@@ -22,7 +22,7 @@ inline const PowerOnSettings PowerOnTuning{
     .firstDelay = .35f,
     .stagger = .2f,
     .rampSeconds = .45f,
-    .dormantLight = .3f,
+    .dormantLight = .15f,
 };
 
 class EnemyPowerOn
