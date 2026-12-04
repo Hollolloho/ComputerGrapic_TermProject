@@ -1,5 +1,6 @@
 // 전투 장면의 초기화, 갱신과 종료를 연결한다.
 #include "combat_scene.h"
+#include "gameplay/campaign/campaign_stage_fsm.h"
 #include <cmath>
 
 namespace aegis
@@ -63,7 +64,13 @@ void CombatScene::Update(double realDeltaTime, double gameDeltaTime, float straf
     const auto previousResult = BattleResult();
     UpdateBattle(realDeltaTime, gameDeltaTime);
     if (previousResult != combat::EncounterResult::Cleared && BattleResult() == combat::EncounterResult::Cleared)
+    {
         activeBattle->RecoverAfterClear();
+        // 다음 구역의 적 배치를 지금 한 번 만들어 둔다. 문이 열리기 시작하면 꺼진 채로 그린다.
+        const auto& state = FindStageState(stage);
+        if (stage != CampaignStage::Entry && state.hasNext && ActiveExit())
+            preview.Build(state.next);
+    }
     if (auto* door = ActiveExit())
     {
         if (BattleResult() == combat::EncounterResult::Cleared)
@@ -180,10 +187,14 @@ void CombatScene::Draw(int width, int height, const CampaignEnvironment* environ
         debugPath = &path;
     }
 
+    // 출구 문이 열리기 시작한 뒤에만 문 너머의 다음 구역 적을 그린다(닫힌 문 뒤는 보이지 않는다).
+    const auto* exit = ActiveExit();
+    const bool showPreview = preview.Active() && exit &&
+        (exit->State() == DoorState::Opening || exit->State() == DoorState::Open);
     const CombatViewState state{
         player, stage, IsCorridorMode(), TerminalPosition(), campaignDoors,
         *activeBattle, encounter, IsCoreMode() ? &core : nullptr, IsBossMode() ? &boss : nullptr,
-        analysis, feedback, destruction, debugPath
+        analysis, feedback, destruction, debugPath, showPreview ? &preview : nullptr
     };
     combatView.Draw(width, height, state, environment, playerCamera, showPlayer, weaponRaise);
 }

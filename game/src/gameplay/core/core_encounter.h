@@ -29,6 +29,8 @@ public:
     void SetEnvironment(const std::vector<Collider>& walls, const std::vector<Collider>& playerWalls);
     void Update(float realDeltaTime, float gameDeltaTime, const glm::vec3& eye,
                 const glm::vec3& forward = {0, 0, -1}) override;
+    // 켜짐 순서의 자리: 호위 드론, 호위 포탑 순(파괴 효과 자리와 같다).
+    void StartPowerOn(const glm::vec3& eye) override;
     bool DamageCore(int damage);
 
     int CoreHealth() const { return coreHealth; }

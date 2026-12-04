@@ -23,6 +23,7 @@ namespace aegis
 {
 class CampaignDoor;
 class CampaignEnvironment;
+class StagePreview;
 enum class CampaignStage;
 struct PlayerView;
 
@@ -58,6 +59,8 @@ struct CombatViewState
     const combat::CombatFeedback& feedback;
     const combat::DestructionEffects& destruction;
     const ShotPath* shotDebug;
+    // 출구 문이 열리는 동안만 있다. 다음 구역 적을 꺼진 채로 그린다.
+    const StagePreview* preview{};
 };
 
 class CombatView
@@ -84,6 +87,14 @@ public:
 private:
     bool InitTerminal(const std::filesystem::path& root);
     void DrawEnemies(const glm::mat4& viewProjection, const CombatViewState& state) const;
+    // 드론·포탑을 켜짐 밝기(encounter의 PowerOn)대로 그린다. destruction이 없으면 파편 없이 그린다.
+    void DrawEncounterEnemies(const glm::mat4& viewProjection, const glm::vec3& eye,
+                              const combat::TurretEncounter& encounter,
+                              const combat::DestructionEffects* destruction) const;
+    void DrawCoreEnemies(const glm::mat4& viewProjection, const glm::vec3& eye, const combat::CoreEncounter& core,
+                         const combat::DestructionEffects* destruction) const;
+    void DrawMidboss(const glm::mat4& projection, const glm::mat4& view,
+                     const combat::TurretEncounter& encounter) const;
     void DrawDroneDebris(const glm::mat4& viewProjection, const CombatViewState& state) const;
     void DrawDroneAimLines(const glm::mat4& viewProjection, const CombatViewState& state) const;
     void DrawDebugSegment(const glm::mat4& viewProjection, const glm::vec3& start,

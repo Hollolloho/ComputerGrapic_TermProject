@@ -57,16 +57,9 @@ void CombatScene::LoadStage(CampaignStage nextStage)
     }
 
     if (activeBattle == &encounter)
-    {
-        const auto& layout = GetCampaignStageLayout(stage);
-        const auto& drone = layout.patrolDrone;
-        encounter.SetDroneSpawn(drone.position, drone.rotationYRadians, drone.patrolEndZ);
-        encounter.SetDroneScale(drone.scale);
-        encounter.SetExtraDrones(layout.extraDrones);
-        encounter.SetTurrets(layout.turrets);
-        if (layout.midbossScale > 0.f)
-            encounter.SetMidboss(layout.midbossMount, layout.midbossScale);
-    }
+        PlaceStageEnemies(encounter, GetCampaignStageLayout(stage));
+    // 미리보기는 지나온 문 너머를 보여주는 동안만 있다. 진행·바로가기·재시작 모두 여기서 지운다.
+    preview.Clear();
     // 이 구역에서 권총을 지닌 적. 무작위 드롭은 없고 이 적들만 쓰러질 때 떨어뜨린다.
     activeBattle->SetPistolCarriers(GetCampaignStageLayout(stage).pistolCarriers);
     Reset();

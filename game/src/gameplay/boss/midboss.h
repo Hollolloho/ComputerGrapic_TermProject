@@ -44,6 +44,7 @@ public:
     bool Alive() const { return enabled && coreHits < MidbossTuning.coreHitsToKill; }
     int CoreHits() const { return coreHits; }
     const BossPose& Pose() const { return pose; }
+    glm::vec3 Position() const { return glm::vec3(root[3]); }
     const MidbossBeam& Beam() const { return beam; }
     bool FindHit(const glm::vec3& start, const glm::vec3& end, Hit& hit) const;
     void HitCore();

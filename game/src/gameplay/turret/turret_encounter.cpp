@@ -233,11 +233,13 @@ void TurretEncounter::Update(float realDeltaTime, float gameDeltaTime, const glm
     }
 
     // 1. 적의 조준과 이동을 갱신한다. 실제 발사는 피격 판정이 끝난 뒤에 한다.
-    const bool droneWantsToShoot = UpdateDrone(gameDeltaTime, eye);
+    //    아직 켜지는 중인 적은 처음 자세 그대로 멈춰 있다(맞힐 수는 있다).
+    powerOn.Update(gameDeltaTime);
+    const bool droneWantsToShoot = powerOn.Awake(0) && UpdateDrone(gameDeltaTime, eye);
     std::vector<std::size_t> readyTurrets;
     for (std::size_t i = 0; i < turrets.size(); ++i)
     {
-        if (turrets[i].Update(gameDeltaTime, eye, environment))
+        if (powerOn.Awake(TurretSlot(i)) && turrets[i].Update(gameDeltaTime, eye, environment))
             readyTurrets.push_back(i);
         SyncTurret(i);
     }
@@ -253,14 +255,14 @@ void TurretEncounter::Update(float realDeltaTime, float gameDeltaTime, const glm
         }
         for (std::size_t i = 0; i < extraDrones.size(); ++i)
         {
-            if (extraDrones[i].Update(gameDeltaTime, eye, walls))
+            if (powerOn.Awake(1 + i) && extraDrones[i].Update(gameDeltaTime, eye, walls))
                 readyDrones.push_back(i);
             SyncExtraDrone(i);
         }
     }
 
     // 2. 플레이어 탄환의 명중을 먼저 처리한다. 방금 파괴된 적은 발사할 수 없다.
-    const int laserDamage = midboss.Update(gameDeltaTime, eye, environment);
+    const int laserDamage = powerOn.Awake(MidbossSlot()) ? midboss.Update(gameDeltaTime, eye, environment) : 0;
     UpdatePlayerBullets(gameDeltaTime);
     UpdateEnemyBullets(gameDeltaTime, eye, forward);
     if (laserDamage > 0 && health > 0 && midboss.Alive() && DamagePlayer(laserDamage))
@@ -587,6 +589,20 @@ void TurretEncounter::UpdatePrimaryTurret(float gameDeltaTime, const glm::vec3& 
         phase = TurretPhase::Cooldown;
         phaseTime = 1.2f;
     }
+}
+
+void TurretEncounter::StartPowerOn(const glm::vec3& eye)
+{
+    std::vector<glm::vec3> positions;
+    positions.reserve(MidbossSlot() + 1);
+    positions.push_back(glm::vec3(drone.WorldTransform()[3]));
+    for (const auto& extra : extraDrones)
+        positions.push_back(glm::vec3(extra.WorldTransform()[3]));
+    for (const auto& turret : turrets)
+        positions.push_back(turret.Position());
+    if (midboss.Enabled())
+        positions.push_back(midboss.Position());
+    powerOn.Start(positions, eye);
 }
 
 } // namespace aegis::combat

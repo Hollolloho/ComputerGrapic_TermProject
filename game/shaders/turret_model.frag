@@ -11,6 +11,7 @@ uniform vec3 uMaterialColor;
 uniform vec3 uHeatColor;
 uniform vec3 uHeatCenter;
 uniform float uHeatRadius;
+uniform float uLight; // 꺼짐→켜짐 밝기 배율(평소 1)
 uniform sampler2D uBaseColorMap;
 uniform sampler2D uNormalMap;
 uniform sampler2D uMetallicMap;
@@ -73,6 +74,7 @@ void main()
     color += baseColor * redSensor * uWarning * 2.0;
     // 방금 쏜 포신 끝만 총구에서 멀어질수록 덜 달아오른다.
     color += uHeatColor * (1.0 - smoothstep(0.0, uHeatRadius, distance(worldPosition, uHeatCenter)));
+    color *= uLight;
     color = color / (vec3(1) + color);
     aFrag = vec4(LinearToSrgb(color.r), LinearToSrgb(color.g), LinearToSrgb(color.b), 1);
 }

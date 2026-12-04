@@ -10,6 +10,7 @@
 #include "gameplay/turret/turret_encounter.h"
 #include "gameplay/ui/analysis_session.h"
 #include "loader/Shader.h"
+#include "stage_preview.h"
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <algorithm>
@@ -130,50 +131,103 @@ void CombatView::OnBossFire(const glm::vec3& muzzle, const glm::vec3& direction)
     bossFire.OnFire(muzzle, direction);
 }
 
+namespace
+{
+float DebrisAge(const combat::DestructionEffects* destruction, std::size_t slot)
+{
+    if (!destruction)
+        return -1.f;
+    const auto& debris = destruction->Debris(slot);
+    return debris.active ? debris.age : -1.f;
+}
+} // namespace
+
 void CombatView::DrawEnemies(const glm::mat4& viewProjection, const CombatViewState& state) const
 {
-    const auto drawDrone = [&](const combat::DroneBehavior& droneState)
+    const auto& eye = state.player.eye;
+    if (state.core)
+        DrawCoreEnemies(viewProjection, eye, *state.core, &state.destruction);
+    else if (!state.boss)
+        DrawEncounterEnemies(viewProjection, eye, state.encounter, &state.destruction);
+    if (!state.preview)
+        return;
+    // 문 너머 다음 구역의 적. 파편은 없고 모두 꺼진 밝기로 그린다.
+    if (state.preview->IsCore())
+        DrawCoreEnemies(viewProjection, eye, state.preview->Core(), nullptr);
+    else
+        DrawEncounterEnemies(viewProjection, eye, state.preview->Encounter(), nullptr);
+}
+
+void CombatView::DrawEncounterEnemies(const glm::mat4& viewProjection, const glm::vec3& eye,
+                                      const combat::TurretEncounter& encounter,
+                                      const combat::DestructionEffects* destruction) const
+{
+    const auto& power = encounter.PowerOn();
+    const auto drawDrone = [&](const combat::DroneBehavior& droneState, std::size_t slot)
     {
         const auto phase = droneState.Phase();
         if (phase == combat::DronePhase::Destroyed)
             return;
         const bool acquired = phase == combat::DronePhase::Tracking || phase == combat::DronePhase::Warning;
-        drone.Draw(viewProjection, droneState.WorldTransform(), acquired, droneState.Armed());
+        drone.Draw(viewProjection, droneState.WorldTransform(), acquired, droneState.Armed(), false, power.Light(slot));
     };
-    const auto& eye = state.player.eye;
-    const auto& destruction = state.destruction;
-    if (state.core)
-    {
-        const auto& core = *state.core;
-        for (const auto& droneState : core.Drones())
-            drawDrone(droneState);
-        for (std::size_t i = 0; i < core.Turrets().size(); ++i)
-        {
-            const auto& debris = destruction.Debris(core.Drones().size() + i);
-            const auto& turret = core.Turrets()[i];
-            const auto& model = turret.Type() == combat::TurretType::Twin ? twinModel : singleModel;
-            model.Draw(viewProjection, eye, turret, debris.active ? debris.age : -1.f);
-        }
-        const int magneticStage = core.Phase() == combat::MagneticPhase::Warning ? 1
-                                  : core.Phase() == combat::MagneticPhase::Pulse ? 2 : 0;
-        coreView.Draw(viewProjection, eye, core.CoreAlive(), magneticStage,
-                      core.PhaseProgress(), core.Config().radius);
-        return;
-    }
-    if (state.boss) return;
-    const auto& encounter = state.encounter;
     if (encounter.IsDroneMode() && encounter.EnemyAlive())
-        drawDrone(encounter.DroneState());
-    for (const auto& droneState : encounter.ExtraDrones())
-        drawDrone(droneState);
-    const std::size_t firstTurretSlot = 1 + encounter.ExtraDrones().size();
+        drawDrone(encounter.DroneState(), 0);
+    for (std::size_t i = 0; i < encounter.ExtraDrones().size(); ++i)
+        drawDrone(encounter.ExtraDrones()[i], 1 + i);
     for (std::size_t i = 0; i < encounter.Turrets().size(); ++i)
     {
         const auto& turret = encounter.Turrets()[i];
         const auto& model = turret.Type() == combat::TurretType::Twin ? twinModel : singleModel;
-        const auto& debris = destruction.Debris(firstTurretSlot + i);
-        model.Draw(viewProjection, eye, turret, debris.active ? debris.age : -1.f);
+        const auto slot = encounter.TurretSlot(i);
+        model.Draw(viewProjection, eye, turret, DebrisAge(destruction, slot), power.Light(slot));
     }
+}
+
+void CombatView::DrawCoreEnemies(const glm::mat4& viewProjection, const glm::vec3& eye,
+                                 const combat::CoreEncounter& core,
+                                 const combat::DestructionEffects* destruction) const
+{
+    const auto& power = core.PowerOn();
+    for (std::size_t i = 0; i < core.Drones().size(); ++i)
+    {
+        const auto& droneState = core.Drones()[i];
+        const auto phase = droneState.Phase();
+        if (phase == combat::DronePhase::Destroyed)
+            continue;
+        const bool acquired = phase == combat::DronePhase::Tracking || phase == combat::DronePhase::Warning;
+        drone.Draw(viewProjection, droneState.WorldTransform(), acquired, droneState.Armed(), false, power.Light(i));
+    }
+    for (std::size_t i = 0; i < core.Turrets().size(); ++i)
+    {
+        const auto slot = core.Drones().size() + i;
+        const auto& turret = core.Turrets()[i];
+        const auto& model = turret.Type() == combat::TurretType::Twin ? twinModel : singleModel;
+        model.Draw(viewProjection, eye, turret, DebrisAge(destruction, slot), power.Light(slot));
+    }
+    const int magneticStage = core.Phase() == combat::MagneticPhase::Warning ? 1
+                              : core.Phase() == combat::MagneticPhase::Pulse ? 2 : 0;
+    coreView.Draw(viewProjection, eye, core.CoreAlive(), magneticStage,
+                  core.PhaseProgress(), core.Config().radius);
+}
+
+void CombatView::DrawMidboss(const glm::mat4& projection, const glm::mat4& view,
+                             const combat::TurretEncounter& encounter) const
+{
+    const auto& midboss = encounter.MidbossState();
+    if (!midboss.Alive())
+        return;
+    // 꺼진 동안은 발광 부위가 어둡고, 켜지면서 평소 밝기로 돌아온다.
+    const float light = encounter.PowerOn().Light(encounter.MidbossSlot());
+    const float awake = (light - combat::PowerOnTuning.dormantLight) / (1.f - combat::PowerOnTuning.dormantLight);
+    std::array<float, boss_asset::partCount> glow;
+    glow.fill(light);
+    glow[boss_asset::part_core_crystal] = awake * (midboss.Phase() == combat::LaserPhase::Firing ? 4.f
+        : midboss.Phase() == combat::LaserPhase::Charging ? 1.f + 2.5f * midboss.ChargeProgress()
+        : midboss.CoreExposed() ? 2.f : .45f);
+    glow[boss_asset::part_turret_warning_L] = .2f * awake;
+    glow[boss_asset::part_turret_warning_R] = .2f * awake;
+    bossView.DrawModel(projection, view, midboss.Pose(), glow);
 }
 
 void CombatView::DrawDroneDebris(const glm::mat4& viewProjection, const CombatViewState& state) const
@@ -462,17 +516,10 @@ void CombatView::Draw(int width, int height, const CombatViewState& state,
     }
     DrawEnemies(scene, state);
     const auto& midboss = state.encounter.MidbossState();
-    if (state.stage == CampaignStage::Interlock && midboss.Alive())
-    {
-        std::array<float, boss_asset::partCount> glow;
-        glow.fill(1);
-        glow[boss_asset::part_core_crystal] = midboss.Phase() == combat::LaserPhase::Firing ? 4.f
-            : midboss.Phase() == combat::LaserPhase::Charging ? 1.f + 2.5f * midboss.ChargeProgress()
-            : midboss.CoreExposed() ? 2.f : .45f;
-        glow[boss_asset::part_turret_warning_L] = .2f;
-        glow[boss_asset::part_turret_warning_R] = .2f;
-        bossView.DrawModel(projection, view, midboss.Pose(), glow);
-    }
+    if (state.stage == CampaignStage::Interlock)
+        DrawMidboss(projection, view, state.encounter);
+    if (state.preview && !state.preview->IsCore())
+        DrawMidboss(projection, view, state.preview->Encounter());
     DrawBullets(projection, view, state.battle);
     glUseProgram(program);
     glUniform1f(opacityLocation, 1);

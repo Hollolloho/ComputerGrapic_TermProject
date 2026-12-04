@@ -67,6 +67,8 @@ void GameScene::EnterStage(bool continuing)
     LoadStage(true);
     combatScene.CarryPlayer(health, inventory, view);
     combatScene.PlaceStagePistols();
+    // 문 너머에서 꺼진 채 보이던 적이 같은 자리에서 가까운 순서로 켜진다.
+    combatScene.StartPowerOn();
 }
 
 void GameScene::Reset()

@@ -343,10 +343,12 @@ void CoreEncounter::Update(float realDeltaTime, float gameDeltaTime, const glm::
         auto core = CoreTarget();
         core.kind = HitKind::Armor;
         blockers.push_back(core);
+        // 아직 켜지는 중인 호위기는 처음 자세 그대로 멈춰 있다(맞힐 수는 있다).
+        powerOn.Update(gameDeltaTime);
         for (std::size_t i = 0; i < drones.size(); ++i)
-            droneShots[i] = drones[i].Update(gameDeltaTime, eye, blockers);
+            droneShots[i] = powerOn.Awake(i) && drones[i].Update(gameDeltaTime, eye, blockers);
         for (std::size_t i = 0; i < turrets.size(); ++i)
-            turretShots[i] = turrets[i].Update(gameDeltaTime, eye, blockers);
+            turretShots[i] = powerOn.Awake(drones.size() + i) && turrets[i].Update(gameDeltaTime, eye, blockers);
     }
     // 플레이어 명중을 먼저 적용해 방금 파괴된 수호기가 발사하지 않게 한다.
     UpdatePlayerBullets(gameDeltaTime);
@@ -379,5 +381,15 @@ void CoreEncounter::Update(float realDeltaTime, float gameDeltaTime, const glm::
         result = EncounterResult::Cleared;
         playerFlights.clear();
     }
+}
+
+void CoreEncounter::StartPowerOn(const glm::vec3& eye)
+{
+    std::array<glm::vec3, DroneCount + TurretCount> positions;
+    for (std::size_t i = 0; i < drones.size(); ++i)
+        positions[i] = glm::vec3(drones[i].WorldTransform()[3]);
+    for (std::size_t i = 0; i < turrets.size(); ++i)
+        positions[drones.size() + i] = turrets[i].Position();
+    powerOn.Start(positions, eye);
 }
 } // namespace aegis::combat

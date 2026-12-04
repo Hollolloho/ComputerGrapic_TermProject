@@ -14,6 +14,7 @@
 #include "gameplay/effects/destruction_effects.h"
 #include "combat_time.h"
 #include "combat_view.h"
+#include "stage_preview.h"
 #include <filesystem>
 #include <string>
 
@@ -75,6 +76,8 @@ public:
     const combat::WeaponInventory& Inventory() const;
     bool PassedCampaignExit() const;
     void CarryPlayer(int health, const combat::WeaponInventory& inventory, const PlayerView& view);
+    // 문을 넘어 들어온 구역의 적을 가까운 순서로 켠다(진행으로 들어왔을 때만).
+    void StartPowerOn() { activeBattle->StartPowerOn(PlayerEye()); }
 
     void PopulateHud(UiPage& page) const;
     void ToggleShotDebug() { shotDebug = !shotDebug; }
@@ -243,6 +246,8 @@ private:
     bool bossCovered{};
     combat::AnalysisSession analysis;
     combat::TurretEncounter encounter;
+    // 출구 문이 열리는 동안 문 너머에 꺼진 채로 보여줄 다음 구역의 적.
+    StagePreview preview;
     // 현재 구역에서 입력과 갱신을 받을 전투 객체를 가리킨다.
     combat::CombatEncounter* activeBattle = &encounter;
     PlayerCamera camera;

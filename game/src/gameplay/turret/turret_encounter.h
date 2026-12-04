@@ -90,6 +90,10 @@ public:
 
     void Update(float realDeltaTime, float gameDeltaTime, const glm::vec3& eye,
                 const glm::vec3& forward = glm::vec3(0, 0, -1)) override;
+    // 켜짐 순서의 자리: 기본 드론 0, 추가 드론, 포탑, 중간 보스 순(파괴 효과 자리와 같다).
+    void StartPowerOn(const glm::vec3& eye) override;
+    std::size_t TurretSlot(std::size_t index) const { return 1 + extraDrones.size() + index; }
+    std::size_t MidbossSlot() const { return 1 + extraDrones.size() + turrets.size(); }
     void ToggleCover();
 
     TurretPhase Phase() const

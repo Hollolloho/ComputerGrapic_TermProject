@@ -1,6 +1,7 @@
 #pragma once
 
 #include "combat.h"
+#include "enemy_power_on.h"
 #include "gameplay/effects/destruction_effects.h"
 #include "gameplay/weapons/weapon_inventory.h"
 #include <utility>
@@ -65,6 +66,11 @@ public:
     void PlacePistol(const glm::vec3& position);
     // 쓰러질 때 권총을 떨어뜨리는 적. 리셋해도 유지되고 구역을 불러올 때 바뀐다.
     void SetPistolCarriers(const std::vector<PistolCarrier>& carriers) { pistolCarriers = carriers; }
+    // 문을 넘어 들어온 구역의 적을 가까운 순서로 하나씩 켠다. 리셋하면 모두 켜진 상태로 돌아간다.
+    virtual void StartPowerOn(const glm::vec3&) {}
+    // 다음 방 미리보기: 모두 꺼진 채로 그린다.
+    void HoldDormant() { powerOn.HoldDormant(); }
+    const EnemyPowerOn& PowerOn() const { return powerOn; }
     int PlayerShots() const { return playerShots; }
     int EnemyShots() const { return enemyShots; }
     float DamageFlash() const { return damageFlash; }
@@ -90,6 +96,7 @@ protected:
     bool DamagePlayer(int amount);
 
     WeaponInventory inventory;
+    EnemyPowerOn powerOn;
     std::vector<Flight> playerFlights, enemyFlights;
     std::vector<CrystalShard> impactShards;
     std::vector<DroneShot> droneShots;

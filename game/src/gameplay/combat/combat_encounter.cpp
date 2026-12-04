@@ -8,6 +8,7 @@ namespace aegis::combat
 void CombatEncounter::ResetCombat()
 {
     inventory.Reset();
+    powerOn.Clear();
     playerFlights.clear();
     enemyFlights.clear();
     impactShards.clear();

@@ -131,10 +131,14 @@ bool Drone::Init(const std::filesystem::path& runtimeRoot)
 }
 
 void Drone::Draw(const glm::mat4& scene, const glm::mat4& model, bool targetAcquired,
-	bool armed, bool staticPose) const
+	bool armed, bool staticPose, float light) const
 {
 	if (!shaderProgram)
 		return;
+	// 꺼진 드론(light < 1)은 팬이 멈추고 어둡다. 센서 발광은 더 빨리 꺼진다.
+	if (light < 1.f)
+		staticPose = true;
+	const float glow = light * light * light;
 	glUseProgram(shaderProgram);
 	glUniform1i(beamLocation, GL_FALSE);
 	glUniform1f(opacityLocation, 1.f);
@@ -162,8 +166,8 @@ void Drone::Draw(const glm::mat4& scene, const glm::mat4& model, bool targetAcqu
 		const glm::mat4 transform = scene * partModel;
 		glUniformMatrix4fv(transformLocation, 1, GL_FALSE, glm::value_ptr(transform));
 		glUniformMatrix4fv(modelLocation, 1, GL_FALSE, glm::value_ptr(partModel));
-		glUniform3fv(colorLocation, 1, glm::value_ptr(mesh.color));
-		glUniform3fv(emissionLocation, 1, glm::value_ptr(mesh.emission));
+		glUniform3fv(colorLocation, 1, glm::value_ptr(mesh.color * light));
+		glUniform3fv(emissionLocation, 1, glm::value_ptr(mesh.emission * glow));
 		mesh.Draw();
 	}
 

@@ -123,6 +123,8 @@
     <ClCompile Include="src\gameplay\combat\combat_input.cpp" />
     <ClCompile Include="src\gameplay\combat\combat_view.cpp" />
     <ClCompile Include="src\gameplay\combat\combat_scene.cpp" />
+    <ClCompile Include="src\gameplay\combat\enemy_power_on.cpp" />
+    <ClCompile Include="src\gameplay\combat\stage_preview.cpp" />
     <ClCompile Include="src\gameplay\effects\death_view.cpp" />
     <ClCompile Include="src\gameplay\effects\muzzle_effect.cpp" />
     <ClCompile Include="src\gameplay\effects\enemy_shot_effect.cpp" />
@@ -164,6 +166,8 @@
     <ClInclude Include="src\combat_map\combat_map_layout.generated.h" />
     <ClInclude Include="src\combat_map\interlock_layout.h" />
     <ClInclude Include="src\gameplay\combat\combat_scene.h" />
+    <ClInclude Include="src\gameplay\combat\enemy_power_on.h" />
+    <ClInclude Include="src\gameplay\combat\stage_preview.h" />
     <ClInclude Include="src\gameplay\combat\combat_view.h" />
     <ClInclude Include="src\gameplay\combat\combat_time.h" />
     <ClInclude Include="src\combat_map\corridor_layout.generated.h" />

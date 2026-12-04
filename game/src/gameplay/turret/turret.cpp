@@ -29,8 +29,9 @@ bool Turret::Init(const std::filesystem::path& root, combat::TurretType type,
     heatColorLocation = glGetUniformLocation(program, "uHeatColor");
     heatCenterLocation = glGetUniformLocation(program, "uHeatCenter");
     heatRadiusLocation = glGetUniformLocation(program, "uHeatRadius");
+    lightLocation = glGetUniformLocation(program, "uLight");
     if (colorLocation < 0 || transformLocation < 0 || modelLocation < 0 || eyeLocation < 0 || warningLocation < 0 ||
-        heatColorLocation < 0 || heatCenterLocation < 0 || heatRadiusLocation < 0)
+        heatColorLocation < 0 || heatCenterLocation < 0 || heatRadiusLocation < 0 || lightLocation < 0)
     {
         std::cerr << "Turret shader uniforms are missing\n";
         Clear();
@@ -131,7 +132,7 @@ float Turret::SensorGlow(const combat::FixedTurret& turret) const
 }
 
 void Turret::Draw(const glm::mat4& viewProjection, const glm::vec3& eye,
-                  const combat::FixedTurret& turret, float debrisAge) const
+                  const combat::FixedTurret& turret, float debrisAge, float light) const
 {
     if (!program || (!turret.Alive() && debrisAge < 0))
     {
@@ -169,6 +170,8 @@ void Turret::Draw(const glm::mat4& viewProjection, const glm::vec3& eye,
     glUniform3fv(eyeLocation, 1, glm::value_ptr(eye));
     glUniform1f(heatRadiusLocation, fire ? fire->heatRadius : 0.f);
     glUniform1f(warningLocation, SensorGlow(turret));
+    // 꺼진 포탑(light < 1)은 어둡게 그린다.
+    glUniform1f(lightLocation, light);
     for (std::size_t i = 0; i < textures.size(); ++i)
     {
         glActiveTexture(GL_TEXTURE0 + static_cast<GLenum>(i));
