@@ -24,6 +24,15 @@ void WeaponInventory::Reset()
     breaks = pickups = 0;
 }
 
+void WeaponInventory::Refill()
+{
+    if (!Armed())
+        equipped = nextId++;
+    rounds = MagazineSize;
+    // 앞 구역에 남은 총은 가져오지 않아 구역마다 권총 수가 배치대로 정해진다.
+    drops.clear();
+}
+
 void WeaponInventory::SpendRound()
 {
     if (rounds > 0 && --rounds == 0)

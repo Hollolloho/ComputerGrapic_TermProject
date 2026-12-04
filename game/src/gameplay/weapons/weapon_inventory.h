@@ -26,6 +26,8 @@ public:
     int Rounds() const { return rounds; }
     int Capacity() const { return MagazineSize; }
     void SpendRound();
+    // 새 구역에 들어설 때 든 권총을 탄창 가득 채운다. 총이 없으면 새 권총을 쥐여 준다.
+    void Refill();
 
     bool Armed() const
     {

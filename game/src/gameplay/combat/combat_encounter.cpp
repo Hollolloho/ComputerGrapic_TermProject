@@ -41,6 +41,8 @@ void CombatEncounter::CarryPlayer(int previousHealth, const WeaponInventory& pre
 {
     health = previousHealth;
     inventory = previousInventory;
+    // 매 구역은 꽉 찬 권총 한 자루로 시작한다(바로가기·재시작은 ResetCombat에서 새 권총을 받는다).
+    inventory.Refill();
 }
 
 void CombatEncounter::PlacePistol(const glm::vec3& position)
