@@ -550,6 +550,8 @@ void TurretEncounter::SpawnEnemyBullet(const glm::vec3& origin, const glm::vec3&
     ++enemyShots;
     if (bulletStyle == BulletStyle::Drone)
         droneShots.push_back({origin, target - origin});
+    else
+        turretShots.push_back({origin, target - origin});
 }
 
 void TurretEncounter::UpdatePrimaryTurret(float gameDeltaTime, const glm::vec3& eye)

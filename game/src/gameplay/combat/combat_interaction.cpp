@@ -66,6 +66,7 @@ bool CombatScene::Fire(const glm::vec3& direction)
 
     time.RequestShot();
     combatView.OnShot(path.muzzle, shotDirection);
+    PushSound(audio::SoundId::PlayerShot);
     return true;
 }
 
@@ -116,7 +117,14 @@ bool CombatScene::Interact(const glm::vec3& direction)
     case Interaction::Analyze:
         return analysis.Open();
     case Interaction::PickUpWeapon:
-        return activeBattle->Interact(PlayerEye(), direction);
+        if (!activeBattle->Interact(PlayerEye(), direction))
+            return false;
+        PushSound(audio::SoundId::WeaponPickup);
+        return true;
+    case Interaction::DoorLocked:
+    case Interaction::TerminalLocked:
+        PushSound(audio::SoundId::Warning);
+        return false;
     default:
         return false;
     }

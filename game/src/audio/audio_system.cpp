@@ -55,6 +55,14 @@ struct AudioSystem::Impl
         bool stopping{};
     };
 
+    struct KeyedLoop
+    {
+        SoundId id{};
+        int key{};
+        LoopHandle handle{};
+        bool seen{};
+    };
+
     struct Track
     {
         MusicId id{};
@@ -68,6 +76,7 @@ struct AudioSystem::Impl
     std::filesystem::path root;
     std::array<Slot, SoundCount> slots;
     std::vector<Loop> loops;
+    std::vector<KeyedLoop> keyedLoops; // SyncLoops가 켠 반복음
     std::vector<Track> tracks;
     MusicId requestedMusic{MusicId::None};
     MusicId currentMusic{MusicId::None};
@@ -408,6 +417,36 @@ void AudioSystem::StopLoop(LoopHandle handle)
     }
 }
 
+void AudioSystem::SyncLoops(const std::vector<LoopSource>& sources)
+{
+    if (!impl)
+        return;
+    for (auto& keyed : impl->keyedLoops)
+        keyed.seen = false;
+    for (const auto& source : sources)
+    {
+        auto found = std::find_if(impl->keyedLoops.begin(), impl->keyedLoops.end(), [&](const Impl::KeyedLoop& keyed)
+                                  { return keyed.id == source.id && keyed.key == source.key; });
+        if (found != impl->keyedLoops.end())
+        {
+            found->seen = true;
+            MoveLoop(found->handle, source.position);
+            continue;
+        }
+        // 동시 재생 수를 넘으면 NoLoop을 받는다. 다음 프레임에 자리가 나면 다시 시도한다.
+        const auto handle = StartLoop(source.id, source.position);
+        if (handle != NoLoop)
+            impl->keyedLoops.push_back({source.id, source.key, handle, true});
+    }
+    std::erase_if(impl->keyedLoops, [&](const Impl::KeyedLoop& keyed)
+    {
+        if (keyed.seen)
+            return false;
+        StopLoop(keyed.handle);
+        return true;
+    });
+}
+
 void AudioSystem::StopEffects()
 {
     if (!impl)
@@ -415,6 +454,7 @@ void AudioSystem::StopEffects()
     for (auto& loop : impl->loops)
         impl->ReleaseLoop(loop);
     impl->loops.clear();
+    impl->keyedLoops.clear();
     for (auto& slot : impl->slots)
     {
         for (auto& voice : slot.voices)

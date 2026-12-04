@@ -14,6 +14,8 @@ void CombatEncounter::ResetCombat()
     impactShards.clear();
     droneShots.clear();
     bossShots.clear();
+    turretShots.clear();
+    impacts.clear();
     fadingTrails.clear();
     trailMotes.clear();
     result = EncounterResult::Running;
@@ -146,6 +148,7 @@ void CombatEncounter::RecordFlightTravel(Flight& flight, const glm::vec3& start,
 
 void CombatEncounter::ShatterBullet(const Bullet& bullet, bool enemy)
 {
+    impacts.push_back(bullet.position);
     // 충돌한 지점에서 탄이 날아온 쪽으로 여섯 조각이 퍼진다.
     glm::vec3 back(0, 0, 1);
     const float speed = glm::length(bullet.velocity);

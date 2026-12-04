@@ -61,6 +61,12 @@ public:
     std::vector<DroneShot> TakeDroneShots() { return std::exchange(droneShots, {}); }
     // 보스가 발사한 순간. 드론 기록과 같은 모양(발사 위치·방향)으로 프레임마다 가져가고 비운다.
     std::vector<DroneShot> TakeBossShots() { return std::exchange(bossShots, {}); }
+    // 포탑이 발사한 순간(소리용). 드론 기록과 같은 모양으로 가져가고 비운다.
+    std::vector<DroneShot> TakeTurretShots() { return std::exchange(turretShots, {}); }
+    // 탄이 무언가에 부딪혀 부서진 위치(소리용).
+    std::vector<glm::vec3> TakeImpacts() { return std::exchange(impacts, {}); }
+    // 방금 켜지기 시작한 적의 위치(소리용).
+    std::vector<glm::vec3> TakePoweredOn() { return powerOn.TakeStarted(); }
     void RecoverAfterClear();
     void CarryPlayer(int previousHealth, const WeaponInventory& previousInventory);
     void PlacePistol(const glm::vec3& position);
@@ -101,6 +107,8 @@ protected:
     std::vector<CrystalShard> impactShards;
     std::vector<DroneShot> droneShots;
     std::vector<DroneShot> bossShots;
+    std::vector<DroneShot> turretShots;
+    std::vector<glm::vec3> impacts;
     EncounterResult result{EncounterResult::Running};
     int health{100};
     int enemyShots{};

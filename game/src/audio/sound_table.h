@@ -115,6 +115,24 @@ struct SoundEvent
     bool spatial{};
 };
 
+// 지금 울려야 하는 반복음 하나. 같은 (id, key)가 다음 프레임에도 있으면 계속 울리고 위치만 옮긴다.
+struct LoopSource
+{
+    SoundId id;
+    int key; // 같은 종류 안에서 개체를 구분하는 번호(적 자리 번호 등)
+    glm::vec3 position{};
+};
+
+// 구역별 배경음. CampaignStage 순서(입구, 복도, 연동실, 정비 복도, 코어실)와 같다.
+// 연동실에는 중간 보스가 있어 보스 곡을 쓴다.
+inline constexpr MusicId StageMusic[] = {
+    MusicId::Explore,
+    MusicId::Explore,
+    MusicId::BossIntro,
+    MusicId::Combat,
+    MusicId::BossIntro,
+};
+
 const SoundEntry& FindSound(SoundId id);
 const MusicEntry& FindMusic(MusicId id);
 } // namespace aegis::audio

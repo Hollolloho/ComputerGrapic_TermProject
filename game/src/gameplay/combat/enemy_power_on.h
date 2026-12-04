@@ -4,6 +4,7 @@
 
 #include <glm/vec3.hpp>
 #include <span>
+#include <utility>
 #include <vector>
 
 namespace aegis::combat
@@ -35,6 +36,8 @@ public:
     // 모두 꺼진 채로 둔다(다음 방 미리보기).
     void HoldDormant() { dormant = true; }
     void Update(float gameDeltaTime);
+    // 이번 갱신까지 새로 켜지기 시작한 적의 위치(켜짐 소리용). 가져가면 비운다.
+    std::vector<glm::vec3> TakeStarted() { return std::exchange(started, {}); }
     // 자리 slot의 밝기 배율. 꺼짐 dormantLight → 켜짐 1.
     float Light(std::size_t slot) const;
     bool Awake(std::size_t slot) const { return Progress(slot) >= 1.f; }
@@ -44,6 +47,8 @@ private:
     float Progress(std::size_t slot) const;
 
     std::vector<float> startTimes;
+    std::vector<glm::vec3> positions;
+    std::vector<glm::vec3> started;
     float elapsed{};
     bool dormant{};
 };

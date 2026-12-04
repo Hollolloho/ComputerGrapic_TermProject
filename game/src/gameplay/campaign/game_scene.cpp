@@ -12,12 +12,20 @@ bool GameScene::Init(const std::filesystem::path& projectDirectory)
     {
         return false;
     }
+    // 소리 장치가 없어도 게임은 소리 없이 시작한다.
+    audio.Init(projectDirectory);
     flow.ToTitle();
     LoadStage();
     return true;
 }
 
 void GameScene::Update(double realDeltaTime, double baseGameDeltaTime, float strafeAmount)
+{
+    UpdateWorld(realDeltaTime, baseGameDeltaTime, strafeAmount);
+    UpdateAudio(realDeltaTime);
+}
+
+void GameScene::UpdateWorld(double realDeltaTime, double baseGameDeltaTime, float strafeAmount)
 {
     if (flow.Stage() == CampaignStage::Entry || transition.Active())
         environment.Update(static_cast<float>(realDeltaTime));
@@ -89,12 +97,15 @@ void GameScene::Clear()
     combatScene.Clear();
     environment.Clear();
     menu.Clear();
+    audio.Shutdown();
 }
 
 void GameScene::LoadStage(bool continuing)
 {
     if (!continuing)
         ++playerSpawnRevision;
+    // 바로가기·재시작·다음 구역 모두 앞 구역의 효과음과 반복음을 끊고 시작한다.
+    audio.StopEffects();
     combatScene.LoadStage(flow.Stage());
     if (!continuing)
         combatScene.PlaceStagePistols();

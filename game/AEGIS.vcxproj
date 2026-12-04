@@ -109,7 +109,9 @@
     <ClCompile Include="src\gameplay\campaign\game_scene_player.cpp" />
     <ClCompile Include="src\gameplay\campaign\game_scene_render.cpp" />
     <ClCompile Include="src\gameplay\campaign\game_scene_ui.cpp" />
+    <ClCompile Include="src\gameplay\campaign\game_scene_audio.cpp" />
     <ClCompile Include="src\gameplay\combat\combat_interaction.cpp" />
+    <ClCompile Include="src\gameplay\combat\combat_sounds.cpp" />
     <ClCompile Include="src\gameplay\combat\combat_modes.cpp" />
     <ClCompile Include="src\gameplay\ui\analysis_session.cpp" />
     <ClCompile Include="src\gameplay\rendering\atlas_model.cpp" />

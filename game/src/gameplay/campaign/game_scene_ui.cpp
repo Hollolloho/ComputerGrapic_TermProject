@@ -109,11 +109,13 @@ bool GameScene::TogglePause()
     if (SettingsActive())
     {
         ApplyAction(UiAction::SettingsBack);
+        audio.Play(audio::SoundId::UiBack);
         return true;
     }
     if (menu.CreditsVisible())
     {
         menu.ShowCredits(false);
+        audio.Play(audio::SoundId::UiBack);
         return true;
     }
     if (flow.Screen() == CampaignScreen::Help)
@@ -121,7 +123,10 @@ bool GameScene::TogglePause()
         ApplyAction(UiAction::Title);
         return true;
     }
-    return flow.TogglePause();
+    if (!flow.TogglePause())
+        return false;
+    audio.Play(audio::SoundId::UiPause);
+    return true;
 }
 
 UiPage GameScene::Page() const

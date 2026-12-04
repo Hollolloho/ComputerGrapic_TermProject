@@ -136,7 +136,9 @@
     <ClCompile Include="src\gameplay\campaign\game_scene_player.cpp"><Filter>Gameplay\Campaign\Scene</Filter></ClCompile>
     <ClCompile Include="src\gameplay\campaign\game_scene_render.cpp"><Filter>Gameplay\Campaign\Scene</Filter></ClCompile>
     <ClCompile Include="src\gameplay\campaign\game_scene_ui.cpp"><Filter>Gameplay\Campaign\Scene</Filter></ClCompile>
+    <ClCompile Include="src\gameplay\campaign\game_scene_audio.cpp"><Filter>Gameplay\Campaign\Scene</Filter></ClCompile>
     <ClCompile Include="src\gameplay\combat\combat_interaction.cpp"><Filter>Gameplay\Combat</Filter></ClCompile>
+    <ClCompile Include="src\gameplay\combat\combat_sounds.cpp"><Filter>Gameplay\Combat</Filter></ClCompile>
     <ClCompile Include="src\gameplay\combat\combat_modes.cpp"><Filter>Gameplay\Combat</Filter></ClCompile>
     <ClCompile Include="src\gameplay\ui\analysis_session.cpp"><Filter>Gameplay\UI</Filter></ClCompile>
     <ClCompile Include="src\gameplay\rendering\atlas_model.cpp"><Filter>Gameplay\Rendering</Filter></ClCompile>

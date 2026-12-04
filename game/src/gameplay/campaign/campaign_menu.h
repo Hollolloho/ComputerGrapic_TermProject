@@ -1,7 +1,10 @@
 #pragma once
 
+#include "audio/sound_table.h"
 #include "campaign_flow.h"
 #include "gameplay/ui/korean_ui.h"
+#include <utility>
+#include <vector>
 
 struct GLFWwindow;
 
@@ -22,6 +25,8 @@ public:
     bool CreditsVisible() const { return showCredits; }
     void FocusSettings();
     void RestoreFocus(const UiPage& page, UiAction action);
+    // 이번 입력으로 생긴 메뉴 소리(초점 이동, 선택, 뒤로, 슬라이더 눈금)를 가져가고 비운다.
+    std::vector<audio::SoundId> TakeSounds() { return std::exchange(sounds, {}); }
 
 private:
     void DrawTitle(const UiPage& page, int width, int height) const;
@@ -46,6 +51,7 @@ private:
     int pressedButton{-1};
     int focusedButton{-1};
     std::wstring focusedPage;
+    std::vector<audio::SoundId> sounds;
     float mouseX{};
     float mouseY{};
 };

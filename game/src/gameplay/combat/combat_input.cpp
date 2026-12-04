@@ -82,7 +82,8 @@ void CombatScene::SampleInput(GLFWwindow* window, bool canReceiveInput, bool fir
 
         if (canEquip && drop && !dropHeld)
         {
-            activeBattle->DropWeapon(PlayerEye(), PlayerForward());
+            if (activeBattle->DropWeapon(PlayerEye(), PlayerForward()))
+                PushSound(audio::SoundId::WeaponDrop);
         }
 
         if (interact && !interactHeld)
@@ -92,7 +93,9 @@ void CombatScene::SampleInput(GLFWwindow* window, bool canReceiveInput, bool fir
 
         if (fireClicked && !analysis.Active())
         {
-            Fire(PlayerForward());
+            // 빈손으로 쏘려 하면 빈 방아쇠 소리만 낸다.
+            if (!Fire(PlayerForward()) && playing && !Inventory().Armed())
+                PushSound(audio::SoundId::DryFire);
         }
 
     }

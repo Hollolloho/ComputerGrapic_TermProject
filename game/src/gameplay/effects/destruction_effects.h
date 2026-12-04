@@ -55,6 +55,11 @@ public:
         return enemies.at(slot).debris;
     }
 
+    std::size_t EnemyCount() const
+    {
+        return enemies.size();
+    }
+
     int Bursts() const
     {
         return bursts;

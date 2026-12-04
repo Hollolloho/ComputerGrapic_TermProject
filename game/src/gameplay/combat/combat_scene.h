@@ -1,6 +1,7 @@
 // 전투 장면의 입력, 전투 갱신과 화면 표시를 연결한다.
 #pragma once
 
+#include "audio/sound_table.h"
 #include "gameplay/campaign/campaign_door.h"
 #include "gameplay/campaign/campaign_flow.h"
 #include "gameplay/player/player_camera.h"
@@ -17,6 +18,7 @@
 #include "stage_preview.h"
 #include <filesystem>
 #include <string>
+#include <utility>
 
 struct GLFWwindow;
 struct Camera;
@@ -183,7 +185,19 @@ public:
 
     std::string StatusTitle(bool paused) const;
 
+    // 이번 프레임에 모은 효과음 요청을 가져가고 비운다(GameScene이 재생한다).
+    std::vector<audio::SoundEvent> TakeSounds() { return std::exchange(sounds, {}); }
+    // 지금 울려야 하는 반복음(깨어 있는 드론 비행음, 발사 중인 중간 보스 빔).
+    std::vector<audio::LoopSource> LoopSources() const;
+
 private:
+    void PushSound(audio::SoundId id);
+    void PushSound(audio::SoundId id, const glm::vec3& position);
+    // 구역을 불러오거나 다시 시작한 직후의 상태를 기억해 그 순간에는 소리를 내지 않는다.
+    void RememberSoundStates();
+    // 전투 기록과 상태 변화(중간 보스·코어 단계, 문, 파괴)를 소리 요청으로 바꾼다.
+    void CollectSounds();
+
     void BeginCombatMap();
     void PrepareEntry();
     void PrepareCorridor();
@@ -237,6 +251,12 @@ private:
     double movementScale{0.05};
     combat::CombatFeedback feedback;
     combat::DestructionEffects destruction;
+    std::vector<audio::SoundEvent> sounds;
+    combat::LaserPhase midbossPhase{};
+    bool midbossAlive{};
+    combat::MagneticPhase corePhase{};
+    std::array<DoorState, 4> doorStates{};
+    int lastBursts{};
     void ObserveDestruction();
     // 지금 화면에 있는 레이저마다 플레이어를 겨누는지 모은다(붉은 가장자리 경고용).
     std::vector<LaserTarget> CollectLaserTargets(float gameDeltaTime) const;

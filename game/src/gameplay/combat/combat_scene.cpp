@@ -39,6 +39,7 @@ void CombatScene::Reset()
     camera.SetPose(CameraRoot(), rotY, rotX);
     // Held input remains latched until release (R must not create a fresh shot).
     lookHeld = false;
+    RememberSoundStates();
 }
 
 void CombatScene::Update(double realDeltaTime, double gameDeltaTime, float strafeAmount)
@@ -99,23 +100,40 @@ void CombatScene::UpdateVisualEffects(double realDeltaTime, double gameDeltaTime
 {
     destruction.UpdateWorld(static_cast<float>(gameDeltaTime));
     ObserveDestruction();
+    const int deathsBefore = destruction.DeathEvents();
     destruction.ObserveHealth(PlayerHealth());
+    if (destruction.DeathEvents() > deathsBefore)
+        PushSound(audio::SoundId::PlayerDeath);
     const bool rotateRotor = BattleResult() == combat::EncounterResult::Running &&
         (IsCoreMode() || (IsDroneMode() && encounter.EnemyAlive()) || !encounter.ExtraDrones().empty());
     combatView.Update(realDeltaTime, gameDeltaTime, strafeAmount, rotateRotor);
     // 이번 프레임에 드론이 쏜 탄마다 총구 에너지 고리를 하나씩 만든다. 가져간 기록은 비워진다.
     for (const auto& shot : activeBattle->TakeDroneShots())
+    {
         combatView.OnDroneShot(shot.origin, shot.direction);
+        PushSound(audio::SoundId::DroneShot, shot.origin);
+    }
     // 보스가 공격한 순간마다(코어 자기장 파동 등) 청자색 전자기장 연출을 하나씩 만든다.
     for (const auto& shot : activeBattle->TakeBossShots())
+    {
         combatView.OnBossFire(shot.origin, shot.direction);
+        PushSound(audio::SoundId::CorePulse);
+        PushSound(audio::SoundId::CorePulseBoom);
+    }
     // 모든 레이저(포탑·드론 조준선, 중간 보스 빔)가 플레이어를 겨누는지로 화면 가장자리 붉은 경고를 갱신한다.
     combatView.UpdateTargetWarning(gameDeltaTime, CollectLaserTargets(static_cast<float>(gameDeltaTime)));
     feedback.Update(static_cast<float>(gameDeltaTime));
     const auto forward = PlayerForward();
     const auto right = glm::normalize(glm::cross(forward, CurrentPlayerView().up));
     const auto origin = PlayerEye() + forward * 0.8f + right * 0.22f + glm::vec3(0, -0.14f, 0);
+    const int hitsBefore = feedback.DamageEvents();
+    const int breaksBefore = feedback.BreakBursts();
     feedback.Observe(PlayerHealth(), Inventory().Breaks(), origin, right, forward);
+    if (feedback.DamageEvents() > hitsBefore)
+        PushSound(audio::SoundId::PlayerHit);
+    if (feedback.BreakBursts() > breaksBefore)
+        PushSound(audio::SoundId::WeaponBreak);
+    CollectSounds();
 }
 
 std::vector<LaserTarget> CombatScene::CollectLaserTargets(float gameDeltaTime) const

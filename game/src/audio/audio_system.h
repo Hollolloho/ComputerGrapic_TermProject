@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <filesystem>
 #include <memory>
+#include <vector>
 
 namespace aegis::audio
 {
@@ -39,6 +40,9 @@ public:
     LoopHandle StartLoop(SoundId id, const glm::vec3& position);
     void MoveLoop(LoopHandle handle, const glm::vec3& position);
     void StopLoop(LoopHandle handle);
+    // 이번 프레임에 울려야 하는 반복음 전체를 넘긴다. 새로 생긴 것은 켜고, 있던 것은 옮기고, 사라진 것은 끈다.
+    // 적이 쓰러지거나 꺼지면 목록에서 빠지므로 반복음이 개체의 수명을 따른다.
+    void SyncLoops(const std::vector<LoopSource>& sources);
     // 구역을 바꾸거나 다시 시작할 때 울리던 효과음과 반복음을 모두 끈다(배경음은 그대로).
     void StopEffects();
 

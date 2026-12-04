@@ -8,6 +8,8 @@ namespace aegis::combat
 void EnemyPowerOn::Clear()
 {
     startTimes.clear();
+    positions.clear();
+    started.clear();
     elapsed = 0.f;
     dormant = false;
 }
@@ -21,14 +23,22 @@ void EnemyPowerOn::Start(std::span<const glm::vec3> positions, const glm::vec3& 
     std::stable_sort(order.begin(), order.end(), [&](std::size_t a, std::size_t b)
                      { return glm::distance(positions[a], eye) < glm::distance(positions[b], eye); });
     startTimes.resize(positions.size());
+    this->positions.assign(positions.begin(), positions.end());
     for (std::size_t rank = 0; rank < order.size(); ++rank)
         startTimes[order[rank]] = PowerOnTuning.firstDelay + PowerOnTuning.stagger * static_cast<float>(rank);
 }
 
 void EnemyPowerOn::Update(float gameDeltaTime)
 {
-    if (!startTimes.empty())
-        elapsed += gameDeltaTime;
+    if (startTimes.empty())
+        return;
+    const float before = elapsed;
+    elapsed += gameDeltaTime;
+    for (std::size_t slot = 0; slot < startTimes.size(); ++slot)
+    {
+        if (before < startTimes[slot] && elapsed >= startTimes[slot])
+            started.push_back(positions[slot]);
+    }
 }
 
 float EnemyPowerOn::Progress(std::size_t slot) const

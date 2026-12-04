@@ -192,6 +192,7 @@ UiAction CampaignMenu::SampleInput(GLFWwindow* window, bool active, const UiPage
             focusedButton = NextEnabledButton(page, focusedButton, previous ? -1 : 1);
             draggingSlider = pressedButton = -1;
             consumed = true;
+            sounds.push_back(audio::SoundId::UiMove);
         }
         if (page.settingsMenu)
         {
@@ -239,6 +240,7 @@ UiAction CampaignMenu::SampleInput(GLFWwindow* window, bool active, const UiPage
             }
             if (enter && !enterHeld && focusedButton >= 0 && !page.buttons[focusedButton].IsSlider())
                 selected = page.buttons[focusedButton].action;
+            if (changed) sounds.push_back(audio::SoundId::UiSliderTick);
             if (changed && draggingSlider < 0) settings.Save();
             // 설정이 입력을 소유한다. 클릭이나 Enter가 전투로 새지 않게 한다.
             consumed = true;
@@ -262,6 +264,11 @@ UiAction CampaignMenu::SampleInput(GLFWwindow* window, bool active, const UiPage
                 selected = page.buttons[focusedButton].action;
             }
         }
+    }
+    if (selected != UiAction::None)
+    {
+        const bool back = selected == UiAction::SettingsBack || selected == UiAction::Title || selected == UiAction::Resume;
+        sounds.push_back(back ? audio::SoundId::UiBack : audio::SoundId::UiSelect);
     }
     if (page.titleArt && selected != UiAction::None)
     {
@@ -290,7 +297,8 @@ UiPage CampaignMenu::Page(const CampaignFlow& flow, const GameSettings& settings
     {
         page.title = L"제작 · 출처";
         page.body = L"제작: 홍준호 · 윤형균\n시간 전투 참고: SUPERHOT\n라이브러리: GLEW · GLFW · GLM · "
-                    L"Assimp\n한글: Windows 맑은 고딕 (폰트 파일 미배포)\n모델·텍스처 제작: Codex · Tripo AI "
+                    L"Assimp · miniaudio\n사운드: Kenney · OpenGameArt (CC0)\n한글: Windows 맑은 고딕 (폰트 파일 미배포)\n"
+                    L"모델·텍스처 제작: Codex · Tripo AI "
                     L"활용\n라이선스 원문: external 폴더의 각 라이브러리";
         page.buttons.push_back({UiAction::Title, L"시작 화면으로", 218, 558, 588, 52, true});
         page.footer = L"Esc 돌아가기 · Enter 선택";

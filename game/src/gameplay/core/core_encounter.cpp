@@ -250,6 +250,8 @@ void CoreEncounter::SpawnEnemyBullet(const glm::vec3& muzzle, const glm::vec3& t
         ++enemyShots;
         if (bulletStyle == BulletStyle::Drone)
             droneShots.push_back({muzzle, target - muzzle});
+        else
+            turretShots.push_back({muzzle, target - muzzle});
     }
 }
 
