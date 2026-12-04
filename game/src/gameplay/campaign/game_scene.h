@@ -55,6 +55,9 @@ public:
     const combat::AnalysisSession& AnalysisState() const;
     const CombatScene& Combat() const;
     const audio::AudioSystem& Audio() const { return audio; }
+    // 디버그: F5 권총음, F6 메뉴 클릭음 후보를 다음 것으로 바꾸고 한 번 들려준다.
+    void CycleGunCandidate();
+    void CycleClickCandidate();
 
 private:
     // 스테이지 상태에 들어갈 때의 처리. 진행(continuing)은 체력·무기·시점을 이어받고,
@@ -76,6 +79,10 @@ private:
     CampaignTransition transition;
     CombatScene combatScene;
     audio::AudioSystem audio;
+    int gunCandidate{audio::DefaultGunCandidate};
+    int clickCandidate{audio::DefaultClickCandidate};
+    float auditionLabelTime{};
+    std::wstring AuditionLabel() const;
     std::uint64_t playerSpawnRevision{};
 
     bool quitRequested{};

@@ -7,7 +7,7 @@ CC0 1.0 원문: https://creativecommons.org/publicdomain/zero/1.0/
 [효과음] Sci-Fi Sounds 1.0 - Kenney (www.kenney.nl)
   페이지: https://kenney.nl/assets/sci-fi-sounds
   라이선스: Creative Commons Zero, CC0 (팩의 License.txt: "free to use in personal, educational and commercial projects")
-  파일: sfx/laserRetro_000.ogg, sfx/laserSmall_000.ogg, sfx/laserLarge_000.ogg,
+  파일: sfx/laserSmall_000.ogg, sfx/laserLarge_000.ogg,
         sfx/forceField_000.ogg, sfx/forceField_001.ogg, sfx/forceField_002.ogg,
         sfx/explosionCrunch_000.ogg, sfx/explosionCrunch_002.ogg, sfx/explosionCrunch_004.ogg,
         sfx/impactMetal_000.ogg, sfx/impactMetal_003.ogg,
@@ -17,8 +17,7 @@ CC0 1.0 원문: https://creativecommons.org/publicdomain/zero/1.0/
 [효과음·메뉴] Interface Sounds - Kenney (www.kenney.nl)
   페이지: https://kenney.nl/assets/interface-sounds
   라이선스: Creative Commons Zero, CC0
-  파일: sfx/confirmation_001.ogg, sfx/drop_002.ogg, sfx/click_003.ogg, sfx/glass_002.ogg, sfx/error_006.ogg,
-        ui/select_001.ogg, ui/click_001.ogg, ui/back_001.ogg, ui/tick_001.ogg, ui/toggle_001.ogg
+  파일: sfx/confirmation_001.ogg, sfx/drop_002.ogg, sfx/click_003.ogg, sfx/glass_002.ogg, sfx/error_006.ogg
 
 [배경음] OpenGameArt.org (각 페이지 라이선스: CC0)
   bgm/pondering_the_cosmos.mp3 - "Pondering the Cosmos" by Ruskerdax
@@ -29,6 +28,17 @@ CC0 1.0 원문: https://creativecommons.org/publicdomain/zero/1.0/
       https://opengameart.org/content/technological-messup (원래 이름: tecnological_messup_v2_0.ogg)
   bgm/boss_battle_9_metal_opening.wav, bgm/boss_battle_9_metal_loop.wav - "Boss Battle #9 [Metal]" by nene
       https://opengameart.org/content/boss-battle-9-metal
+
+[권총음·메뉴 클릭음 후보] candidates/ (귀로 고르는 중인 임시 후보, 고른 뒤 정리)
+  합성(이 프로젝트에서 numpy로 직접 만듦, CC0로 배포): gun_1~3, click_1~3, hover_1~3
+  CC0 팩을 자르고 겹쳐 만듦:
+    gun_4: Kenney Impact Sounds impactPlate_heavy_003 + impactMetal_light_001
+    gun_5: Kenney Impact Sounds impactMetal_heavy_000 + impactMetal_medium_002 + impactPunch_heavy_002
+    gun_6: Kenney Sci-Fi Sounds explosionCrunch_000 앞부분
+    click_4/hover_4: Kenney Interface Sounds click_005
+    click_5/hover_5: Kenney Impact Sounds impactMetal_medium_002
+    click_6/hover_6: Kenney Impact Sounds impactGeneric_light_000
+  Kenney Impact Sounds: https://kenney.nl/assets/impact-sounds (Creative Commons Zero, CC0)
 
 재생 라이브러리: miniaudio 0.11.26 (David Reid, 퍼블릭 도메인 또는 MIT-0), stb_vorbis 1.22 (Sean Barrett, MIT 또는 퍼블릭 도메인)
   원문: external/miniaudio/LICENSE, external/miniaudio/stb_vorbis.c 끝부분

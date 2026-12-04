@@ -463,6 +463,31 @@ void AudioSystem::StopEffects()
     impl->Log("stop effects");
 }
 
+bool AudioSystem::ReplaceSound(SoundId id, const char* path)
+{
+    if (!impl || id >= SoundId::Count || !path)
+        return false;
+    const auto& entry = FindSound(id);
+    auto& slot = impl->slots[static_cast<std::size_t>(id)];
+    for (auto& voice : slot.voices)
+        ma_sound_uninit(voice.sound.get());
+    slot.voices.clear();
+    if (slot.prototype)
+        ma_sound_uninit(slot.prototype.get());
+    slot.prototype.reset();
+    auto prototype = std::make_unique<ma_sound>();
+    if (ma_sound_init_from_file(&impl->engine, impl->Path(path).c_str(), MA_SOUND_FLAG_DECODE, impl->Group(entry.bus),
+                                nullptr, prototype.get()) != MA_SUCCESS)
+    {
+        impl->Log(std::string("missing sound ") + path);
+        return false;
+    }
+    slot.prototype = std::move(prototype);
+    slot.lastPlay = -1e9;
+    impl->Log(std::string("replace ") + entry.path + " -> " + path);
+    return true;
+}
+
 void AudioSystem::PlayMusic(MusicId id)
 {
     if (!impl || id == impl->requestedMusic)

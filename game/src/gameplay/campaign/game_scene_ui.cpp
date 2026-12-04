@@ -142,6 +142,12 @@ UiPage GameScene::Page() const
         page.footer.clear();
         page.timeStatus.clear();
     }
+    // F5/F6으로 소리 후보를 바꾼 직후에는 지금 번호를 잠깐 보여 준다.
+    if (auditionLabelTime > 0 && page.warning.empty())
+    {
+        page.warning = AuditionLabel();
+        page.danger = false;
+    }
     // 입력을 받지 않는 프레임에는 이전 전투 상태 대신 정지 안내를 보여준다.
     if (!page.panel && !inputActive)
     {

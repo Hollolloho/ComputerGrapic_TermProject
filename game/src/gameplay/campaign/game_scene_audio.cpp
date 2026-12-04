@@ -1,5 +1,8 @@
 // 캠페인 화면·구역과 전투 장면의 소리 요청을 AudioSystem에 전달한다.
 #include "game_scene.h"
+#include <algorithm>
+#include <iostream>
+#include <iterator>
 
 namespace aegis
 {
@@ -45,5 +48,33 @@ void GameScene::UpdateAudio(double realDeltaTime)
                                flow.Stage() != CampaignStage::Entry;
     audio.SyncLoops(combatVisible ? combatScene.LoopSources() : std::vector<audio::LoopSource>{});
     audio.Update(static_cast<float>(realDeltaTime));
+    auditionLabelTime = std::max(0.f, auditionLabelTime - static_cast<float>(realDeltaTime));
+}
+
+std::wstring GameScene::AuditionLabel() const
+{
+    return L"권총음 " + std::to_wstring(gunCandidate + 1) + L"/" + std::to_wstring(std::size(audio::GunCandidates)) +
+           L" · 클릭음 " + std::to_wstring(clickCandidate + 1) + L"/" + std::to_wstring(std::size(audio::ClickCandidates));
+}
+
+void GameScene::CycleGunCandidate()
+{
+    gunCandidate = (gunCandidate + 1) % static_cast<int>(std::size(audio::GunCandidates));
+    audio.ReplaceSound(audio::SoundId::PlayerShot, audio::GunCandidates[gunCandidate]);
+    audio.Play(audio::SoundId::PlayerShot);
+    auditionLabelTime = audio::AuditionLabelSeconds;
+    std::cout << "gun candidate " << gunCandidate + 1 << ": " << audio::GunCandidates[gunCandidate] << '\n';
+}
+
+void GameScene::CycleClickCandidate()
+{
+    clickCandidate = (clickCandidate + 1) % static_cast<int>(std::size(audio::ClickCandidates));
+    for (const auto id : audio::ClickCandidateSounds)
+        audio.ReplaceSound(id, audio::ClickCandidates[clickCandidate]);
+    for (const auto id : audio::HoverCandidateSounds)
+        audio.ReplaceSound(id, audio::HoverCandidates[clickCandidate]);
+    audio.Play(audio::SoundId::UiSelect);
+    auditionLabelTime = audio::AuditionLabelSeconds;
+    std::cout << "click candidate " << clickCandidate + 1 << ": " << audio::ClickCandidates[clickCandidate] << '\n';
 }
 } // namespace aegis

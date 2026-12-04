@@ -45,6 +45,8 @@ public:
     void SyncLoops(const std::vector<LoopSource>& sources);
     // 구역을 바꾸거나 다시 시작할 때 울리던 효과음과 반복음을 모두 끈다(배경음은 그대로).
     void StopEffects();
+    // 표의 파일 대신 다른 파일로 그 소리를 다시 읽는다(후보 비교용). 실패하면 소리 없이 둔다.
+    bool ReplaceSound(SoundId id, const char* path);
 
     // 같은 곡을 다시 요청하면 아무것도 하지 않는다. 다른 곡이면 겹쳐 넘어간다.
     void PlayMusic(MusicId id);

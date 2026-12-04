@@ -332,6 +332,16 @@ void GameFrameWork::KeyCallBack(GLFWwindow* window, int key, int, int action, in
 		game.restartFrameTime = true;
 		std::cout << "VSync " << (game.vsync ? "on" : "off") << '\n';
 	}
+	else if (key == GLFW_KEY_F5)
+	{
+		// 디버그: 권총음 후보를 다음 것으로 바꾸고 한 번 들려준다.
+		game.scene.CycleGunCandidate();
+	}
+	else if (key == GLFW_KEY_F6)
+	{
+		// 디버그: 메뉴 클릭음 후보를 다음 것으로 바꾸고 한 번 들려준다.
+		game.scene.CycleClickCandidate();
+	}
 	else if (key == GLFW_KEY_F8)
 	{
 		game.scene.ToggleShotDebug();

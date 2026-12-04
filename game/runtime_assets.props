@@ -138,17 +138,29 @@
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\impactMetal_000.ogg" TargetPath="asset\audio\sfx\impactMetal_000.ogg" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\impactMetal_003.ogg" TargetPath="asset\audio\sfx\impactMetal_003.ogg" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\laserLarge_000.ogg" TargetPath="asset\audio\sfx\laserLarge_000.ogg" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\laserRetro_000.ogg" TargetPath="asset\audio\sfx\laserRetro_000.ogg" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\laserSmall_000.ogg" TargetPath="asset\audio\sfx\laserSmall_000.ogg" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\lowFrequency_explosion_000.ogg" TargetPath="asset\audio\sfx\lowFrequency_explosion_000.ogg" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\lowFrequency_explosion_001.ogg" TargetPath="asset\audio\sfx\lowFrequency_explosion_001.ogg" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\spaceEngineSmall_000.ogg" TargetPath="asset\audio\sfx\spaceEngineSmall_000.ogg" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\thrusterFire_000.ogg" TargetPath="asset\audio\sfx\thrusterFire_000.ogg" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\ui\back_001.ogg" TargetPath="asset\audio\ui\back_001.ogg" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\ui\click_001.ogg" TargetPath="asset\audio\ui\click_001.ogg" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\ui\select_001.ogg" TargetPath="asset\audio\ui\select_001.ogg" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\ui\tick_001.ogg" TargetPath="asset\audio\ui\tick_001.ogg" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\ui\toggle_001.ogg" TargetPath="asset\audio\ui\toggle_001.ogg" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\click_1.wav" TargetPath="asset\audio\candidates\click_1.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\click_2.wav" TargetPath="asset\audio\candidates\click_2.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\click_3.wav" TargetPath="asset\audio\candidates\click_3.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\click_4.wav" TargetPath="asset\audio\candidates\click_4.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\click_5.wav" TargetPath="asset\audio\candidates\click_5.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\click_6.wav" TargetPath="asset\audio\candidates\click_6.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\gun_1.wav" TargetPath="asset\audio\candidates\gun_1.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\gun_2.wav" TargetPath="asset\audio\candidates\gun_2.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\gun_3.wav" TargetPath="asset\audio\candidates\gun_3.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\gun_4.wav" TargetPath="asset\audio\candidates\gun_4.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\gun_5.wav" TargetPath="asset\audio\candidates\gun_5.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\gun_6.wav" TargetPath="asset\audio\candidates\gun_6.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\hover_1.wav" TargetPath="asset\audio\candidates\hover_1.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\hover_2.wav" TargetPath="asset\audio\candidates\hover_2.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\hover_3.wav" TargetPath="asset\audio\candidates\hover_3.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\hover_4.wav" TargetPath="asset\audio\candidates\hover_4.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\hover_5.wav" TargetPath="asset\audio\candidates\hover_5.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\hover_6.wav" TargetPath="asset\audio\candidates\hover_6.wav" />
   </ItemGroup>
   <Target Name="CopyRuntimeAssets" AfterTargets="Build">
     <Copy SourceFiles="@(RuntimeAsset)" DestinationFiles="@(RuntimeAsset->'$(OutDir)%(TargetPath)')" SkipUnchangedFiles="true" />

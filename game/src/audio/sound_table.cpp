@@ -11,7 +11,7 @@ using enum SoundId;
 // 순서는 SoundId와 같아야 한다(FindSound가 번호로 찾는다).
 const std::array<SoundEntry, static_cast<std::size_t>(Count)> Sounds{{
     //  id                 path                                     vol   jitter max  interval loop   spatial bus
-    {PlayerShot,         "asset/audio/sfx/laserRetro_000.ogg",      .80f, .05f, 3, .05f, false, false, SoundBus::Sfx},
+    {PlayerShot,         "asset/audio/candidates/gun_3.wav",        .90f, .05f, 3, .05f, false, false, SoundBus::Sfx},
     {DryFire,            "asset/audio/sfx/click_003.ogg",           .90f, .00f, 1, .15f, false, false, SoundBus::Sfx},
     {WeaponPickup,       "asset/audio/sfx/confirmation_001.ogg",    .70f, .00f, 1, .10f, false, false, SoundBus::Sfx},
     {WeaponDrop,         "asset/audio/sfx/drop_002.ogg",            .70f, .00f, 1, .10f, false, false, SoundBus::Sfx},
@@ -37,11 +37,11 @@ const std::array<SoundEntry, static_cast<std::size_t>(Count)> Sounds{{
     {PlayerDeath,        "asset/audio/sfx/lowFrequency_explosion_000.ogg", 1.0f, .00f, 1, .50f, false, false, SoundBus::Sfx},
     {DoorOpen,           "asset/audio/sfx/doorOpen_001.ogg",        .80f, .00f, 2, .20f, false, true,  SoundBus::Sfx},
     {Warning,            "asset/audio/sfx/error_006.ogg",           .60f, .00f, 1, .25f, false, false, SoundBus::Sfx},
-    {UiMove,             "asset/audio/ui/select_001.ogg",           .50f, .00f, 2, .03f, false, false, SoundBus::Ui},
-    {UiSelect,           "asset/audio/ui/click_001.ogg",            .70f, .00f, 2, .05f, false, false, SoundBus::Ui},
-    {UiBack,             "asset/audio/ui/back_001.ogg",             .70f, .00f, 2, .05f, false, false, SoundBus::Ui},
-    {UiSliderTick,       "asset/audio/ui/tick_001.ogg",             .55f, .00f, 2, .04f, false, false, SoundBus::Ui},
-    {UiPause,            "asset/audio/ui/toggle_001.ogg",           .60f, .00f, 1, .10f, false, false, SoundBus::Ui},
+    {UiMove,             "asset/audio/candidates/hover_1.wav",      .80f, .00f, 2, .03f, false, false, SoundBus::Ui},
+    {UiSelect,           "asset/audio/candidates/click_1.wav",      .90f, .00f, 2, .05f, false, false, SoundBus::Ui},
+    {UiBack,             "asset/audio/candidates/click_1.wav",      .80f, .00f, 2, .05f, false, false, SoundBus::Ui},
+    {UiSliderTick,       "asset/audio/candidates/hover_1.wav",      .70f, .00f, 2, .04f, false, false, SoundBus::Ui},
+    {UiPause,            "asset/audio/candidates/click_1.wav",      .90f, .00f, 1, .10f, false, false, SoundBus::Ui},
 }};
 
 const std::array<MusicEntry, static_cast<std::size_t>(MusicId::Count)> Music{{
