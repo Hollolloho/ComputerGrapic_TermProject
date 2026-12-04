@@ -24,6 +24,8 @@ private:
 	bool fireClicked = false;
 	bool cursorCaptured = false;
 	bool cameraSynced = false;
+	// 수직 동기화. F7로 켜고 끄며 끊김을 비교한다.
+	bool vsync = true;
 	std::uint64_t cameraSpawnRevision = 0;
 	double movementTimeScale = 0.05;
 	float actualTravel = 0.f;

@@ -41,6 +41,9 @@ int GameFrameWork::Run()
 
 		double currentTime = glfwGetTime();
 		double deltaTime = currentTime - previousTime;
+		// 창 끌기·멈춤 뒤 수 초가 한꺼번에 흐르지 않게 한 프레임은 0.25초까지만 처리한다.
+		const double MaxFrameTime = 0.25;
+		deltaTime = std::min(deltaTime, MaxFrameTime);
 		previousTime = currentTime;
 		Update(deltaTime);
 		if (glfwWindowShouldClose(window))
@@ -66,7 +69,7 @@ bool GameFrameWork::Init()
 	glewExperimental = GL_TRUE;
 	if (glewInit() != GLEW_OK)
 		return false;
-	glfwSwapInterval(1);
+	glfwSwapInterval(vsync ? 1 : 0);
 	glEnable(GL_DEPTH_TEST);
 	glClearColor(0.08f, 0.11f, 0.15f, 1.0f);
 
@@ -84,7 +87,7 @@ bool GameFrameWork::Init()
 	WindowFocusCallback(window, glfwGetWindowAttrib(window, GLFW_FOCUSED));
 
 	std::cout << "WASD: move | mouse: aim | LMB: fire | E: use | G: drop | Shift: normal time\n"
-		"E at unlocked door: open | F8: shot debug | R: restart campaign | Esc/Space: pause | Q: quit\n";
+		"E at unlocked door: open | F7: vsync | F8: shot debug | R: restart campaign | Esc/Space: pause | Q: quit\n";
 	return true;
 }
 
@@ -321,6 +324,14 @@ void GameFrameWork::KeyCallBack(GLFWwindow* window, int key, int, int action, in
 	{
 		game.scene.TogglePause();
 		game.restartFrameTime = true;
+	}
+	else if (key == GLFW_KEY_F7)
+	{
+		// 수직 동기화를 켜고 끈다(끄면 모니터 주사율보다 빠르게 그린다).
+		game.vsync = !game.vsync;
+		glfwSwapInterval(game.vsync ? 1 : 0);
+		game.restartFrameTime = true;
+		std::cout << "VSync " << (game.vsync ? "on" : "off") << '\n';
 	}
 	else if (key == GLFW_KEY_F8)
 	{
