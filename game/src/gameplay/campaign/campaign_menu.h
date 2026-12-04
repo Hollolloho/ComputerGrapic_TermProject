@@ -12,14 +12,16 @@ class CampaignMenu
 {
 public:
     bool Init(const std::filesystem::path& projectDirectory);
-    UiPage Page(const CampaignFlow& flow) const;
-    UiAction SampleInput(GLFWwindow* window, bool active, const UiPage& page, bool& consumed);
+    UiPage Page(const CampaignFlow& flow, const GameSettings& settings) const;
+    UiAction SampleInput(GLFWwindow* window, bool active, const UiPage& page, GameSettings& settings, bool& consumed);
     UiAction UpdateTitle(double realDeltaTime);
     void Draw(const UiPage& page, int width, int height) const;
     void Clear();
 
     void ShowCredits(bool show) { showCredits = show; }
     bool CreditsVisible() const { return showCredits; }
+    void FocusSettings();
+    void RestoreFocus(const UiPage& page, UiAction action);
 
 private:
     void DrawTitle(const UiPage& page, int width, int height) const;
@@ -39,6 +41,9 @@ private:
     bool mouseHeld{};
     bool enterHeld{};
     bool upHeld{}, downHeld{}, tabHeld{};
+    bool leftHeld{}, rightHeld{};
+    int draggingSlider{-1};
+    int pressedButton{-1};
     int focusedButton{-1};
     std::wstring focusedPage;
     float mouseX{};

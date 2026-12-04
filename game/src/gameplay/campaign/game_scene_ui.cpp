@@ -9,7 +9,7 @@ void GameScene::SampleInput(GLFWwindow* window, bool canReceiveInput, bool fireC
     inputActive = canReceiveInput;
     bool consumed = false;
     const auto action = menu.SampleInput(window, canReceiveInput && !transition.Active() && !AnalysisActive(),
-                                         Page(), consumed);
+                                         Page(), settings, consumed);
     ChooseAction(action);
     const bool combatInputActive = canReceiveInput && !transition.Active() && !consumed &&
                                    (flow.WorldRuns() || AnalysisActive());
@@ -41,6 +41,24 @@ void GameScene::ApplyAction(UiAction action)
         break;
     case UiAction::Help:
         flow.ShowHelp();
+        break;
+    case UiAction::Settings:
+        if (flow.OpenSettings()) menu.FocusSettings();
+        break;
+    case UiAction::SettingsBack:
+        if (SettingsActive())
+        {
+            settings.Save();
+            flow.CloseSettings();
+            menu.RestoreFocus(menu.Page(flow, settings), UiAction::Settings);
+        }
+        break;
+    case UiAction::ResetDefaults:
+        if (SettingsActive())
+        {
+            settings.ResetDefaults();
+            settings.Save();
+        }
         break;
     case UiAction::Title:
         flow.ToTitle();
@@ -88,6 +106,11 @@ void GameScene::ApplyAction(UiAction action)
 bool GameScene::TogglePause()
 {
     if (transition.Active()) return false;
+    if (SettingsActive())
+    {
+        ApplyAction(UiAction::SettingsBack);
+        return true;
+    }
     if (menu.CreditsVisible())
     {
         menu.ShowCredits(false);
@@ -103,7 +126,7 @@ bool GameScene::TogglePause()
 
 UiPage GameScene::Page() const
 {
-    auto page = menu.Page(flow);
+    auto page = menu.Page(flow, settings);
     if (!menu.CreditsVisible() && flow.Screen() == CampaignScreen::Playing &&
         flow.Stage() != CampaignStage::Entry)
     {
@@ -132,6 +155,7 @@ std::string GameScene::StatusTitle() const
     case CampaignScreen::Help:    screen = "HELP"; break;
     case CampaignScreen::Playing: break;
     case CampaignScreen::Paused:  screen = "PAUSED"; break;
+    case CampaignScreen::Settings: screen = "SETTINGS"; break;
     case CampaignScreen::Failed:  screen = "FAILED"; break;
     case CampaignScreen::Victory: screen = "VICTORY"; break;
     }

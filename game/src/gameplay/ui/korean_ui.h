@@ -6,6 +6,7 @@
 #include <glm/glm.hpp>
 #include <vector>
 #include <utility>
+#include "gameplay/settings/game_settings.h"
 
 namespace aegis
 {
@@ -15,6 +16,9 @@ enum class UiAction
     Start,
     Help,
     Credits,
+    Settings,
+    SettingsBack,
+    ResetDefaults,
     Title,
     Advance,
     Analyze,
@@ -33,11 +37,31 @@ struct UiButton
     float width{};
     float height{};
     bool enabled{true};
+    GameSetting setting{GameSetting::Count};
+    float value{};
+
+    bool IsSlider() const { return setting != GameSetting::Count; }
+    float TrackLeft() const { return x + width * .47f; }
+    float TrackWidth() const { return width * .34f; }
 
     bool Contains(float px, float py) const
     {
         return px >= x && px <= x + width && py >= y && py <= y + height;
     }
+};
+
+// 기존 메뉴의 논리 페이지 안에서 안전 여백과 행 간격을 잡는다.
+struct SettingsLayout
+{
+    static constexpr float PageWidth = 1024.f, PageHeight = 768.f;
+    static constexpr float PanelX = PageWidth * .18f, PanelY = PageHeight * .15f;
+    static constexpr float PanelWidth = PageWidth * .64f, PanelHeight = PageHeight * .72f;
+    static constexpr float Left = PageWidth * .213f, Width = PageWidth * .574f;
+    static constexpr float TitleY = PageHeight * .177f, NoticeY = PageHeight * .275f;
+    static constexpr float RowY = PageHeight * .325f, RowGap = PageHeight * .088f;
+    static constexpr float RowHeight = PageHeight * .073f;
+    static constexpr float ButtonY = PageHeight * .70f, ButtonHeight = PageHeight * .063f;
+    static constexpr float WarningY = PageHeight * .775f, FooterY = PageHeight * .813f;
 };
 
 struct UiPage
@@ -54,6 +78,7 @@ struct UiPage
     bool titleArt{};
     bool entryMenu{};
     bool analysisMenu{};
+    bool settingsMenu{};
 };
 
 class KoreanUi

@@ -42,8 +42,25 @@ bool CampaignFlow::Advance()
 
 bool CampaignFlow::JumpTo(CampaignStage target)
 {
+    screenStack.clear();
     stage = target;
     screen = CampaignScreen::Playing;
+    return true;
+}
+
+bool CampaignFlow::OpenSettings()
+{
+    if (screen != CampaignScreen::Title && screen != CampaignScreen::Paused) return false;
+    screenStack.push_back(screen);
+    screen = CampaignScreen::Settings;
+    return true;
+}
+
+bool CampaignFlow::CloseSettings()
+{
+    if (screen != CampaignScreen::Settings || screenStack.empty()) return false;
+    screen = screenStack.back();
+    screenStack.pop_back();
     return true;
 }
 
@@ -106,6 +123,7 @@ bool CampaignFlow::Restart()
 
 void CampaignFlow::ToTitle()
 {
+    screenStack.clear();
     stage = CampaignStage::Entry;
     screen = CampaignScreen::Title;
 }

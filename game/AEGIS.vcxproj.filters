@@ -122,6 +122,8 @@
     <ClCompile Include="src\gameplay\campaign\campaign_door.cpp"><Filter>Gameplay\Campaign\Environment</Filter></ClCompile>
     <ClInclude Include="src\gameplay\campaign\campaign_door.h"><Filter>Gameplay\Campaign\Environment</Filter></ClInclude>
     <ClInclude Include="src\gameplay\campaign\campaign_menu.h"><Filter>Gameplay\Campaign\UI</Filter></ClInclude>
+    <ClInclude Include="src\gameplay\settings\game_settings.h"><Filter>Gameplay\Campaign\UI</Filter></ClInclude>
+    <ClCompile Include="src\gameplay\settings\game_settings.cpp"><Filter>Gameplay\Campaign\UI</Filter></ClCompile>
     <ClCompile Include="src\gameplay\campaign\campaign_menu.cpp"><Filter>Gameplay\Campaign\UI</Filter></ClCompile>
     <ClInclude Include="src\gameplay\campaign\campaign_transition.h"><Filter>Gameplay\Campaign\UI</Filter></ClInclude>
     <ClCompile Include="src\gameplay\campaign\campaign_transition.cpp"><Filter>Gameplay\Campaign\UI</Filter></ClCompile>

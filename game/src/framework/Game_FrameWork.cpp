@@ -11,7 +11,6 @@
 namespace
 {
 	const double MaxSimulationStep = 0.05;
-	const float MouseSensitivity = 0.167f;
 	bool moveForward = false;
 	bool moveBackward = false;
 	bool moveLeft = false;
@@ -111,8 +110,8 @@ void GameFrameWork::Update(double deltaTime)
 	if (cursorCaptured)
 	{
 		// 마우스와 WASD는 렌더 프레임마다 한 번만 읽는다.
-		camera.Rotate(-static_cast<float>(mouseDeltaY) * MouseSensitivity,
-			-static_cast<float>(mouseDeltaX) * MouseSensitivity);
+		camera.Rotate(-static_cast<float>(mouseDeltaY) * scene.Settings().MouseSensitivity(),
+			-static_cast<float>(mouseDeltaX) * scene.Settings().MouseSensitivity());
 		camera.UpdateView();
 		SendPlayerView();
 		direction = ReadMovementDirection();
@@ -320,7 +319,7 @@ void GameFrameWork::KeyCallBack(GLFWwindow* window, int key, int, int action, in
 		}
 		game.restartFrameTime = true;
 	}
-	else if (key == GLFW_KEY_SPACE && !game.scene.AnalysisActive())
+	else if (key == GLFW_KEY_SPACE && !game.scene.AnalysisActive() && !game.scene.SettingsActive())
 	{
 		game.scene.TogglePause();
 		game.restartFrameTime = true;

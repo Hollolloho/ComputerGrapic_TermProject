@@ -35,6 +35,8 @@ public:
     // F1~F4 바로가기 전이. 입구 연출 중에는 받지 않는다.
     bool JumpToStage(CampaignStage target);
     bool QuitRequested() const { return quitRequested; }
+    bool SettingsActive() const { return flow.Screen() == CampaignScreen::Settings; }
+    const GameSettings& Settings() const { return settings; }
     std::string StatusTitle() const;
 
     bool SetPlayerView(const PlayerView& view);
@@ -62,6 +64,7 @@ private:
     UiPage Page() const;
 
     CampaignFlow flow;
+    GameSettings settings;
     CampaignEnvironment environment;
     CampaignMenu menu;
     CampaignTransition transition;

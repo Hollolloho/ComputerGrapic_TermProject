@@ -8,6 +8,9 @@
 #include <cmath>
 #include <cstdint>
 #include <initializer_list>
+#include <iomanip>
+#include <locale>
+#include <sstream>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
@@ -278,17 +281,39 @@ void DrawButtons(const MenuCanvas& canvas, const UiPage& page, int hover)
         const auto& b = page.buttons[i];
         const bool hovered = b.enabled && hover == i;
         const bool focused = b.enabled && page.focus == i;
+        const bool pressed = b.enabled && page.pressed == i;
         const bool primary = b.action == UiAction::Advance;
         const bool hasIcon = primary || b.action == UiAction::Analyze;
         const COLORREF label = b.enabled ? (focused || hovered || primary ? MenuText : MenuMuted) : DimText;
         const COLORREF accent = primary ? EmergencyAccent : MenuAccent;
         const COLORREF border = focused ? accent : hovered ? MenuMuted : MenuBorder;
-        const COLORREF fill = focused ? (primary ? RGB(46, 24, 23) : RGB(18, 45, 49))
+        const COLORREF fill = pressed ? RGB(30, 58, 61) : focused ? (primary ? RGB(46, 24, 23) : RGB(18, 45, 49))
                                     : hovered ? RGB(23, 37, 44) : RGB(12, 24, 30);
         canvas.Fill(b.x, b.y, b.width, b.height, fill);
         canvas.Frame(b.x, b.y, b.width, b.height, border);
         if (focused)
             canvas.Fill(b.x + 1, b.y + 1, 3, b.height - 2, accent);
+
+        if (b.IsSlider())
+        {
+            const auto range = GameSettingsConfig::Range(b.setting);
+            const float amount = std::clamp((b.value - range.minimum) / (range.maximum - range.minimum), 0.f, 1.f);
+            const float centerY = b.y + b.height * .5f;
+            canvas.Text(b.label, b.x + 20.f * horizontalScale, b.y, b.width * .43f - 20.f * horizontalScale,
+                        b.height, 22, focused, label, SingleLine);
+            canvas.Fill(b.TrackLeft(), centerY - 2, b.TrackWidth(), 4, MenuBorder);
+            canvas.Fill(b.TrackLeft(), centerY - 2, b.TrackWidth() * amount, 4, MenuAccent);
+            canvas.Fill(b.TrackLeft() + b.TrackWidth() * amount - 4, centerY - 10, 8, 20,
+                        pressed ? MenuText : focused ? MenuAccent : MenuMuted);
+            std::wostringstream value;
+            value.imbue(std::locale::classic());
+            if (b.setting == GameSetting::MouseSensitivity)
+                value << std::fixed << std::setprecision(GameSettingsConfig::SensitivityDecimals) << b.value;
+            else value << static_cast<int>(std::lround(b.value)) << L'%';
+            canvas.Text(value.str(), b.x + b.width * .83f, b.y, b.width * .14f, b.height,
+                        22, focused, MenuText, SingleLine | DT_RIGHT, InstrumentFace);
+            continue;
+        }
 
         const float left = (hasIcon ? 53.f : 20.f) * horizontalScale;
         if (hasIcon)
@@ -355,6 +380,24 @@ void DrawAnalysisMenu(const MenuCanvas& canvas, const UiPage& page)
     canvas.Fill(48, 704, 928, 1, MenuBorder);
     canvas.Text(page.footer, 48, 710, 928, 34, 19, false, MenuMuted, SingleLine | DT_CENTER);
     canvas.Text(page.warning, 312, 103, 400, 34, 18, false, MenuAccent, SingleLine | DT_CENTER);
+}
+
+void DrawSettingsMenu(const MenuCanvas& canvas, const UiPage& page, int hover)
+{
+    // 불투명 패널 위에 기존 메뉴 글꼴과 색을 사용해 배경 장면과 무관한 대비를 유지한다.
+    canvas.Fill(SettingsLayout::PanelX, SettingsLayout::PanelY, SettingsLayout::PanelWidth,
+                SettingsLayout::PanelHeight, RGB(12, 24, 30));
+    canvas.Frame(SettingsLayout::PanelX, SettingsLayout::PanelY, SettingsLayout::PanelWidth,
+                 SettingsLayout::PanelHeight, MenuBorder);
+    canvas.Text(page.title, SettingsLayout::Left, SettingsLayout::TitleY, SettingsLayout::Width, 62,
+                50, false, MainText, SingleLine);
+    canvas.Text(page.body, SettingsLayout::Left, SettingsLayout::NoticeY, SettingsLayout::Width, 28,
+                18, false, MenuMuted, SingleLine);
+    DrawButtons(canvas, page, hover);
+    canvas.Text(page.warning, SettingsLayout::Left, SettingsLayout::WarningY, SettingsLayout::Width, 25,
+                18, false, MenuText, SingleLine);
+    canvas.Text(page.footer, SettingsLayout::Left, SettingsLayout::FooterY, SettingsLayout::Width, 30,
+                18, false, MenuMuted, SingleLine);
 }
 
 void AddCacheField(std::wstring& key, const std::wstring& field)
@@ -489,6 +532,10 @@ bool KoreanUi::Rasterize(const UiPage& page, int width, int height, int hover, U
     {
         DrawAnalysisMenu(canvas, page);
     }
+    else if (page.settingsMenu)
+    {
+        DrawSettingsMenu(canvas, page, hover);
+    }
     else if (page.sign)
     {
         canvas.Fill(0, 0, 1024, 768, RGB(25, 27, 30));
@@ -508,7 +555,7 @@ bool KoreanUi::Rasterize(const UiPage& page, int width, int height, int hover, U
     {
         DrawHud(canvas, page);
     }
-    if (part == UiRegion::Full && !page.titleArt && !page.entryMenu && !page.analysisMenu)
+    if (part == UiRegion::Full && !page.titleArt && !page.entryMenu && !page.analysisMenu && !page.settingsMenu)
         DrawButtons(canvas, page, hover);
     GdiFlush();
     auto* rgba = static_cast<std::uint32_t*>(pixels);
@@ -568,7 +615,7 @@ void KoreanUi::Draw(const UiPage& page, int width, int height, float mouseX, flo
     std::wstring key = L"SCREEN/" + std::to_wstring(width) + L"/" + std::to_wstring(height) + L"/" +
                        std::to_wstring(page.focus) + L"/" + std::to_wstring(page.pressed) + L"/" +
                        std::to_wstring(page.health) + (page.danger ? L"D" : L"N") +
-                       (page.titleArt ? L"T" : page.entryMenu ? L"E" : page.analysisMenu ? L"A"
+                       (page.titleArt ? L"T" : page.entryMenu ? L"E" : page.analysisMenu ? L"A" : page.settingsMenu ? L"O"
                                        : page.sign ? L"S" : page.panel ? L"P" : L"H");
     AddCacheField(key, page.title);
     AddCacheField(key, page.body);
@@ -588,6 +635,8 @@ void KoreanUi::Draw(const UiPage& page, int width, int height, float mouseX, flo
         key += (b.enabled ? L"Y/" : L"N/") + std::to_wstring(static_cast<int>(b.action)) + L"/" +
                std::to_wstring(b.x) + L"/" + std::to_wstring(b.y) +
                L"/" + std::to_wstring(b.width) + L"/" + std::to_wstring(b.height) + L"/";
+        if (b.IsSlider())
+            key += L"V/" + std::to_wstring(static_cast<int>(b.setting)) + L"/" + std::to_wstring(b.value) + L"/";
     }
     key += L"H/" + std::to_wstring(hover);
     const bool timeChanged = !page.panel && !page.sign && page.timeStatus != cachedTimeStatus;
@@ -596,7 +645,7 @@ void KoreanUi::Draw(const UiPage& page, int width, int height, float mouseX, flo
     {
         const auto simpleHud = [](const UiPage& value)
         {
-            return !value.panel && !value.sign && !value.titleArt && !value.entryMenu && !value.analysisMenu &&
+            return !value.panel && !value.sign && !value.titleArt && !value.entryMenu && !value.analysisMenu && !value.settingsMenu &&
                    value.buttons.empty() && value.title.empty() &&
                    value.body.empty() && value.counters.empty() && value.footer.empty();
         };

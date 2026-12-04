@@ -96,6 +96,8 @@
     <ClCompile Include="src\gameplay\campaign\campaign_door.cpp" />
     <ClInclude Include="src\gameplay\campaign\campaign_door.h" />
     <ClInclude Include="src\gameplay\campaign\campaign_menu.h" />
+    <ClInclude Include="src\gameplay\settings\game_settings.h" />
+    <ClCompile Include="src\gameplay\settings\game_settings.cpp" />
     <ClCompile Include="src\gameplay\campaign\campaign_menu.cpp" />
     <ClInclude Include="src\gameplay\campaign\campaign_transition.h" />
     <ClCompile Include="src\gameplay\campaign\campaign_transition.cpp" />

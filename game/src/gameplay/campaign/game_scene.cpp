@@ -6,6 +6,7 @@ namespace aegis
 bool GameScene::Init(const std::filesystem::path& projectDirectory)
 {
     Clear();
+    settings.Load();
     if (!environment.Init(projectDirectory) || !combatScene.Init(projectDirectory) ||
         !menu.Init(projectDirectory))
     {
@@ -74,6 +75,7 @@ void GameScene::EnterStage(bool continuing)
 void GameScene::Reset()
 {
     if (transition.Active()) return;
+    if (SettingsActive()) ApplyAction(UiAction::SettingsBack);
     const bool reset = flow.Screen() == CampaignScreen::Victory ? flow.Restart() : flow.Retry();
     if (reset)
     {

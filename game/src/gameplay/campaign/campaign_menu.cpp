@@ -63,6 +63,7 @@ void CampaignMenu::Draw(const UiPage& page, int width, int height) const
 {
     auto drawPage = page;
     drawPage.focus = focusedPage == page.title ? focusedButton : FirstEnabledButton(page);
+    if (page.settingsMenu) drawPage.pressed = draggingSlider >= 0 ? draggingSlider : pressedButton;
     if (page.titleArt)
     {
         drawPage.pressed = pressedTitleButton;
@@ -111,6 +112,8 @@ void CampaignMenu::Clear()
     pendingTitleAction = UiAction::None;
     ui.Clear();
     mouseHeld = enterHeld = upHeld = downHeld = tabHeld = false;
+    leftHeld = rightHeld = false;
+    draggingSlider = pressedButton = -1;
     focusedButton = -1;
     focusedPage.clear();
 }
@@ -129,7 +132,24 @@ UiAction CampaignMenu::UpdateTitle(double realDeltaTime)
     return action;
 }
 
-UiAction CampaignMenu::SampleInput(GLFWwindow* window, bool active, const UiPage& page, bool& consumed)
+void CampaignMenu::FocusSettings()
+{
+    focusedPage = L"설정";
+    focusedButton = 0;
+    draggingSlider = pressedButton = -1;
+}
+
+void CampaignMenu::RestoreFocus(const UiPage& page, UiAction action)
+{
+    focusedPage = page.title;
+    focusedButton = FirstEnabledButton(page);
+    for (int i = 0; i < static_cast<int>(page.buttons.size()); ++i)
+        if (page.buttons[i].action == action) focusedButton = i;
+    draggingSlider = pressedButton = -1;
+}
+
+UiAction CampaignMenu::SampleInput(GLFWwindow* window, bool active, const UiPage& page,
+                                  GameSettings& settings, bool& consumed)
 {
     double x{}, y{};
     int width{}, height{};
@@ -148,6 +168,8 @@ UiAction CampaignMenu::SampleInput(GLFWwindow* window, bool active, const UiPage
     const bool down = glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS ||
                       ((page.titleArt || page.entryMenu) && glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS);
     const bool tab = glfwGetKey(window, GLFW_KEY_TAB) == GLFW_PRESS;
+    const bool leftKey = glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS;
+    const bool rightKey = glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS;
     const bool shift = glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS ||
                        glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS;
     if (focusedPage != page.title || focusedButton < 0 ||
@@ -155,7 +177,9 @@ UiAction CampaignMenu::SampleInput(GLFWwindow* window, bool active, const UiPage
     {
         focusedPage = page.title;
         focusedButton = FirstEnabledButton(page);
+        draggingSlider = pressedButton = -1;
     }
+    if (!active || !page.settingsMenu) draggingSlider = pressedButton = -1;
     consumed = false;
     UiAction selected = UiAction::None;
     if (active && pendingTitleAction == UiAction::None)
@@ -166,23 +190,77 @@ UiAction CampaignMenu::SampleInput(GLFWwindow* window, bool active, const UiPage
         {
             if (page.titleArt) titleIntroTime = TitleIntroSeconds;
             focusedButton = NextEnabledButton(page, focusedButton, previous ? -1 : 1);
+            draggingSlider = pressedButton = -1;
             consumed = true;
         }
-        bool pointerConsumed = false;
-        const auto action = KoreanUi::Hit(page, mouseX, mouseY, pointerConsumed);
-        const bool overUi = pointerConsumed;
-        consumed = consumed || (left && overUi);
-        if (left && !mouseHeld && overUi)
+        if (page.settingsMenu)
         {
-            selected = action;
+            bool changed = false;
+            if (focusedButton >= 0 && page.buttons[focusedButton].IsSlider())
+            {
+                const auto& slider = page.buttons[focusedButton];
+                const int direction = (rightKey && !rightHeld ? 1 : 0) - (leftKey && !leftHeld ? 1 : 0);
+                if (direction != 0)
+                {
+                    changed = settings.Set(slider.setting, settings.Value(slider.setting) +
+                                           direction * GameSettingsConfig::Range(slider.setting).keyStep);
+                }
+            }
+            int hovered = -1;
             for (int i = 0; i < static_cast<int>(page.buttons.size()); ++i)
-                if (page.buttons[i].enabled && page.buttons[i].Contains(mouseX, mouseY))
-                    focusedButton = i;
-        }
-        else if (enter && !enterHeld && focusedButton >= 0)
-        {
+                if (page.buttons[i].enabled && page.buttons[i].Contains(mouseX, mouseY)) hovered = i;
+            if (left && !mouseHeld && hovered >= 0)
+            {
+                focusedButton = hovered;
+                const auto& control = page.buttons[hovered];
+                if (control.IsSlider())
+                {
+                    if (mouseX >= control.TrackLeft() && mouseX <= control.TrackLeft() + control.TrackWidth())
+                        draggingSlider = hovered;
+                }
+                else pressedButton = hovered;
+            }
+            if (left && draggingSlider >= 0)
+            {
+                const auto& slider = page.buttons[draggingSlider];
+                const auto range = GameSettingsConfig::Range(slider.setting);
+                const float amount = std::clamp((mouseX - slider.TrackLeft()) / slider.TrackWidth(), 0.f, 1.f);
+                changed = settings.Set(slider.setting, range.minimum + amount * (range.maximum - range.minimum)) || changed;
+            }
+            const bool wasDragging = draggingSlider >= 0;
+            if (!left)
+            {
+                // 끌기 중에는 파일을 쓰지 않고 손을 뗄 때 한 번 저장한다.
+                if (wasDragging) settings.Save();
+                draggingSlider = -1;
+                if (mouseHeld && pressedButton >= 0 && hovered == pressedButton)
+                    selected = page.buttons[pressedButton].action;
+                pressedButton = -1;
+            }
+            if (enter && !enterHeld && focusedButton >= 0 && !page.buttons[focusedButton].IsSlider())
+                selected = page.buttons[focusedButton].action;
+            if (changed && draggingSlider < 0) settings.Save();
+            // 설정이 입력을 소유한다. 클릭이나 Enter가 전투로 새지 않게 한다.
             consumed = true;
-            selected = page.buttons[focusedButton].action;
+        }
+        else
+        {
+            bool pointerConsumed = false;
+            const auto action = KoreanUi::Hit(page, mouseX, mouseY, pointerConsumed);
+            const bool overUi = pointerConsumed;
+            consumed = consumed || (left && overUi);
+            if (left && !mouseHeld && overUi)
+            {
+                selected = action;
+                for (int i = 0; i < static_cast<int>(page.buttons.size()); ++i)
+                    if (page.buttons[i].enabled && page.buttons[i].Contains(mouseX, mouseY))
+                        focusedButton = i;
+            }
+            else if (enter && !enterHeld && focusedButton >= 0)
+            {
+                consumed = true;
+                selected = page.buttons[focusedButton].action;
+            }
         }
     }
     if (page.titleArt && selected != UiAction::None)
@@ -200,10 +278,12 @@ UiAction CampaignMenu::SampleInput(GLFWwindow* window, bool active, const UiPage
     upHeld = up;
     downHeld = down;
     tabHeld = tab;
+    leftHeld = leftKey;
+    rightHeld = rightKey;
     return selected;
 }
 
-UiPage CampaignMenu::Page(const CampaignFlow& flow) const
+UiPage CampaignMenu::Page(const CampaignFlow& flow, const GameSettings& settings) const
 {
     UiPage page;
     if (showCredits)
@@ -227,8 +307,9 @@ UiPage CampaignMenu::Page(const CampaignFlow& flow) const
         page.buttons = {
             {UiAction::Start,   L"게임 시작", left, 327, width, 56},
             {UiAction::Help,    L"조작 안내", left, 389, width, 51},
-            {UiAction::Quit,    L"게임 종료", left, 446, width, 51},
-            {UiAction::Credits, L"제작·출처", left, 519, width, 44},
+            {UiAction::Settings,L"설정", left, 446, width, 51},
+            {UiAction::Quit,    L"게임 종료", left, 503, width, 51},
+            {UiAction::Credits, L"제작·출처", left, 576, width, 44},
         };
         page.footer = L"↑↓ / Tab 이동  ·  Enter 선택";
         break;
@@ -248,12 +329,35 @@ UiPage CampaignMenu::Page(const CampaignFlow& flow) const
     case CampaignScreen::Paused:
         page.title = L"일시정지";
         page.body = L"다시 시작하면 안전 진입실로 돌아갑니다.";
-        AddMenuButton(page, UiAction::Resume, L"계속하기", 414, 44);
+        AddMenuButton(page, UiAction::Resume, L"계속하기", 362, 44);
+        AddMenuButton(page, UiAction::Settings, L"설정", 414, 44);
         AddMenuButton(page, UiAction::Retry, L"처음부터 다시 시작", 466, 44);
         AddMenuButton(page, UiAction::Title, L"시작 화면으로", 518, 44);
         AddMenuButton(page, UiAction::Quit, L"게임 종료", 570, 44);
         page.footer = L"Esc / Space 계속하기 · ↑↓ 선택 · Enter 선택";
         break;
+    case CampaignScreen::Settings:
+    {
+        page.title = L"설정";
+        page.settingsMenu = true;
+        page.body = L"볼륨은 저장만 됩니다. 소리 재생 기능은 아직 없습니다.";
+        const wchar_t* labels[] = {L"마우스 감도", L"마스터 볼륨", L"배경음(BGM) 볼륨", L"효과음 볼륨"};
+        for (int i = 0; i < static_cast<int>(GameSetting::Count); ++i)
+        {
+            const auto setting = static_cast<GameSetting>(i);
+            page.buttons.push_back({UiAction::None, labels[i], SettingsLayout::Left,
+                SettingsLayout::RowY + SettingsLayout::RowGap * i, SettingsLayout::Width,
+                SettingsLayout::RowHeight, true, setting, settings.Value(setting)});
+        }
+        const float buttonWidth = SettingsLayout::Width * .48f;
+        page.buttons.push_back({UiAction::ResetDefaults, L"기본값 복원", SettingsLayout::Left,
+            SettingsLayout::ButtonY, buttonWidth, SettingsLayout::ButtonHeight});
+        page.buttons.push_back({UiAction::SettingsBack, L"뒤로", SettingsLayout::Left + SettingsLayout::Width - buttonWidth,
+            SettingsLayout::ButtonY, buttonWidth, SettingsLayout::ButtonHeight});
+        if (!settings.LastSaveSucceeded()) page.warning = L"설정을 저장하지 못했습니다. 뒤로 가면 다시 저장합니다.";
+        page.footer = L"↑↓ / Tab 이동 · ←→ 조절 · Enter 선택 · Esc 뒤로";
+        break;
+    }
     case CampaignScreen::Failed:
         page.title = L"임무 실패";
         page.body = L"다시 시작하면 안전 진입실로 돌아갑니다.";
