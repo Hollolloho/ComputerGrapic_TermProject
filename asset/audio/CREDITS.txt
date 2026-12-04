@@ -1,0 +1,34 @@
+AEGIS 사운드 출처
+
+이 폴더의 모든 소리는 CC0 1.0(퍼블릭 도메인 헌정)이다. 상업적 사용이 가능하고 출처 표기는 필요하지 않지만, 고마움을 담아 적어 둔다.
+CC0 1.0 원문: https://creativecommons.org/publicdomain/zero/1.0/
+받은 날: 2026-12-05. 각 페이지에서 CC0 표시를 확인했다. 파일 내용은 바꾸지 않았고 일부 파일 이름만 바꿨다.
+
+[효과음] Sci-Fi Sounds 1.0 - Kenney (www.kenney.nl)
+  페이지: https://kenney.nl/assets/sci-fi-sounds
+  라이선스: Creative Commons Zero, CC0 (팩의 License.txt: "free to use in personal, educational and commercial projects")
+  파일: sfx/laserRetro_000.ogg, sfx/laserSmall_000.ogg, sfx/laserLarge_000.ogg,
+        sfx/forceField_000.ogg, sfx/forceField_001.ogg, sfx/forceField_002.ogg,
+        sfx/explosionCrunch_000.ogg, sfx/explosionCrunch_002.ogg, sfx/explosionCrunch_004.ogg,
+        sfx/impactMetal_000.ogg, sfx/impactMetal_003.ogg,
+        sfx/lowFrequency_explosion_000.ogg, sfx/lowFrequency_explosion_001.ogg,
+        sfx/doorOpen_000.ogg, sfx/doorOpen_001.ogg, sfx/spaceEngineSmall_000.ogg, sfx/thrusterFire_000.ogg
+
+[효과음·메뉴] Interface Sounds - Kenney (www.kenney.nl)
+  페이지: https://kenney.nl/assets/interface-sounds
+  라이선스: Creative Commons Zero, CC0
+  파일: sfx/confirmation_001.ogg, sfx/drop_002.ogg, sfx/click_003.ogg, sfx/glass_002.ogg, sfx/error_006.ogg,
+        ui/select_001.ogg, ui/click_001.ogg, ui/back_001.ogg, ui/tick_001.ogg, ui/toggle_001.ogg
+
+[배경음] OpenGameArt.org (각 페이지 라이선스: CC0)
+  bgm/pondering_the_cosmos.mp3 - "Pondering the Cosmos" by Ruskerdax
+      https://opengameart.org/content/pondering-the-cosmos (원래 이름: Ruskerdax - Pondering the Cosmos_0.mp3)
+  bgm/bilwe.mp3 - "Bilwe" by cinameng
+      https://opengameart.org/content/bilwe
+  bgm/tecnological_messup_v2.ogg - "Technological Messup" by Centurion_of_war
+      https://opengameart.org/content/technological-messup (원래 이름: tecnological_messup_v2_0.ogg)
+  bgm/boss_battle_9_metal_opening.wav, bgm/boss_battle_9_metal_loop.wav - "Boss Battle #9 [Metal]" by nene
+      https://opengameart.org/content/boss-battle-9-metal
+
+재생 라이브러리: miniaudio 0.11.26 (David Reid, 퍼블릭 도메인 또는 MIT-0), stb_vorbis 1.22 (Sean Barrett, MIT 또는 퍼블릭 도메인)
+  원문: external/miniaudio/LICENSE, external/miniaudio/stb_vorbis.c 끝부분

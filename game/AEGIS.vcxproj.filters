@@ -110,6 +110,7 @@
     <Filter Include="Gameplay\UI"><UniqueIdentifier>{c0249cb4-278e-455a-a9c7-48778f60f59f}</UniqueIdentifier></Filter>
     <Filter Include="Gameplay\Effects"><UniqueIdentifier>{4ca4efb5-a388-4a82-8261-50a29eddc53b}</UniqueIdentifier></Filter>
     <Filter Include="Gameplay\Rendering"><UniqueIdentifier>{5356f3f3-e776-45a8-bfc7-a09d57820acf}</UniqueIdentifier></Filter>
+    <Filter Include="Audio"><UniqueIdentifier>{7f3c2a91-5d4e-4b8a-9c61-2e8d0f4a7b35}</UniqueIdentifier></Filter>
     <Filter Include="Shaders"><UniqueIdentifier>{408611db-c230-4b35-999d-b70063f0e7ce}</UniqueIdentifier></Filter>
     <Filter Include="Resources"><UniqueIdentifier>{6bb8f126-f468-4d64-9ea1-839128d4dc4f}</UniqueIdentifier></Filter>
   </ItemGroup>
@@ -124,6 +125,11 @@
     <ClInclude Include="src\gameplay\campaign\campaign_menu.h"><Filter>Gameplay\Campaign\UI</Filter></ClInclude>
     <ClInclude Include="src\gameplay\settings\game_settings.h"><Filter>Gameplay\Campaign\UI</Filter></ClInclude>
     <ClCompile Include="src\gameplay\settings\game_settings.cpp"><Filter>Gameplay\Campaign\UI</Filter></ClCompile>
+    <ClInclude Include="src\audio\sound_table.h"><Filter>Audio</Filter></ClInclude>
+    <ClCompile Include="src\audio\sound_table.cpp"><Filter>Audio</Filter></ClCompile>
+    <ClInclude Include="src\audio\audio_system.h"><Filter>Audio</Filter></ClInclude>
+    <ClCompile Include="src\audio\audio_system.cpp"><Filter>Audio</Filter></ClCompile>
+    <ClCompile Include="src\audio\miniaudio_impl.cpp"><Filter>Audio</Filter></ClCompile>
     <ClCompile Include="src\gameplay\campaign\campaign_menu.cpp"><Filter>Gameplay\Campaign\UI</Filter></ClCompile>
     <ClInclude Include="src\gameplay\campaign\campaign_transition.h"><Filter>Gameplay\Campaign\UI</Filter></ClInclude>
     <ClCompile Include="src\gameplay\campaign\campaign_transition.cpp"><Filter>Gameplay\Campaign\UI</Filter></ClCompile>

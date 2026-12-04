@@ -98,6 +98,11 @@
     <ClInclude Include="src\gameplay\campaign\campaign_menu.h" />
     <ClInclude Include="src\gameplay\settings\game_settings.h" />
     <ClCompile Include="src\gameplay\settings\game_settings.cpp" />
+    <ClInclude Include="src\audio\sound_table.h" />
+    <ClCompile Include="src\audio\sound_table.cpp" />
+    <ClInclude Include="src\audio\audio_system.h" />
+    <ClCompile Include="src\audio\audio_system.cpp" />
+    <ClCompile Include="src\audio\miniaudio_impl.cpp" />
     <ClCompile Include="src\gameplay\campaign\campaign_menu.cpp" />
     <ClInclude Include="src\gameplay\campaign\campaign_transition.h" />
     <ClCompile Include="src\gameplay\campaign\campaign_transition.cpp" />

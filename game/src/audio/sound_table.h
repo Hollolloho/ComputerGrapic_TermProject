@@ -1,0 +1,120 @@
+// 게임에서 쓰는 효과음·배경음의 파일, 기본 음량, 반복 여부와 거리 감쇠 값을 한곳에 모은다.
+// 호출하는 쪽은 SoundId·MusicId만 넘기고 숫자는 이 표에서만 고친다.
+#pragma once
+
+#include <glm/vec3.hpp>
+
+namespace aegis::audio
+{
+enum class SoundId
+{
+    // 플레이어 무기
+    PlayerShot,
+    DryFire,
+    WeaponPickup,
+    WeaponDrop,
+    WeaponBreak,
+    // 적
+    DroneShot,
+    TurretShot,
+    TurretAimWarning,
+    EnemyPowerOn,
+    DroneDestroyed,
+    TurretDestroyed,
+    DroneHoverLoop,
+    TurretServoLoop,
+    // 중간 보스·코어
+    MidbossCharge,
+    MidbossBeamLoop,
+    MidbossCoreOpen,
+    MidbossDestroyed,
+    CorePulse,
+    CorePulseBoom,
+    CoreDestroyed,
+    CoreDestroyedBoom,
+    // 충돌·피해
+    BulletImpact,
+    PlayerHit,
+    PlayerDeath,
+    // 환경
+    DoorOpen,
+    Warning,
+    // 메뉴
+    UiMove,
+    UiSelect,
+    UiBack,
+    UiSliderTick,
+    UiPause,
+    Count
+};
+
+enum class MusicId
+{
+    None,
+    Title,
+    Explore,
+    Combat,
+    BossIntro,
+    BossLoop,
+    Count
+};
+
+// 효과음이 따르는 묶음. Ui는 일시정지 중에도 들리고, Sfx는 일시정지하면 멈춘다.
+enum class SoundBus
+{
+    Sfx,
+    Ui
+};
+
+struct SoundEntry
+{
+    SoundId id;
+    const char* path; // asset/audio 아래 경로. nullptr이면 아직 맞는 소리가 없다.
+    float volume; // 0~1 기본 음량(설정 음량을 곱하기 전)
+    float pitchJitter; // 재생마다 음높이를 ±이 비율 안에서 바꾼다(0 = 그대로)
+    int maxInstances; // 동시에 울릴 수 있는 수. 넘으면 가장 오래된 소리를 다시 쓴다.
+    float minInterval; // 같은 소리를 다시 울리기까지 최소 간격(초, 실제 시간)
+    bool loop;
+    bool spatial; // 위치에 따라 거리 감쇠와 좌우 소리를 준다
+    SoundBus bus;
+};
+
+struct MusicEntry
+{
+    MusicId id;
+    const char* path;
+    float volume;
+    bool loop;
+    MusicId next; // 끝나면 이어서 틀 곡(도입부 → 반복부). 없으면 None.
+};
+
+struct AudioTuning
+{
+    float musicFadeSeconds; // 배경음을 바꿀 때 서로 겹쳐 넘어가는 시간
+    float pausedMusicVolume; // 일시정지·설정 화면에서 배경음을 줄이는 배율
+    float minDistance; // 이 거리 안에서는 줄지 않는다(m)
+    float maxDistance; // 이 거리부터 더 줄지 않는다(m)
+    float rolloff; // 거리 감쇠 세기
+    float loopFadeSeconds; // 반복음을 끌 때 줄어드는 시간
+};
+
+inline const AudioTuning AudioTuningValues{
+    .musicFadeSeconds = 1.5f,
+    .pausedMusicVolume = .45f,
+    .minDistance = 2.f,
+    .maxDistance = 40.f,
+    .rolloff = 1.f,
+    .loopFadeSeconds = .25f,
+};
+
+// 게임 장면이 한 프레임 동안 모은 효과음 요청. spatial이 false면 position은 쓰지 않는다.
+struct SoundEvent
+{
+    SoundId id;
+    glm::vec3 position{};
+    bool spatial{};
+};
+
+const SoundEntry& FindSound(SoundId id);
+const MusicEntry& FindMusic(MusicId id);
+} // namespace aegis::audio
