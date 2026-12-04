@@ -155,11 +155,12 @@ void CoreView::Draw(const glm::mat4& viewProjection, const glm::vec3& eye, bool 
     }
     const float waveRadius = magneticStage == 2
         ? fieldRadius * std::clamp(phaseProgress, 0.0f, 1.0f) : fieldRadius;
-    if (coreAlive && magneticStage > 0 && waveRadius > .001f)
+    const bool ringShown = magneticStage == 1 || CoreRing.showPulseRing;
+    if (coreAlive && magneticStage > 0 && ringShown && waveRadius > .001f)
     {
         const auto ringModel = glm::scale(model, glm::vec3(waveRadius, 1, waveRadius));
-        const glm::vec3 color = magneticStage == 1 ? glm::vec3(1, .25f, .025f)
-                                                  : glm::vec3(1, .03f, .12f);
+        const glm::vec3 color = magneticStage == 1 ? CoreRing.warningColor
+                                                  : CoreRing.pulseColor * CoreRing.pulseBrightness;
         glUniformMatrix4fv(modelLocation, 1, GL_FALSE, glm::value_ptr(ringModel));
         glUniform3fv(colorLocation, 1, glm::value_ptr(color));
         glUniform1i(layerLocation, 3);

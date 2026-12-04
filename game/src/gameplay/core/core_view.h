@@ -6,6 +6,17 @@
 
 namespace aegis
 {
+// 코어 자기장 바닥 고리의 색. 작동(파동) 고리는 바닥 전기 연출(BossEmGround)과 함께 보이므로 줄이거나 끌 수 있다.
+struct CoreRingSettings
+{
+    glm::vec3 warningColor; // 경고 단계 고리
+    glm::vec3 pulseColor; // 파동 단계 고리
+    float pulseBrightness; // 파동 고리 색에 곱하는 배율(1이면 그대로)
+    bool showPulseRing; // false면 파동 단계 고리를 그리지 않는다
+};
+
+inline const CoreRingSettings CoreRing{{1.f, .25f, .025f}, {1.f, .03f, .12f}, 1.f, true};
+
 class CoreView
 {
 public:
