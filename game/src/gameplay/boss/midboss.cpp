@@ -9,7 +9,8 @@ namespace aegis::combat
 {
 namespace
 {
-const double chargeStart = 1.0, fireStart = 4.0, coolingStart = 6.0, cycleEnd = 10.0;
+const double chargeStart = MidbossTuning.chargeStart, fireStart = MidbossTuning.fireStart,
+             coolingStart = MidbossTuning.coolingStart, cycleEnd = MidbossTuning.cycleEnd;
 const double damageInterval = .5, timeEpsilon = .000001;
 const float beamLength = 24.f, beamHalfWidth = .38f;
 const float aimSpeed = glm::radians(45.f), torsoBelowEye = .95f;
@@ -72,7 +73,6 @@ void Midboss::Reset()
 {
     cycleTime = 0;
     coreHits = 0;
-    cooldownHit = false;
     hasPreviousEye = false;
     beam = {};
     if (!enabled)
@@ -187,10 +187,7 @@ int Midboss::Update(float gameDeltaTime, const glm::vec3& eye, const std::vector
         remaining -= end - cycleTime;
         cycleTime = end;
         if (cycleTime + timeEpsilon >= cycleEnd)
-        {
             cycleTime = 0;
-            cooldownHit = false;
-        }
         else
             break;
     }
@@ -213,10 +210,11 @@ bool Midboss::FindHit(const glm::vec3& start, const glm::vec3& end, Hit& hit) co
 
 void Midboss::HitCore()
 {
+    // 냉각 동안에는 맞힐 때마다 한 대로 세고 코어는 열린 채로 둔다. 마지막 한 대면 바로 쓰러져 장갑이 닫힌다.
     if (!CoreExposed())
         return;
     ++coreHits;
-    cooldownHit = true;
-    UpdatePose();
+    if (!Alive())
+        UpdatePose();
 }
 } // namespace aegis::combat

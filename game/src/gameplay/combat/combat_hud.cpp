@@ -168,7 +168,8 @@ void CombatScene::PopulateHud(UiPage& page) const
     if (stage == CampaignStage::Interlock && midboss.Alive() && result == combat::EncounterResult::Running)
     {
         page.counters += L"\nE형 코어 " +
-                       std::to_wstring(combat::Midboss::CoreHitLimit - midboss.CoreHits()) + L" / 3";
+                       std::to_wstring(combat::MidbossTuning.coreHitsToKill - midboss.CoreHits()) + L" / " +
+                       std::to_wstring(combat::MidbossTuning.coreHitsToKill);
         if (midboss.Phase() == combat::LaserPhase::Charging)
         {
             page.warning = L"E형 충전 · 엄폐";
