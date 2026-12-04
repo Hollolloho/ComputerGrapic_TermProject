@@ -67,6 +67,8 @@ void CombatScene::LoadStage(CampaignStage nextStage)
         if (layout.midbossScale > 0.f)
             encounter.SetMidboss(layout.midbossMount, layout.midbossScale);
     }
+    // 이 구역에서 권총을 지닌 적. 무작위 드롭은 없고 이 적들만 쓰러질 때 떨어뜨린다.
+    activeBattle->SetPistolCarriers(GetCampaignStageLayout(stage).pistolCarriers);
     Reset();
 }
 

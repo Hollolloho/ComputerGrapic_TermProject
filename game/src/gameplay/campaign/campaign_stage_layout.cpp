@@ -9,10 +9,11 @@ namespace aegis
 namespace
 {
 using combat::TurretType;
+using combat::EnemySlot;
 
 const float PistolHeight = .12f;
 
-// 입구와 내부 시험 복도
+// 입구와 내부 시험 복도(전투 없는 작전 준비 화면이라 권총을 두지 않는다)
 const CampaignStageLayout Entry{
     .cameraStart = campaign_asset::playerStart,
     .cameraRotYDegrees = campaign_asset::playerRotYDegrees,
@@ -23,17 +24,22 @@ const CampaignStageLayout Entry{
 const StageExitPlacement EntryGate{63003, 0.f, -.145f};
 
 // 첫 복도
+// 최소컷: 드론 1 + 포탑 1 = 2발 → 1자루. 배치 2자루 = 처음 든 권총 + 드론.
+// 입구에는 전투가 없어 첫 복도는 늘 처음 받은 4발짜리 권총으로 시작하므로 바닥 권총을 두지 않는다.
 const CampaignStageLayout Corridor{
     .cameraStart = combat_map_asset::playerStart,
     // 순찰 끝에서 엄폐물 위로 무기까지 통과할 높이를 확보한다.
     .patrolDrone = {combat_map_asset::droneSpawn + glm::vec3(0.f, .4f, 0.f),
                     glm::radians(combat_map_asset::droneRotYDegrees), 1.f, -14.40f},
     .turrets = {{TurretType::SingleC, {-1.55f, 0.f, -15.9f}}},
-    .pistols = {{-1.25f, PistolHeight, -3.4f}},
+    .pistolCarriers = {{EnemySlot::PatrolDrone, 0}},
+    .clearShots = 2,
+    .countsStartingPistol = true,
     .exit = {63000, 0.f, -18.145f},
 };
 
 // 사각방
+// 최소컷: 드론 4 + 포탑 4 + E형 코어 6 = 14발 → 4자루. 배치 5자루 = 바닥 1 + 드론 2 + 포탑 2.
 const float InterlockDroneScale = .6f;
 const float InterlockPatrolOffset = -1.f;
 const CampaignStageLayout Interlock{
@@ -53,16 +59,16 @@ const CampaignStageLayout Interlock{
     },
     .midbossMount = {0.f, 4.7f, -27.7f},
     .midbossScale = .65f,
-    .pistols = {
-        {-2.55f, PistolHeight, -18.72f}, // 입구 왼쪽 엄폐
-        {-4.3f, PistolHeight, -20.65f},  // 왼쪽 측면 엄폐
-        {-3.45f, PistolHeight, -20.6f},
-        {4.2f, PistolHeight, -20.4f},    // 오른쪽 측면 엄폐
-    },
+    .pistols = {{-2.55f, PistolHeight, -18.72f}}, // 입구 왼쪽 엄폐
+    // 입구에 가까운 드론 둘과 앞줄 포탑 둘
+    .pistolCarriers = {{EnemySlot::PatrolDrone, 0}, {EnemySlot::ExtraDrone, 2},
+                       {EnemySlot::Turret, 3}, {EnemySlot::Turret, 0}},
+    .clearShots = 14,
     .exit = {63001, 2.6f, -31.145f},
 };
 
 // 정비 복도
+// 최소컷: 드론 3 + 포탑 3 = 6발 → 2자루. 배치 3자루 = 바닥 1 + 순찰 드론 + 쌍포신 포탑.
 const auto& MaintenanceDrone = combat_map_asset::friendDrones[1];
 const CampaignStageLayout Maintenance{
     .cameraStart = combat_map_asset::maintenanceStart,
@@ -77,19 +83,20 @@ const CampaignStageLayout Maintenance{
         {TurretType::SingleC, {9.f, 0.f, -46.25f}},
         {TurretType::Twin, {8.8f, 0.f, -38.7f}},
     },
-    .pistols = {{2.1f, PistolHeight, -32.5f}, {2.9f, PistolHeight, -34.4f}},
+    .pistols = {{2.1f, PistolHeight, -32.5f}},
+    .pistolCarriers = {{EnemySlot::PatrolDrone, 0}, {EnemySlot::Turret, 2}},
+    .clearShots = 6,
     .exit = {63002, 7.8f, -48.345f},
 };
 
 // 코어실
 const CampaignStageLayout Boss{
     .cameraStart = {7.8f, 0.f, -48.2f},
-    // 호위 10기와 코어 유효타 10회에 20발, 예비로 4발을 둔다.
-    .pistols = {
-        {7.1f, PistolHeight, -49.15f}, {8.5f, PistolHeight, -49.15f},
-        {7.1f, PistolHeight, -50.15f}, {8.5f, PistolHeight, -50.15f},
-        {6.4f, PistolHeight, -51.f}, {9.15f, PistolHeight, -51.f},
-    },
+    // 코어를 부수면 호위기도 함께 쓰러지므로 코어 10발이 필수다. 권총을 얻으려면 지닌 호위기를 쏴야 해서
+    // 최소컷: 코어 10 + 권총 지닌 호위기 2 = 12발 → 3자루. 배치 4자루 = 바닥 1 + 호위기 3.
+    .pistols = {{7.1f, PistolHeight, -49.15f}},
+    .pistolCarriers = {{EnemySlot::CoreDrone, 0}, {EnemySlot::CoreDrone, 3}, {EnemySlot::CoreTurret, 3}},
+    .clearShots = 12,
     .coreCenter = combat_map_asset::corePosition + glm::vec3(0.f, 3.15f, 0.f),
     .coreDroneScale = .65f,
     .coreDrones = {{

@@ -23,6 +23,22 @@ struct DroneShot
     glm::vec3 direction;
 };
 
+// 권총을 지닌 적을 가리킨다. index는 같은 종류 안에서 배치한 순서다.
+enum class EnemySlot
+{
+    PatrolDrone, // 구역 기본 순찰 드론(index 0)
+    ExtraDrone,
+    Turret,
+    CoreDrone, // 코어실 호위 드론
+    CoreTurret // 코어실 호위 포탑
+};
+
+struct PistolCarrier
+{
+    EnemySlot slot;
+    int index;
+};
+
 class CombatEncounter
 {
 public:
@@ -47,6 +63,8 @@ public:
     void RecoverAfterClear();
     void CarryPlayer(int previousHealth, const WeaponInventory& previousInventory);
     void PlacePistol(const glm::vec3& position);
+    // 쓰러질 때 권총을 떨어뜨리는 적. 리셋해도 유지되고 구역을 불러올 때 바뀐다.
+    void SetPistolCarriers(const std::vector<PistolCarrier>& carriers) { pistolCarriers = carriers; }
     int PlayerShots() const { return playerShots; }
     int EnemyShots() const { return enemyShots; }
     float DamageFlash() const { return damageFlash; }
@@ -60,7 +78,8 @@ public:
 protected:
     virtual bool FindShotModelHit(const glm::vec3&, const glm::vec3&, Hit&) const { return false; }
     void ResetCombat();
-    void RollPistolDrop(const glm::vec3& position);
+    // 쓰러진 적이 권총을 지닌 적이면 그 자리 바닥에 권총을 떨어뜨린다.
+    void DropCarriedPistol(EnemySlot slot, int index, const glm::vec3& position);
     void UpdateShotCooldown(float realDeltaTime);
     void UpdateBulletEffects(float gameDeltaTime);
     bool AdvanceFlight(Flight& flight, float gameDeltaTime, const std::vector<Collider>& walls,
@@ -87,6 +106,7 @@ private:
 
     float playerCooldown{};
     int playerShots{};
+    std::vector<PistolCarrier> pistolCarriers;
     std::vector<CrystalTrail> fadingTrails;
     std::vector<CrystalMote> trailMotes;
 };

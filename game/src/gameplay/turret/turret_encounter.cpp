@@ -400,8 +400,6 @@ void TurretEncounter::UpdatePlayerBullets(float gameDeltaTime)
             if (hit.objectId == Midboss::CoreId && hit.kind == HitKind::Body)
             {
                 midboss.HitCore();
-                if (!midboss.Alive())
-                    RollPistolDrop(hit.position);
                 continue;
             }
             for (std::size_t i = 0; i < turrets.size(); ++i)
@@ -410,7 +408,8 @@ void TurretEncounter::UpdatePlayerBullets(float gameDeltaTime)
                 const bool bodyHit = hit.objectId == turret.BodyTarget();
                 if (!bodyHit && hit.objectId != turret.WeaponTarget())
                     continue;
-                RollPistolDrop(turret.Position() + glm::vec3(0, 0, 0.9f));
+                if (turret.Alive())
+                    DropCarriedPistol(EnemySlot::Turret, static_cast<int>(i), turret.Position() + glm::vec3(0, 0, 0.9f));
                 turret.Destroy();
                 SyncTurret(i);
                 break;
@@ -425,7 +424,8 @@ void TurretEncounter::UpdatePlayerBullets(float gameDeltaTime)
                 }
                 else if (hit.objectId == bodyId)
                 {
-                    RollPistolDrop(extra.Position());
+                    if (extra.Phase() != DronePhase::Destroyed)
+                        DropCarriedPistol(EnemySlot::ExtraDrone, static_cast<int>(i), extra.Position());
                     extra.Destroy(flight.bullet.velocity);
                 }
                 else continue;
@@ -444,7 +444,7 @@ void TurretEncounter::UpdatePlayerBullets(float gameDeltaTime)
             else if (hit.objectId == turretId)
             {
                 const auto& body = colliders[PrimaryBodyIndex];
-                RollPistolDrop((body.minimum + body.maximum) * 0.5f);
+                DropCarriedPistol(EnemySlot::PatrolDrone, 0, (body.minimum + body.maximum) * 0.5f);
                 if (droneMode)
                 {
                     drone.Destroy(flight.bullet.velocity);

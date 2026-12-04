@@ -189,7 +189,8 @@ void CoreEncounter::UpdatePlayerBullets(float dt)
                 if (hit.objectId == WeaponId(i)) drones[i].Disarm();
                 if (hit.objectId == BodyId(i))
                 {
-                    RollPistolDrop(drones[i].Position());
+                    if (drones[i].Phase() != DronePhase::Destroyed)
+                        DropCarriedPistol(EnemySlot::CoreDrone, static_cast<int>(i), drones[i].Position());
                     drones[i].Destroy(flight.bullet.velocity);
                 }
             }
@@ -198,7 +199,8 @@ void CoreEncounter::UpdatePlayerBullets(float dt)
                 const bool bodyHit = hit.objectId == BodyId(i + drones.size());
                 if (bodyHit || hit.objectId == WeaponId(i + drones.size()))
                 {
-                    RollPistolDrop(turrets[i].Position() + glm::vec3(0, 0, 0.9f));
+                    if (turrets[i].Alive())
+                        DropCarriedPistol(EnemySlot::CoreTurret, static_cast<int>(i), turrets[i].Position() + glm::vec3(0, 0, 0.9f));
                     turrets[i].Destroy();
                 }
             }
