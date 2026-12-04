@@ -66,6 +66,7 @@ void DroneBehavior::Reset()
     movingToEnd = true;
     isTurning = false;
     turnDegrees = 0.f;
+    turnTime = 0.f;
 }
 
 void DroneBehavior::StartTracking()
@@ -149,9 +150,14 @@ bool DroneBehavior::TurnToward(const glm::vec3& eye, float gameDeltaTime)
     const float targetRotY = std::atan2(direction.x, direction.z);
     // +179도에서 -179도로 바뀌어도 짧은 방향으로 회전한다.
     const float angleDiff = std::remainder(targetRotY - rotY, glm::radians(360.0f));
-    const float maxStep = glm::radians(90.0f) * gameDeltaTime;
-    rotY += std::clamp(angleDiff, -maxStep, maxStep);
-    return std::abs(angleDiff) <= maxStep;
+    // 남은 각도에 비례해 돌면 멀 때는 빠르고 가까울수록 느려져 넘치지 않는다. 최대 속도로 제한한다.
+    const float follow = std::min(1.f, gameDeltaTime / DroneTurn.trackTurnTime);
+    const float maxStep = glm::radians(DroneTurn.trackSpeed) * gameDeltaTime;
+    float step = std::clamp(angleDiff * follow, -maxStep, maxStep);
+    if (std::abs(angleDiff - step) <= glm::radians(DroneTurn.lockAngle))
+        step = angleDiff;
+    rotY += step;
+    return std::abs(angleDiff - step) <= glm::radians(DroneTurn.alignAngle);
 }
 
 void DroneBehavior::MovingDrone(float gameDeltaTime, const std::vector<Collider>& walls)
@@ -163,14 +169,18 @@ void DroneBehavior::MovingDrone(float gameDeltaTime, const std::vector<Collider>
 
     if (isTurning)
     {
-        turnDegrees = std::min(180.f, turnDegrees + 60.f * gameDeltaTime);
+        // 진행 비율에 smoothstep을 걸어 천천히 출발하고 천천히 멈춘다.
+        turnTime = std::min(DroneTurn.patrolTurnSeconds, turnTime + gameDeltaTime);
+        const float progress = DroneTurn.patrolTurnSeconds > 0 ? turnTime / DroneTurn.patrolTurnSeconds : 1.f;
+        turnDegrees = 180.f * progress * progress * (3.f - 2.f * progress);
         rotY += glm::radians(turnDegrees);
-        if (turnDegrees >= 180.f)
+        if (progress >= 1.f)
         {
             patrolRotY = std::remainder(rotY, glm::radians(360.f));
             movingToEnd = !movingToEnd;
             isTurning = false;
             turnDegrees = 0.f;
+            turnTime = 0.f;
         }
         return;
     }
