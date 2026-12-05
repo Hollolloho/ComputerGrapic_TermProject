@@ -294,6 +294,26 @@ void DrawButtons(const MenuCanvas& canvas, const UiPage& page, int hover)
         if (focused)
             canvas.Fill(b.x + 1, b.y + 1, 3, b.height - 2, accent);
 
+        if (b.setting == GameSetting::Resolution)
+        {
+            const auto size = GameSettingsConfig::Resolutions[static_cast<int>(b.value)];
+            const auto value = std::to_wstring(size.width) + L" × " + std::to_wstring(size.height);
+            const float left = b.TrackLeft();
+            const float right = b.RightArrowX();
+            const float arrowWidth = b.ArrowWidth();
+            canvas.Text(b.label, b.x + 20.f * horizontalScale, b.y, b.width * .43f - 20.f * horizontalScale,
+                        b.height, 22, focused, label, SingleLine);
+            canvas.Frame(left, b.y + 6, arrowWidth, b.height - 12, border);
+            canvas.Frame(right, b.y + 6, arrowWidth, b.height - 12, border);
+            const auto presets = GameSettingsConfig::Resolution;
+            canvas.Text(L"‹", left, b.y, arrowWidth, b.height, 26, true,
+                        b.value > presets.minimum ? MenuText : DimText, SingleLine | DT_CENTER);
+            canvas.Text(L"›", right, b.y, arrowWidth, b.height, 26, true,
+                        b.value < presets.maximum ? MenuText : DimText, SingleLine | DT_CENTER);
+            canvas.Text(value, left + arrowWidth, b.y, right - left - arrowWidth, b.height,
+                        22, focused, MenuText, SingleLine | DT_CENTER, InstrumentFace);
+            continue;
+        }
         if (b.IsSlider())
         {
             const auto range = GameSettingsConfig::Range(b.setting);
@@ -635,7 +655,7 @@ void KoreanUi::Draw(const UiPage& page, int width, int height, float mouseX, flo
         key += (b.enabled ? L"Y/" : L"N/") + std::to_wstring(static_cast<int>(b.action)) + L"/" +
                std::to_wstring(b.x) + L"/" + std::to_wstring(b.y) +
                L"/" + std::to_wstring(b.width) + L"/" + std::to_wstring(b.height) + L"/";
-        if (b.IsSlider())
+        if (b.IsSetting())
             key += L"V/" + std::to_wstring(static_cast<int>(b.setting)) + L"/" + std::to_wstring(b.value) + L"/";
     }
     key += L"H/" + std::to_wstring(hover);

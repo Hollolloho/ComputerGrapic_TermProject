@@ -40,9 +40,21 @@ struct UiButton
     GameSetting setting{GameSetting::Count};
     float value{};
 
-    bool IsSlider() const { return setting != GameSetting::Count; }
+    bool IsSetting() const { return setting != GameSetting::Count; }
+    bool IsSlider() const { return IsSetting() && setting != GameSetting::Resolution; }
     float TrackLeft() const { return x + width * .47f; }
     float TrackWidth() const { return width * .34f; }
+    float RightArrowX() const { return x + width * .88f; }
+    float ArrowWidth() const { return width * .09f; }
+
+    int ArrowDirection(float px) const
+    {
+        if (px >= TrackLeft() && px <= TrackLeft() + ArrowWidth())
+            return -1;
+        if (px >= RightArrowX() && px <= RightArrowX() + ArrowWidth())
+            return 1;
+        return 0;
+    }
 
     bool Contains(float px, float py) const
     {

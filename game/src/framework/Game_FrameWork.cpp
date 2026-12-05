@@ -61,7 +61,8 @@ bool GameFrameWork::Init()
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
 	glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
 	glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-	window = glfwCreateWindow(1920, 1080, "AEGIS", nullptr, nullptr);
+	const auto initialSize = aegis::GameSettingsConfig::Resolutions[aegis::GameSettingsConfig::DefaultResolution];
+	window = glfwCreateWindow(initialSize.width, initialSize.height, "AEGIS", nullptr, nullptr);
 	if (!window)
 		return false;
 	glfwMakeContextCurrent(window);
@@ -76,6 +77,7 @@ bool GameFrameWork::Init()
 	sceneAttempted = true;
 	if (!scene.Init("."))
 		return false;
+	ApplyWindowResolution();
 	glfwSetWindowUserPointer(window, this);
 	glfwSetKeyCallback(window, KeyCallBack);
 	glfwSetMouseButtonCallback(window, MouseButtonCallback);
@@ -92,6 +94,7 @@ bool GameFrameWork::Init()
 
 void GameFrameWork::Update(double deltaTime)
 {
+	ApplyWindowResolution();
 	glfwGetFramebufferSize(window, &width, &height);
 	drawable = width > 0 && height > 0 && !glfwGetWindowAttrib(window, GLFW_ICONIFIED);
 	const bool active = drawable && mouseFocused;
@@ -144,6 +147,24 @@ void GameFrameWork::Update(double deltaTime)
 	SyncPlayerCamera(inputActive);
 	wasActive = active;
 	restartFrameTime = false;
+}
+
+void GameFrameWork::ApplyWindowResolution()
+{
+	const int resolution = scene.Settings().ResolutionIndex();
+	if (resolution == appliedResolution)
+		return;
+	const auto size = aegis::GameSettingsConfig::Resolutions[resolution];
+	int windowWidth = 0;
+	int windowHeight = 0;
+	glfwGetWindowSize(window, &windowWidth, &windowHeight);
+	if (windowWidth != size.width || windowHeight != size.height)
+	{
+		if (glfwGetWindowAttrib(window, GLFW_MAXIMIZED))
+			glfwRestoreWindow(window);
+		glfwSetWindowSize(window, size.width, size.height);
+	}
+	appliedResolution = resolution;
 }
 
 float GameFrameWork::MovePlayer(const glm::vec3& direction, float step)

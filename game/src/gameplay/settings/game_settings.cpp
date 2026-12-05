@@ -13,7 +13,7 @@ namespace aegis
 namespace
 {
 constexpr std::array<const char*, static_cast<std::size_t>(GameSetting::Count)> SettingKeys{
-    "mouse_sensitivity", "master_volume", "bgm_volume", "sfx_volume"};
+    "mouse_sensitivity", "master_volume", "bgm_volume", "sfx_volume", "window_resolution"};
 
 std::string Trim(const std::string& text)
 {

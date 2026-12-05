@@ -197,14 +197,14 @@ UiAction CampaignMenu::SampleInput(GLFWwindow* window, bool active, const UiPage
         if (page.settingsMenu)
         {
             bool changed = false;
-            if (focusedButton >= 0 && page.buttons[focusedButton].IsSlider())
+            if (focusedButton >= 0 && page.buttons[focusedButton].IsSetting())
             {
-                const auto& slider = page.buttons[focusedButton];
+                const auto setting = page.buttons[focusedButton].setting;
                 const int direction = (rightKey && !rightHeld ? 1 : 0) - (leftKey && !leftHeld ? 1 : 0);
                 if (direction != 0)
                 {
-                    changed = settings.Set(slider.setting, settings.Value(slider.setting) +
-                                           direction * GameSettingsConfig::Range(slider.setting).keyStep);
+                    changed = settings.Set(setting, settings.Value(setting) +
+                                           direction * GameSettingsConfig::Range(setting).keyStep);
                 }
             }
             int hovered = -1;
@@ -235,10 +235,18 @@ UiAction CampaignMenu::SampleInput(GLFWwindow* window, bool active, const UiPage
                 if (wasDragging) settings.Save();
                 draggingSlider = -1;
                 if (mouseHeld && pressedButton >= 0 && hovered == pressedButton)
-                    selected = page.buttons[pressedButton].action;
+                {
+                    const auto& control = page.buttons[pressedButton];
+                    if (control.setting == GameSetting::Resolution)
+                    {
+                        const int direction = control.ArrowDirection(mouseX);
+                        changed = settings.Set(control.setting, settings.Value(control.setting) + direction) || changed;
+                    }
+                    else selected = control.action;
+                }
                 pressedButton = -1;
             }
-            if (enter && !enterHeld && focusedButton >= 0 && !page.buttons[focusedButton].IsSlider())
+            if (enter && !enterHeld && focusedButton >= 0 && !page.buttons[focusedButton].IsSetting())
                 selected = page.buttons[focusedButton].action;
             if (changed) sounds.push_back(audio::SoundId::UiSliderTick);
             if (changed && draggingSlider < 0) settings.Save();
@@ -349,14 +357,16 @@ UiPage CampaignMenu::Page(const CampaignFlow& flow, const GameSettings& settings
         page.title = L"설정";
         page.settingsMenu = true;
         page.body = L"볼륨은 총성과 발소리에 적용됩니다.";
-        const GameSetting visibleSettings[] = {GameSetting::MouseSensitivity, GameSetting::MasterVolume, GameSetting::SfxVolume};
-        const wchar_t* labels[] = {L"마우스 감도", L"마스터 볼륨", L"효과음 볼륨"};
-        for (int i = 0; i < 3; ++i)
+        const struct { GameSetting setting; const wchar_t* label; } rows[] = {
+            {GameSetting::Resolution, L"창 해상도"}, {GameSetting::MouseSensitivity, L"마우스 감도"},
+            {GameSetting::MasterVolume, L"마스터 볼륨"}, {GameSetting::SfxVolume, L"효과음 볼륨"}
+        };
+        float rowY = SettingsLayout::RowY;
+        for (const auto& row : rows)
         {
-            const auto setting = visibleSettings[i];
-            page.buttons.push_back({UiAction::None, labels[i], SettingsLayout::Left,
-                SettingsLayout::RowY + SettingsLayout::RowGap * i, SettingsLayout::Width,
-                SettingsLayout::RowHeight, true, setting, settings.Value(setting)});
+            page.buttons.push_back({UiAction::None, row.label, SettingsLayout::Left, rowY, SettingsLayout::Width,
+                SettingsLayout::RowHeight, true, row.setting, settings.Value(row.setting)});
+            rowY += SettingsLayout::RowGap;
         }
         const float buttonWidth = SettingsLayout::Width * .48f;
         page.buttons.push_back({UiAction::ResetDefaults, L"기본값 복원", SettingsLayout::Left,

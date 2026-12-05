@@ -32,11 +32,13 @@ private:
 	aegis::combat::PlayerStepCycle stepCycle;
 	int width = 1920;
 	int height = 1080;
+	int appliedResolution = -1;
 	
 	bool Init();
 	void Update(double deltaTime);
 	void Draw();
 	void Clear();
+	void ApplyWindowResolution();
 
 	float MovePlayer(const glm::vec3& direction, float step);
 	void SyncPlayerCamera(bool inputActive);
