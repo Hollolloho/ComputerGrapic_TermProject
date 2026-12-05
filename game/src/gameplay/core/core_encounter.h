@@ -8,7 +8,7 @@
 
 namespace aegis::combat
 {
-enum class MagneticPhase { Dormant, Warning, Pulse, Recovery, Defeated };
+enum class MagneticPhase { Warning, Pulse, Recovery, Defeated };
 
 struct MagneticConfig
 {
@@ -61,7 +61,7 @@ private:
     std::array<FixedTurret, TurretCount> turrets;
     std::vector<Collider> walls, movementWalls;
     MagneticConfig magnetic;
-    MagneticPhase phase{MagneticPhase::Dormant};
+    MagneticPhase phase{MagneticPhase::Recovery};
     float phaseTime{};
     bool pulseChecked{};
     int coreHealth{100}, coreHits{};

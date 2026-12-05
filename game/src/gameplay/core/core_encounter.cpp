@@ -67,7 +67,8 @@ void CoreEncounter::Reset()
         turrets[i].Configure(placement.type, placement.position, static_cast<ObjectId>(i), rotY,
                              placement.firstAimDelay);
     }
-    phase = MagneticPhase::Dormant;
+    // 입장 직후에는 한 번 쉬고, 경고부터 자기장 주기를 시작한다.
+    phase = MagneticPhase::Recovery;
     phaseTime = 0;
     pulseChecked = false;
     coreHealth = 100;
@@ -162,12 +163,6 @@ bool CoreEncounter::DamageCore(int damage)
         for (auto& drone : drones) drone.Destroy();
         for (auto& turret : turrets) turret.Destroy();
         result = EncounterResult::Securing;
-    }
-    else if (coreHealth <= 50 && phase == MagneticPhase::Dormant)
-    {
-        phase = MagneticPhase::Warning;
-        phaseTime = 0;
-        pulseChecked = false;
     }
     return true;
 }
@@ -288,7 +283,7 @@ void CoreEncounter::ApplyPulse(const glm::vec3& eye, float waveRadius)
 
 void CoreEncounter::UpdateMagnetic(float dt, const glm::vec3& eye)
 {
-    if (phase == MagneticPhase::Dormant || phase == MagneticPhase::Defeated) return;
+    if (phase == MagneticPhase::Defeated) return;
     double remaining = dt;
     while (remaining > 0 && health > 0)
     {
