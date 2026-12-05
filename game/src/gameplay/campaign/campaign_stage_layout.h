@@ -39,10 +39,10 @@ struct CampaignStageLayout
     glm::vec3 midbossMount{0.f};
     float midbossScale{};
 
-    // 권총 배치: 최소컷(빗나감 없이 구역을 끝내는 탄 수를 권총 한 자루 탄 수로 나눠 올림)보다 한 자루만 더 둔다.
+    // 권총 수는 구역별 최소 필요 탄 수와 여유 탄을 기준으로 정한다.
     // 모든 구역은 꽉 찬 권총 한 자루(4발)를 들고 시작하고, 이 총도 구역 권총 수에 넣는다.
     // 나머지는 지정한 적이 지니고 있다가 쓰러질 때 떨어뜨린다.
-    // 바닥 권총(pistols)은 드롭만으로 진행이 막힐 때 쓰는 예비 칸이며 지금은 비어 있다.
+    // 바닥 권총(pistols)은 적을 처치하기 전에도 주울 수 있는 예비 권총이다.
     std::vector<glm::vec3> pistols;
     std::vector<combat::PistolCarrier> pistolCarriers;
     int clearShots{}; // 빗나감 없이 구역을 끝내는 데 필요한 탄 수(검산용)

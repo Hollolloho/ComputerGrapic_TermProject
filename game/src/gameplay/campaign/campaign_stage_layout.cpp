@@ -89,10 +89,11 @@ const CampaignStageLayout Maintenance{
 const CampaignStageLayout Boss{
     .cameraStart = {7.8f, 0.f, -48.2f},
     // 코어를 부수면 호위기도 함께 쓰러지므로 코어 10발이 필수다. 권총을 얻으려면 지닌 호위기를 쏴야 해서
-    // 최소컷: 코어 10 + 권총 지닌 호위기 2 = 12발 → 3자루. 배치 4자루 = 시작 권총 + 호위기 3.
-    // 시작 4발 중 2발로 지닌 호위기 둘을 잡으면 2 + 8 = 10발로 코어를 끝낸다.
+    // 시작 권총 1, 입구 엄폐 앞 바닥 권총 1, 지정 호위기 드롭 3.
+    // 호위기 한 대로 탄을 확보하면 코어 10발을 포함해 최소 11발이다.
+    .pistols = {{7.8f, .12f, -51.35f}},
     .pistolCarriers = {{EnemySlot::CoreDrone, 0}, {EnemySlot::CoreDrone, 3}, {EnemySlot::CoreTurret, 3}},
-    .clearShots = 12,
+    .clearShots = 11,
     .coreCenter = combat_map_asset::corePosition + glm::vec3(0.f, 3.15f, 0.f),
     .coreDroneScale = .65f,
     .coreDrones = {{
