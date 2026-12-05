@@ -255,7 +255,7 @@ void TurretEncounter::Update(float realDeltaTime, float gameDeltaTime, const glm
         }
         for (std::size_t i = 0; i < extraDrones.size(); ++i)
         {
-            if (powerOn.Awake(1 + i) && extraDrones[i].Update(gameDeltaTime, eye, walls))
+            if (powerOn.Awake(1 + i) && UpdateDroneAndTrackLockOn(extraDrones[i], gameDeltaTime, eye, walls))
                 readyDrones.push_back(i);
             SyncExtraDrone(i);
         }
@@ -336,7 +336,7 @@ bool TurretEncounter::UpdateDrone(float gameDeltaTime, const glm::vec3& eye)
                 walls.push_back(box);
             }
         }
-        wantsToShoot = drone.Update(gameDeltaTime, eye, walls);
+        wantsToShoot = UpdateDroneAndTrackLockOn(drone, gameDeltaTime, eye, walls);
         colliders[PrimaryBodyIndex] = drone.Body();
         colliders[PrimaryWeaponIndex] = drone.Weapon();
         switch (drone.Phase())

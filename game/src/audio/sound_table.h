@@ -19,6 +19,7 @@ enum class SoundId
     FootstepRight,
     // 적
     DroneShot,
+    DroneLockOn,
     TurretShot,
     TurretAimWarning,
     EnemyPowerOn,

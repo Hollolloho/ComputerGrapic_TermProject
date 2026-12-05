@@ -8,6 +8,7 @@
 
 namespace aegis::combat
 {
+class DroneBehavior;
 
 enum class EncounterResult
 {
@@ -58,6 +59,7 @@ public:
     int Health() const { return health; }
     // 치트: 켜면 플레이어가 피해를 받지 않고, 탄을 쓰지 않으며, 들고 있는 총도 부서지지 않는다.
     void SetCheat(bool enabled) { cheat = enabled; }
+    std::vector<glm::vec3> TakeDroneLockOns() { return std::exchange(droneLockOns, {}); }
     std::vector<DroneShot> TakeDroneShots() { return std::exchange(droneShots, {}); }
     // 보스가 발사한 순간. 드론 기록과 같은 모양(발사 위치·방향)으로 프레임마다 가져가고 비운다.
     std::vector<DroneShot> TakeBossShots() { return std::exchange(bossShots, {}); }
@@ -94,6 +96,8 @@ protected:
     void DropCarriedPistol(EnemySlot slot, int index, const glm::vec3& position);
     void UpdateShotCooldown(float realDeltaTime);
     void UpdateBulletEffects(float gameDeltaTime);
+    bool UpdateDroneAndTrackLockOn(DroneBehavior& drone, float gameDeltaTime,
+                                  const glm::vec3& eye, const std::vector<Collider>& walls);
     bool AdvanceFlight(Flight& flight, float gameDeltaTime, const std::vector<Collider>& walls,
                        Hit& hit, const Hit* modelHit = nullptr);
     void RecordFlightTravel(Flight& flight, const glm::vec3& start, float gameDeltaTime, float travelTime);
@@ -121,6 +125,7 @@ private:
 
     float playerCooldown{};
     int playerShots{};
+    std::vector<glm::vec3> droneLockOns;
     std::vector<PistolCarrier> pistolCarriers;
     std::vector<CrystalTrail> fadingTrails;
     std::vector<CrystalMote> trailMotes;

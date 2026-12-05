@@ -31,6 +31,8 @@ void CombatScene::RememberSoundStates()
 
 void CombatScene::CollectSounds()
 {
+    for (const glm::vec3& position : activeBattle->TakeDroneLockOns())
+        PushSound(SoundId::DroneLockOn, position);
     for (const auto& shot : activeBattle->TakeTurretShots())
         PushSound(SoundId::TurretShot, shot.origin);
     for (const auto& position : activeBattle->TakeImpacts())

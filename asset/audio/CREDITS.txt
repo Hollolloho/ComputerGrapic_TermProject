@@ -11,6 +11,9 @@ CC0 1.0 원문: https://creativecommons.org/publicdomain/zero/1.0/
   sfx/aegis_pistol_tuned.wav: 1911 A_42P.wav의 단발을 골라 저음을 보정
   sfx/aegis_drone_tuned.wav: Walther PPQ X_39P.wav의 단발을 골라 저음과 짧은 반사음을 조정
 
+[기계 효과음] AEGIS 제작 음원, CC0 1.0
+  sfx/aegis_drone_lock_on.wav
+
 [효과음] Sci-Fi Sounds 1.0 - Kenney (www.kenney.nl)
   페이지: https://kenney.nl/assets/sci-fi-sounds
   라이선스: Creative Commons Zero, CC0 (팩의 License.txt: "free to use in personal, educational and commercial projects")

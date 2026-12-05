@@ -352,7 +352,7 @@ void CoreEncounter::Update(float realDeltaTime, float gameDeltaTime, const glm::
         // 아직 켜지는 중인 호위기는 처음 자세 그대로 멈춰 있다(맞힐 수는 있다).
         powerOn.Update(gameDeltaTime);
         for (std::size_t i = 0; i < drones.size(); ++i)
-            droneShots[i] = powerOn.Awake(i) && drones[i].Update(gameDeltaTime, eye, blockers);
+            droneShots[i] = powerOn.Awake(i) && UpdateDroneAndTrackLockOn(drones[i], gameDeltaTime, eye, blockers);
         for (std::size_t i = 0; i < turrets.size(); ++i)
             turretShots[i] = powerOn.Awake(drones.size() + i) && turrets[i].Update(gameDeltaTime, eye, blockers);
     }

@@ -1,4 +1,5 @@
 #include "combat_encounter.h"
+#include "drone/drone_behavior.h"
 #include <algorithm>
 #include <cmath>
 
@@ -12,6 +13,7 @@ void CombatEncounter::ResetCombat()
     playerFlights.clear();
     enemyFlights.clear();
     impactShards.clear();
+    droneLockOns.clear();
     droneShots.clear();
     bossShots.clear();
     turretShots.clear();
@@ -22,6 +24,17 @@ void CombatEncounter::ResetCombat()
     health = 100;
     playerShots = enemyShots = 0;
     damageFlash = playerCooldown = 0;
+}
+
+bool CombatEncounter::UpdateDroneAndTrackLockOn(DroneBehavior& drone, float gameDeltaTime,
+                                              const glm::vec3& eye, const std::vector<Collider>& walls)
+{
+    const DronePhase before = drone.Phase();
+    const bool fired = drone.Update(gameDeltaTime, eye, walls);
+    // 조준 레이저가 처음 켜지는 프레임에만 드론의 총구 위치를 기록한다.
+    if (before != DronePhase::Warning && drone.Phase() == DronePhase::Warning)
+        droneLockOns.push_back(drone.Muzzle());
+    return fired;
 }
 
 bool CombatEncounter::DamagePlayer(int amount)
