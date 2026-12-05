@@ -51,6 +51,11 @@ void GameScene::UpdateAudio(double realDeltaTime)
     auditionLabelTime = std::max(0.f, auditionLabelTime - static_cast<float>(realDeltaTime));
 }
 
+void GameScene::PlayFootstep(int stepCount)
+{
+    audio.Play(stepCount % 2 == 0 ? audio::SoundId::FootstepRight : audio::SoundId::FootstepLeft);
+}
+
 std::wstring GameScene::AuditionLabel() const
 {
     return L"권총음 " + std::to_wstring(gunCandidate + 1) + L"/" + std::to_wstring(std::size(audio::GunCandidates)) +

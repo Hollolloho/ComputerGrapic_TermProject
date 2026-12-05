@@ -14,6 +14,9 @@ enum class SoundId
     WeaponPickup,
     WeaponDrop,
     WeaponBreak,
+    // 플레이어 발소리(왼발·오른발 번갈아)
+    FootstepLeft,
+    FootstepRight,
     // 적
     DroneShot,
     TurretShot,

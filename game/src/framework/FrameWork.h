@@ -2,6 +2,7 @@
 
 #include "camera/Camera.h"
 #include "gameplay/campaign/game_scene.h"
+#include "gameplay/player/player_motion.h"
 
 struct GLFWwindow;
 
@@ -29,6 +30,8 @@ private:
 	std::uint64_t cameraSpawnRevision = 0;
 	double movementTimeScale = 0.05;
 	float actualTravel = 0.f;
+	// 걸은 거리로 헤드밥과 발소리를 같은 박자에 맞춘다.
+	aegis::combat::PlayerStepCycle stepCycle;
 	int width = 1920;
 	int height = 1080;
 	

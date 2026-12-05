@@ -16,7 +16,9 @@ const std::array<SoundEntry, static_cast<std::size_t>(Count)> Sounds{{
     {WeaponPickup,       "asset/audio/sfx/confirmation_001.ogg",    .70f, .00f, 1, .10f, false, false, SoundBus::Sfx},
     {WeaponDrop,         "asset/audio/sfx/drop_002.ogg",            .70f, .00f, 1, .10f, false, false, SoundBus::Sfx},
     {WeaponBreak,        "asset/audio/sfx/glass_002.ogg",           .90f, .00f, 1, .10f, false, false, SoundBus::Sfx},
-    {DroneShot,          "asset/audio/sfx/laserSmall_000.ogg",      .70f, .08f, 4, .03f, false, true,  SoundBus::Sfx},
+    {FootstepLeft,       "asset/audio/sfx/footstep_concrete_000.ogg", .55f, .04f, 2, .08f, false, false, SoundBus::Sfx},
+    {FootstepRight,      "asset/audio/sfx/footstep_concrete_001.ogg", .55f, .04f, 2, .08f, false, false, SoundBus::Sfx},
+    {DroneShot,         "asset/audio/sfx/laserSmall_000.ogg",      .70f, .08f, 4, .03f, false, true,  SoundBus::Sfx},
     {TurretShot,         "asset/audio/sfx/laserLarge_000.ogg",      .75f, .06f, 4, .03f, false, true,  SoundBus::Sfx},
     {TurretAimWarning,   nullptr, 0, 0, 0, 0, false, true, SoundBus::Sfx}, // no sound yet: 짧은 조준 경고음이 팩에 없다
     {EnemyPowerOn,       "asset/audio/sfx/forceField_001.ogg",      .55f, .06f, 4, .08f, false, true,  SoundBus::Sfx},

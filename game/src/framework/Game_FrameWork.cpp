@@ -137,6 +137,10 @@ void GameFrameWork::Update(double deltaTime)
 		scene.Update(step, step * scene.PreviewTimeScale(), strafing ? strafeAmount : 0.f);
 		remaining -= step;
 	}
+	// 이번 프레임에 실제로 걸은 거리(속도 × deltaTime, 벽에 막히면 0)로 걸음 위상을 진행한다.
+	// 헤드밥이 가장 낮은 점을 지나는 순간에만 발소리를 한 번 낸다.
+	if (stepCycle.Advance(actualTravel, static_cast<float>(deltaTime)))
+		scene.PlayFootstep(stepCycle.StepCount());
 
 	SyncPlayerCamera(inputActive);
 	wasActive = active;
@@ -193,6 +197,7 @@ void GameFrameWork::SyncPlayerCamera(bool inputActive)
 		camera.UpdateView();
 		movementTimeScale = 0.05;
 		actualTravel = 0.f;
+		stepCycle.Reset();
 		cameraSpawnRevision = scene.PlayerSpawnRevision();
 		cameraSynced = true;
 		firstMouse = true;
@@ -220,6 +225,9 @@ void GameFrameWork::Draw()
 	if (cameraSynced && scene.HasExternalPlayerView() && !scene.AnalysisActive())
 	{
 		playerCamera = &camera;
+		// 헤드밥: 화면을 그릴 때만 눈 높이를 내린다. 이동·충돌·조준은 흔들리지 않은 camPos를 쓴다.
+		const glm::vec3 bob(0.f, stepCycle.BobOffset(), 0.f);
+		camera.view = glm::lookAt(camera.camPos + bob, camera.camTarget + bob, camera.camUp);
 	}
 	scene.Draw(width, height, playerCamera);
 	glfwSwapBuffers(window);

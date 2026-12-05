@@ -55,6 +55,8 @@ public:
     const combat::AnalysisSession& AnalysisState() const;
     const CombatScene& Combat() const;
     const audio::AudioSystem& Audio() const { return audio; }
+    // 한 걸음 디딜 때 발소리를 낸다. 걸음 수의 홀짝으로 왼발·오른발 소리를 번갈아 쓴다.
+    void PlayFootstep(int stepCount);
     // 디버그: F5 권총음, F6 메뉴 클릭음 후보를 다음 것으로 바꾸고 한 번 들려준다.
     void CycleGunCandidate();
     void CycleClickCandidate();

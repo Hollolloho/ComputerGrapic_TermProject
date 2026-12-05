@@ -215,4 +215,40 @@ double MovementTimeScale(const glm::vec3& actual, double realDeltaTime, double n
     const double x = actual.x, z = actual.z;
     return std::clamp(std::sqrt(x * x + z * z) / (normalSpeed * realDeltaTime), 0.05, 1.0);
 }
+
+bool PlayerStepCycle::Advance(float travel, float deltaTime)
+{
+    if (!std::isfinite(travel) || !std::isfinite(deltaTime) || deltaTime < 0.f)
+        return false;
+    if (travel <= 0.f)
+    {
+        // 멈추면 위상은 그대로 두고 헤드밥만 줄인다.
+        weight = std::max(0.f, weight - deltaTime * player::HeadBobFadeSpeed);
+        return false;
+    }
+    weight = std::min(1.f, weight + deltaTime * player::HeadBobFadeSpeed);
+
+    // 위상 0.5, 1.5, 2.5... 를 지날 때가 가장 낮은 점이다. 한 프레임에 여러 번 지나도 한 번만 울린다.
+    const float before = phase;
+    const float after = phase + travel / player::StepLength;
+    const bool stepped = std::floor(after - 0.5f) > std::floor(before - 0.5f);
+    phase = after - std::floor(after);
+    if (stepped)
+        ++stepCount;
+    return stepped;
+}
+
+float PlayerStepCycle::BobOffset() const
+{
+    // 위상 0에서 0, 0.5에서 -HeadBobHeight인 코사인 곡선. 한 걸음을 360도로 보고 한 번 내려갔다 올라온다.
+    const float dip = 0.5f * (1.f - std::cos(glm::radians(360.f * phase)));
+    return -player::HeadBobHeight * weight * dip;
+}
+
+void PlayerStepCycle::Reset()
+{
+    phase = 0.f;
+    weight = 0.f;
+    stepCount = 0;
+}
 } // namespace aegis::combat

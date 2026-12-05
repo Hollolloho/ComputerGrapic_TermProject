@@ -19,6 +19,11 @@ CC0 1.0 원문: https://creativecommons.org/publicdomain/zero/1.0/
   라이선스: Creative Commons Zero, CC0
   파일: sfx/confirmation_001.ogg, sfx/drop_002.ogg, sfx/click_003.ogg, sfx/glass_002.ogg, sfx/error_006.ogg
 
+[발소리] Impact Sounds - Kenney (www.kenney.nl)
+  페이지: https://kenney.nl/assets/impact-sounds
+  라이선스: Creative Commons Zero, CC0
+  파일: sfx/footstep_concrete_000.ogg, sfx/footstep_concrete_001.ogg (원본 그대로, 이름도 그대로)
+
 [배경음] OpenGameArt.org (각 페이지 라이선스: CC0)
   bgm/pondering_the_cosmos.mp3 - "Pondering the Cosmos" by Ruskerdax
       https://opengameart.org/content/pondering-the-cosmos (원래 이름: Ruskerdax - Pondering the Cosmos_0.mp3)
