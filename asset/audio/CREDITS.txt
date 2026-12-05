@@ -4,15 +4,18 @@ AEGIS 사운드 출처
 CC0 1.0 원문: https://creativecommons.org/publicdomain/zero/1.0/
 받은 날: 2026-12-05. 각 페이지에서 CC0 표시를 확인했다. 편집한 소리는 해당 항목에 적었다.
 
-[권총·드론 발사음] The Free Firearm Sound Library
+[권총·드론·포탑 발사음] The Free Firearm Sound Library
   녹음: Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney
   페이지: https://opengameart.org/node/21826
   라이선스: Creative Commons Zero, CC0 1.0
   sfx/aegis_pistol_tuned.wav: 1911 A_42P.wav의 단발을 골라 저음을 보정
   sfx/aegis_drone_tuned.wav: Walther PPQ X_39P.wav의 단발을 골라 저음과 짧은 반사음을 조정
+  sfx/aegis_turret_recorded.wav: 1911 A_42P.wav의 첫 단발을 골라 포탑용으로 조정
 
 [기계 효과음] AEGIS 제작 음원, CC0 1.0
-  sfx/aegis_drone_lock_on.wav
+  sfx/aegis_drone_lock_on.wav, sfx/aegis_drone_rotor.wav, sfx/aegis_enemy_start.wav
+  sfx/aegis_midboss_charge.wav, sfx/aegis_beam_loop.wav, sfx/aegis_door_slide.wav
+  sfx/aegis_weapon_pickup.wav, sfx/aegis_weapon_drop.wav
 
 [효과음] Sci-Fi Sounds 1.0 - Kenney (www.kenney.nl)
   페이지: https://kenney.nl/assets/sci-fi-sounds

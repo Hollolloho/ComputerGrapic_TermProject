@@ -32,7 +32,6 @@ enum class SoundId
     MidbossBeamLoop,
     MidbossCoreOpen,
     MidbossDestroyed,
-    CorePulse,
     CorePulseBoom,
     CoreDestroyed,
     CoreDestroyedBoom,
@@ -137,23 +136,20 @@ inline constexpr MusicId StageMusic[] = {
     MusicId::None,
 };
 
-// 귀로 고르는 임시 후보(디버그). 게임 중 F5는 권총음, F6은 메뉴 클릭음(선택·뒤로·일시정지)과
-// 호버음(초점 이동·슬라이더 눈금)을 다음 후보로 바꾼다. 고른 뒤에는 이 목록과 candidates 폴더를 정리한다.
+// F5는 발사 녹음, F6은 메뉴 클릭음·호버음을 바꿔 들려준다.
 inline constexpr const char* GunCandidates[] = {
-    "asset/audio/candidates/gun_1.wav", "asset/audio/candidates/gun_2.wav", "asset/audio/candidates/gun_3.wav",
-    "asset/audio/candidates/gun_4.wav", "asset/audio/candidates/gun_5.wav", "asset/audio/candidates/gun_6.wav",
     "asset/audio/sfx/aegis_pistol_tuned.wav",
+    "asset/audio/sfx/aegis_drone_tuned.wav",
+    "asset/audio/sfx/aegis_turret_recorded.wav",
 };
 inline constexpr const char* ClickCandidates[] = {
-    "asset/audio/candidates/click_1.wav", "asset/audio/candidates/click_2.wav", "asset/audio/candidates/click_3.wav",
-    "asset/audio/candidates/click_4.wav", "asset/audio/candidates/click_5.wav", "asset/audio/candidates/click_6.wav",
+    "asset/audio/candidates/click_5.wav", "asset/audio/candidates/click_6.wav",
 };
 inline constexpr const char* HoverCandidates[] = {
-    "asset/audio/candidates/hover_1.wav", "asset/audio/candidates/hover_2.wav", "asset/audio/candidates/hover_3.wav",
-    "asset/audio/candidates/hover_4.wav", "asset/audio/candidates/hover_5.wav", "asset/audio/candidates/hover_6.wav",
+    "asset/audio/candidates/hover_5.wav", "asset/audio/candidates/hover_6.wav",
 };
-inline constexpr int DefaultGunCandidate = 6; // AEGIS용으로 조정한 권총 실녹음
-inline constexpr int DefaultClickCandidate = 0; // click_1·hover_1: 표의 메뉴 소리와 같다
+inline constexpr int DefaultGunCandidate = 0; // AEGIS용으로 조정한 권총 실녹음
+inline constexpr int DefaultClickCandidate = 0; // 금속 타격을 잘라 만든 클릭과 호버음
 inline constexpr SoundId ClickCandidateSounds[] = {SoundId::UiSelect, SoundId::UiBack, SoundId::UiPause};
 inline constexpr SoundId HoverCandidateSounds[] = {SoundId::UiMove, SoundId::UiSliderTick};
 inline constexpr float AuditionLabelSeconds = 2.5f; // 바꾼 후보 번호를 화면에 보여 주는 시간
