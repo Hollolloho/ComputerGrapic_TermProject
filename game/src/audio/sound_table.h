@@ -127,13 +127,13 @@ struct LoopSource
 };
 
 // 구역별 배경음. CampaignStage 순서(입구, 복도, 연동실, 정비 복도, 코어실)와 같다.
-// 연동실에는 중간 보스가 있어 보스 곡을 쓴다.
+// 입구까지 음악을 재생하고, 첫 복도부터는 전투 효과음으로 진행한다.
 inline constexpr MusicId StageMusic[] = {
     MusicId::Explore,
-    MusicId::Explore,
-    MusicId::BossIntro,
-    MusicId::Combat,
-    MusicId::BossIntro,
+    MusicId::None,
+    MusicId::None,
+    MusicId::None,
+    MusicId::None,
 };
 
 // 귀로 고르는 임시 후보(디버그). 게임 중 F5는 권총음, F6은 메뉴 클릭음(선택·뒤로·일시정지)과

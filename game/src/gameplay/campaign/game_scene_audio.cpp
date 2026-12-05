@@ -14,10 +14,6 @@ audio::MusicId GameScene::ChooseMusic() const
     case CampaignScreen::Help:
     case CampaignScreen::Victory:
         return audio::MusicId::Title;
-    case CampaignScreen::Paused:
-    case CampaignScreen::Settings:
-        // 일시정지·설정 화면은 열기 전의 곡을 줄여서 계속 튼다.
-        return audio::MusicId::None;
     default:
         return audio::StageMusic[static_cast<int>(flow.Stage())];
     }
@@ -29,8 +25,9 @@ void GameScene::UpdateAudio(double realDeltaTime)
     audio.SetVolumes(settings.EffectiveSfxVolume(), settings.EffectiveBgmVolume());
     const bool worldPaused = !flow.WorldRuns() || transition.Active() || AnalysisActive();
     audio.SetPaused(worldPaused);
-    if (const auto music = ChooseMusic(); music != audio::MusicId::None)
-        audio.PlayMusic(music);
+    // 일시정지·설정에서는 곡을 유지하고, 전투 구역의 None은 재생 중인 곡을 페이드아웃한다.
+    if (flow.Screen() != CampaignScreen::Paused && flow.Screen() != CampaignScreen::Settings)
+        audio.PlayMusic(ChooseMusic());
 
     for (const auto id : menu.TakeSounds())
         audio.Play(id);
