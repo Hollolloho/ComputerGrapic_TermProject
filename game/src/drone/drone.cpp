@@ -131,7 +131,7 @@ bool Drone::Init(const std::filesystem::path& runtimeRoot)
 }
 
 void Drone::Draw(const glm::mat4& scene, const glm::mat4& model, bool targetAcquired,
-	bool armed, bool staticPose, float light) const
+	bool armed, bool staticPose, float light, const glm::mat4& sensor, const glm::mat4& weapon) const
 {
 	if (!shaderProgram)
 		return;
@@ -161,6 +161,14 @@ void Drone::Draw(const glm::mat4& scene, const glm::mat4& model, bool targetAcqu
 			partModel = glm::rotate(partModel, glm::radians(angle), glm::vec3(0.f, 1.f, 0.f));
 			partModel = glm::translate(partModel, -pivot);
 		}
+		else if (!staticPose && part == Sensor)
+		{
+			partModel = model * sensor;
+		}
+		else if (!staticPose && part == Weapon)
+		{
+			partModel = model * weapon;
+		}
 
 		// 실습처럼 화면 변환과 모델 변환을 구분한다. 법선에는 파트 회전까지 적용한다.
 		const glm::mat4 transform = scene * partModel;
@@ -175,9 +183,10 @@ void Drone::Draw(const glm::mat4& scene, const glm::mat4& model, bool targetAcqu
 	{
 		const AimBlend blend;
 		glDepthFunc(GL_LEQUAL);
-		const glm::mat4 transform = scene * model;
+		const glm::mat4 sensorModel = model * sensor;
+		const glm::mat4 transform = scene * sensorModel;
 		glUniformMatrix4fv(transformLocation, 1, GL_FALSE, glm::value_ptr(transform));
-		glUniformMatrix4fv(modelLocation, 1, GL_FALSE, glm::value_ptr(model));
+		glUniformMatrix4fv(modelLocation, 1, GL_FALSE, glm::value_ptr(sensorModel));
 		glUniform1f(opacityLocation, 0.40f);
 		for (const auto i : eyeMeshes)
 		{

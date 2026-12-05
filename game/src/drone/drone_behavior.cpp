@@ -16,6 +16,11 @@ namespace
 {
 const double WarningDuration = 2.0;
 const double AimLockDuration = 0.2;
+// 조립 모델의 asset/drone/obj/assembly.json에 있는 부품 원점이다.
+const glm::vec3 SensorPivot(0.f, -.015f, .49f);
+const glm::vec3 WeaponPivot(0.f, -.35f, .13f);
+const glm::vec3 LensCenter(0.f, -.015f, .635f);
+const glm::vec3 MuzzleCenter(0.f, -.43f, .68f);
 }
 
 float DroneBehavior::WarningElapsed() const
@@ -62,6 +67,7 @@ void DroneBehavior::Reset()
     if (patrolEndZ < spawn.z)
         patrolRotY += glm::radians(180.f);
     rotY = patrolRotY;
+    sensorRotY = weaponRotX = sensorSweepTime = 0.f;
     timer = 1.5;
     movingToEnd = true;
     isTurning = false;
@@ -76,7 +82,8 @@ void DroneBehavior::StartTracking()
     timer = 0;
 }
 
-Collider DroneBehavior::Bounds(ObjectId id, HitKind kind, const glm::vec3& low, const glm::vec3& high) const
+Collider DroneBehavior::Bounds(ObjectId id, HitKind kind, const glm::vec3& low, const glm::vec3& high,
+                               const glm::mat4& partTransform) const
 {
     // 상자의 여덟 꼭짓점을 모델과 똑같이 회전시킨 뒤, 전체를 감싸는 상자를 만든다.
     glm::vec3 corners[8] = {{low.x, low.y, low.z},   {high.x, low.y, low.z},  {low.x, high.y, low.z},
@@ -85,10 +92,11 @@ Collider DroneBehavior::Bounds(ObjectId id, HitKind kind, const glm::vec3& low, 
 
     glm::vec3 minimum(std::numeric_limits<float>::max());
     glm::vec3 maximum(std::numeric_limits<float>::lowest());
+    const glm::mat4 world = WorldTransform() * partTransform;
 
     for (const glm::vec3& corner : corners)
     {
-        glm::vec3 worldCorner = position + RotateY(corner * scale, rotY);
+        const glm::vec3 worldCorner(world * glm::vec4(corner, 1.f));
         minimum = glm::min(minimum, worldCorner);
         maximum = glm::max(maximum, worldCorner);
     }
@@ -102,7 +110,7 @@ Collider DroneBehavior::Body() const
 
 Collider DroneBehavior::Weapon() const
 {
-    auto box = Bounds(501, HitKind::Weapon, {-0.11f, -0.505f, 0.03f}, {0.11f, -0.275f, 0.655f});
+    auto box = Bounds(501, HitKind::Weapon, {-0.11f, -0.505f, 0.03f}, {0.11f, -0.275f, 0.655f}, WeaponTransform());
     box.enabled = Armed();
     return box;
 }
@@ -114,9 +122,23 @@ glm::mat4 DroneBehavior::WorldTransform() const
     return glm::scale(world, glm::vec3(scale));
 }
 
+glm::mat4 DroneBehavior::SensorTransform() const
+{
+    glm::mat4 part = glm::translate(glm::mat4(1.f), SensorPivot);
+    part = glm::rotate(part, sensorRotY, glm::vec3(0, 1, 0));
+    return glm::translate(part, -SensorPivot);
+}
+
+glm::mat4 DroneBehavior::WeaponTransform() const
+{
+    glm::mat4 part = glm::translate(glm::mat4(1.f), WeaponPivot);
+    part = glm::rotate(part, weaponRotX, glm::vec3(1, 0, 0));
+    return glm::translate(part, -WeaponPivot);
+}
+
 glm::vec3 DroneBehavior::Muzzle() const
 {
-    return position + RotateY(glm::vec3(0, -0.43f, 0.68f) * scale, rotY);
+    return glm::vec3(WorldTransform() * WeaponTransform() * glm::vec4(MuzzleCenter, 1.f));
 }
 
 glm::vec3 DroneBehavior::PlayerAimPoint(const glm::vec3& eye) const
@@ -157,7 +179,26 @@ bool DroneBehavior::TurnToward(const glm::vec3& eye, float gameDeltaTime)
     if (std::abs(angleDiff - step) <= glm::radians(DroneTurn.lockAngle))
         step = angleDiff;
     rotY += step;
-    return std::abs(angleDiff - step) <= glm::radians(DroneTurn.alignAngle);
+
+    const float remainingYaw = angleDiff - step;
+    const float sensorLimit = glm::radians(22.f);
+    const glm::vec3 weaponMount(WorldTransform() * glm::vec4(WeaponPivot, 1.f));
+    const glm::vec3 aim = PlayerAimPoint(eye) - weaponMount;
+    const float distanceXZ = glm::length(glm::vec2(aim.x, aim.z));
+    const float pitch = std::atan2(-aim.y, distanceXZ);
+    // 포신을 위로 너무 들면 드론 몸체에 들어가므로 위쪽 각도를 작게 제한한다.
+    const float weaponUpLimit = glm::radians(-12.f);
+    const float weaponDownLimit = glm::radians(55.f);
+    MoveJoints(std::clamp(remainingYaw, -sensorLimit, sensorLimit),
+               std::clamp(pitch, weaponUpLimit, weaponDownLimit), gameDeltaTime);
+    return std::abs(remainingYaw) <= glm::radians(DroneTurn.alignAngle);
+}
+
+void DroneBehavior::MoveJoints(float targetSensorRotY, float targetWeaponRotX, float gameDeltaTime)
+{
+    const float step = glm::radians(120.f) * gameDeltaTime;
+    sensorRotY += std::clamp(targetSensorRotY - sensorRotY, -step, step);
+    weaponRotX += std::clamp(targetWeaponRotX - weaponRotX, -step, step);
 }
 
 void DroneBehavior::MovingDrone(float gameDeltaTime, const std::vector<Collider>& walls)
@@ -218,8 +259,8 @@ void DroneBehavior::MovingDrone(float gameDeltaTime, const std::vector<Collider>
 
 bool DroneBehavior::DetectPlayer(const glm::vec3& eye, const std::vector<Collider>& walls) const
 {
-    const glm::vec3 sensor_offset(0.f, -0.015f, 0.49f);
-    const glm::vec3 sensor_pos = position + RotateY(sensor_offset * scale, rotY);
+    const glm::mat4 sensorWorld = WorldTransform() * SensorTransform();
+    const glm::vec3 sensor_pos(sensorWorld * glm::vec4(LensCenter, 1.f));
     const glm::vec3 to_player = eye - sensor_pos;
 
     const float distance = glm::length(to_player);
@@ -227,7 +268,7 @@ bool DroneBehavior::DetectPlayer(const glm::vec3& eye, const std::vector<Collide
     if (distance < 0.0001f || distance >= 18.f)
         return false;
     // 모델의 정면(+Z)을 현재 회전각만큼 돌려 렌즈가 보는 방향을 구한다.
-    const glm::vec3 forward = RotateY(glm::vec3(0.f, 0.f, 1.f), rotY);
+    const glm::vec3 forward = glm::normalize(glm::vec3(sensorWorld * glm::vec4(0.f, 0.f, 1.f, 0.f)));
     const glm::vec3 player_dir = to_player / distance;
 
     const float facing = glm::dot(forward, player_dir);
@@ -250,13 +291,18 @@ bool DroneBehavior::Update(float gameDeltaTime, const glm::vec3& eye, const std:
     switch (phase)
     {
     case DronePhase::Patrol:
+    {
         MovingDrone(gameDeltaTime, walls);
+        sensorSweepTime = std::fmod(sensorSweepTime + gameDeltaTime, 3.f);
+        const float sweep = glm::radians(12.f) * std::sin(glm::radians(120.f) * sensorSweepTime);
+        MoveJoints(sweep, 0.f, gameDeltaTime);
         timer = std::max(0.0, timer - gameDeltaTime);
         if (timer <= 0 && DetectPlayer(eye, walls))
         {
             phase = DronePhase::Tracking;
         }
         break;
+    }
 
     case DronePhase::Tracking:
     case DronePhase::Waiting:

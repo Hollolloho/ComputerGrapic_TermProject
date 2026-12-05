@@ -202,7 +202,8 @@ void CombatView::DrawDrone(const glm::mat4& viewProjection, const combat::DroneB
     if (phase == combat::DronePhase::Destroyed)
         return;
     const bool acquired = phase == combat::DronePhase::Tracking || phase == combat::DronePhase::Warning;
-    drone.Draw(viewProjection, droneState.WorldTransform(), acquired, droneState.Armed(), false, light);
+    drone.Draw(viewProjection, droneState.WorldTransform(), acquired, droneState.Armed(), false, light,
+               droneState.SensorTransform(), droneState.WeaponTransform());
 }
 
 void CombatView::DrawMidboss(const glm::mat4& projection, const glm::mat4& view,

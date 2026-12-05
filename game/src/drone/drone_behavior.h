@@ -80,6 +80,8 @@ public:
     } // Radians; model front is +Z.
 
     glm::mat4 WorldTransform() const;
+    glm::mat4 SensorTransform() const;
+    glm::mat4 WeaponTransform() const;
     glm::vec3 Muzzle() const;
     Collider Body() const;
     Collider Weapon() const;
@@ -90,10 +92,12 @@ public:
     }
 
 private:
-    Collider Bounds(ObjectId id, HitKind kind, const glm::vec3& low, const glm::vec3& high) const;
+    Collider Bounds(ObjectId id, HitKind kind, const glm::vec3& low, const glm::vec3& high,
+                    const glm::mat4& partTransform = glm::mat4(1.f)) const;
     glm::vec3 PlayerAimPoint(const glm::vec3& eye) const;
     bool Visible(const glm::vec3& target, const std::vector<Collider>& walls) const;
     bool TurnToward(const glm::vec3& eye, float gameDeltaTime);
+    void MoveJoints(float targetSensorRotY, float targetWeaponRotX, float gameDeltaTime);
     void MovingDrone(float gameDeltaTime, const std::vector<Collider>& walls);
 
     bool DetectPlayer(const glm::vec3& eye, const std::vector<Collider>& walls) const;
@@ -108,6 +112,7 @@ private:
     glm::vec3 destructionDirection{0};
     DronePhase phase{DronePhase::Patrol};
     float rotY{};
+    float sensorRotY{}, weaponRotX{}, sensorSweepTime{};
     double timer{1.5};
     bool movingToEnd{true};
     bool isTurning{};
