@@ -130,6 +130,13 @@
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_pistol_tuned.wav" TargetPath="asset\audio\sfx\aegis_pistol_tuned.wav" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_drone_tuned.wav" TargetPath="asset\audio\sfx\aegis_drone_tuned.wav" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_turret_recorded.wav" TargetPath="asset\audio\sfx\aegis_turret_recorded.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_el_pistol.wav" TargetPath="asset\audio\sfx\aegis_el_pistol.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_el_drone_shot.wav" TargetPath="asset\audio\sfx\aegis_el_drone_shot.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_el_drone_lockon.wav" TargetPath="asset\audio\sfx\aegis_el_drone_lockon.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_el_turret_shot.wav" TargetPath="asset\audio\sfx\aegis_el_turret_shot.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_el_midboss_charge.wav" TargetPath="asset\audio\sfx\aegis_el_midboss_charge.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_el_midboss_beam.wav" TargetPath="asset\audio\sfx\aegis_el_midboss_beam.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_el_door_open.wav" TargetPath="asset\audio\sfx\aegis_el_door_open.wav" />
   </ItemGroup>
   <Target Name="CopyRuntimeAssets" AfterTargets="Build">
     <Copy SourceFiles="@(RuntimeAsset)" DestinationFiles="@(RuntimeAsset->'$(OutDir)%(TargetPath)')" SkipUnchangedFiles="true" />

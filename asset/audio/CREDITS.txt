@@ -15,7 +15,18 @@ CC0 음원 확인일: 2026-12-05. 편집한 소리는 해당 항목에 적었다
   bgm/aegis_core_intro.mp3: AEGIS 06 코어실 도입
   bgm/aegis_core_loop.mp3: AEGIS 07 코어실 반복
 
-[권총·드론·포탑 발사음] The Free Firearm Sound Library
+[게임 효과음] ElevenLabs Sound Effects v3
+  2026-12-05 생성, Starter 플랜에서 48 kHz WAV 다운로드.
+  생성 도구: https://elevenlabs.io/sound-effects
+  sfx/aegis_el_pistol.wav: 플레이어 권총 단발
+  sfx/aegis_el_drone_shot.wav: 드론 단발
+  sfx/aegis_el_drone_lockon.wav: 드론 조준 시작
+  sfx/aegis_el_turret_shot.wav: 포탑 단발
+  sfx/aegis_el_midboss_charge.wav: E형 충전 시작, 원본보다 8 dB 증폭
+  sfx/aegis_el_midboss_beam.wav: E형 레이저 발사 중 반복음
+  sfx/aegis_el_door_open.wav: 출구 문 열림, 원본보다 14 dB 증폭
+
+[발사음 비교 후보] The Free Firearm Sound Library
   녹음: Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney
   페이지: https://opengameart.org/node/21826
   라이선스: Creative Commons Zero, CC0 1.0

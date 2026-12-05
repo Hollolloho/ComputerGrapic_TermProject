@@ -137,11 +137,12 @@ inline constexpr MusicId StageMusic[] = {
 
 // F5로 권총 발사음 후보를 바꿔 들을 수 있다.
 inline constexpr const char* GunCandidates[] = {
+    "asset/audio/sfx/aegis_el_pistol.wav",
     "asset/audio/sfx/aegis_pistol_tuned.wav",
     "asset/audio/sfx/aegis_drone_tuned.wav",
     "asset/audio/sfx/aegis_turret_recorded.wav",
 };
-inline constexpr int DefaultGunCandidate = 0; // AEGIS용으로 조정한 권총 실녹음
+inline constexpr int DefaultGunCandidate = 0; // ElevenLabs 권총 발사음
 inline constexpr float AuditionLabelSeconds = 2.5f; // 바꾼 후보 번호를 화면에 보여 주는 시간
 
 const SoundEntry& FindSound(SoundId id);
