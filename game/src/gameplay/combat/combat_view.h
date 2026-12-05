@@ -14,8 +14,8 @@
 #include "gameplay/weapons/bullet.h"
 #include "gameplay/weapons/weapon_view.h"
 #include <array>
-#include <span>
 #include <filesystem>
+#include <vector>
 
 struct Camera;
 
@@ -34,6 +34,7 @@ class CombatEncounter;
 class CombatFeedback;
 class CoreEncounter;
 class DestructionEffects;
+class DroneBehavior;
 class TurretEncounter;
 }
 
@@ -74,7 +75,7 @@ public:
     void Reset();
     void Update(double realDeltaTime, double gameDeltaTime, float strafeAmount, bool rotateRotor);
     // 이번 프레임 레이저들의 표적 상태로 화면 가장자리 경고 세기를 갱신한다.
-    void UpdateTargetWarning(double gameDeltaTime, std::span<const LaserTarget> lasers);
+    void UpdateTargetWarning(double gameDeltaTime, const std::vector<LaserTarget>& lasers);
     glm::vec3 MuzzleWorld(const PlayerView& player) const;
     void OnShot(const glm::vec3& muzzle, const glm::vec3& direction);
     void OnDroneShot(const glm::vec3& muzzle, const glm::vec3& direction);
@@ -95,11 +96,16 @@ private:
                          const combat::DestructionEffects* destruction) const;
     void DrawMidboss(const glm::mat4& projection, const glm::mat4& view,
                      const combat::TurretEncounter& encounter) const;
+    void DrawDrone(const glm::mat4& viewProjection, const combat::DroneBehavior& droneState, float light) const;
     void DrawDroneDebris(const glm::mat4& viewProjection, const CombatViewState& state) const;
     void DrawDroneAimLines(const glm::mat4& viewProjection, const CombatViewState& state) const;
+    void DrawDroneAimLine(const glm::mat4& viewProjection, const glm::vec3& eye,
+                          const combat::DroneBehavior& droneState) const;
     void DrawDebugSegment(const glm::mat4& viewProjection, const glm::vec3& start,
                           const glm::vec3& end, const glm::vec3& color) const;
     void DrawShotDebug(const glm::mat4& viewProjection, const ShotPath& path) const;
+    void DrawShotMarker(const glm::mat4& viewProjection, const glm::vec3& eye,
+                        const glm::vec3& point, const glm::vec3& color) const;
     void DrawCollisionBoxes(const glm::mat4& viewProjection, const CombatViewState& state) const;
     void DrawBullets(const glm::mat4& projection, const glm::mat4& view, const combat::CombatEncounter& battle) const;
     void DrawTurretFire(const glm::mat4& projection, const glm::mat4& view, const CombatViewState& state) const;

@@ -55,11 +55,15 @@ void CombatEncounter::PlacePistol(const glm::vec3& position)
 void CombatEncounter::DropCarriedPistol(EnemySlot slot, int index, const glm::vec3& position)
 {
     // 무작위 드롭 대신 구역 설정에서 지정한 적만 권총을 떨어뜨려 구역마다 탄 수가 정해진다.
-    const bool carrier = std::any_of(pistolCarriers.begin(), pistolCarriers.end(),
-                                     [&](const PistolCarrier& c) { return c.slot == slot && c.index == index; });
     const float FloorHeight = 0.12f;
-    if (carrier)
-        PlacePistol({position.x, FloorHeight, position.z});
+    for (const PistolCarrier& carrier : pistolCarriers)
+    {
+        if (carrier.slot == slot && carrier.index == index)
+        {
+            PlacePistol({position.x, FloorHeight, position.z});
+            return;
+        }
+    }
 }
 
 void CombatEncounter::UpdateShotCooldown(float realDeltaTime)

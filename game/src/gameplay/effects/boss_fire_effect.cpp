@@ -97,10 +97,14 @@ void BossFireEffect::Update(float gameDeltaTime)
 {
     if (!std::isfinite(gameDeltaTime) || gameDeltaTime <= 0.f)
         return;
-    for (auto& burst : bursts)
+    for (Burst& burst : bursts)
         burst.age += gameDeltaTime;
     const float lifetime = Lifetime();
-    std::erase_if(bursts, [lifetime](const Burst& burst) { return burst.age >= lifetime; });
+    // 먼저 생성된 섬광부터 수명이 끝난다.
+    auto firstAlive = bursts.begin();
+    while (firstAlive != bursts.end() && firstAlive->age >= lifetime)
+        ++firstAlive;
+    bursts.erase(bursts.begin(), firstAlive);
 }
 
 void BossFireEffect::Draw(const glm::mat4& viewProjection) const

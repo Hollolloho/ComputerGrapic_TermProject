@@ -1,9 +1,9 @@
 #include "core_view.h"
 #include "combat_map/combat_map_layout.generated.h"
 #include "loader/Shader.h"
-#include <glm/gtc/constants.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <glm/trigonometric.hpp>
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -92,13 +92,15 @@ bool CoreView::Init(const std::filesystem::path& root)
     // 바닥 자력장 표시는 작은 고리 메시 하나를 반경에 맞춰 늘린다.
     ModelMesh circle;
     const int segments = 128;
+    const float fullTurn = glm::radians(360.f);
     for (int i = 0; i < segments; ++i)
     {
-        const float a = glm::two_pi<float>() * static_cast<float>(i) / segments;
-        const float b = glm::two_pi<float>() * static_cast<float>(i + 1) / segments;
+        const float startAngle = fullTurn * static_cast<float>(i) / segments;
+        const float endAngle = fullTurn * static_cast<float>(i + 1) / segments;
+        const glm::vec2 start(std::cos(startAngle), std::sin(startAngle));
+        const glm::vec2 end(std::cos(endAngle), std::sin(endAngle));
         const unsigned int first = static_cast<unsigned int>(circle.vertices.size());
-        for (const auto& point : {glm::vec2(std::cos(a), std::sin(a)),
-                                  glm::vec2(std::cos(b), std::sin(b))})
+        for (const glm::vec2& point : {start, end})
         {
             circle.vertices.push_back({{point.x * .97f, .035f, point.y * .97f}, {0, 1, 0}});
             circle.vertices.push_back({{point.x, .035f, point.y}, {0, 1, 0}});

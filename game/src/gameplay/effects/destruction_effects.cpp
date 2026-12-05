@@ -122,8 +122,20 @@ void DestructionEffects::UpdateWorld(float gameDeltaTime)
             }
         }
         item.age = std::min(lifetime, item.age + gameDeltaTime);
-        item.active = item.age < lifetime && (!item.drone ||
-            std::any_of(item.pieces.begin(), item.pieces.end(), [](const auto& piece) { return piece.alpha > 0.f; }));
+        item.active = item.age < lifetime;
+        if (item.active && item.drone)
+        {
+            // 드론 파편이 모두 사라졌으면 수명이 남아 있어도 그리지 않는다.
+            item.active = false;
+            for (const DroneFragment& piece : item.pieces)
+            {
+                if (piece.alpha > 0.f)
+                {
+                    item.active = true;
+                    break;
+                }
+            }
+        }
     }
 }
 

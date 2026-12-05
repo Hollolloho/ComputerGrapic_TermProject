@@ -209,33 +209,35 @@ void CombatMap::Draw(const glm::mat4& scene, const glm::vec3& eye, bool entryOnl
 	// 첫 복도 문틀 위 청회색 등.
 	glUniform3f(doorLightPosLocation, 0.f, 3.11f, -17.73f);
 	// 맵 전체(메시 800여 개)를 매 프레임 그리지 않고 시야 밖 메시는 건너뛴다. 보이는 결과는 같다.
-	const auto planes = FrustumPlanes(scene);
-	const auto draw = [&](std::size_t index)
-	{
-		const auto& bounds = meshBounds[index];
-		if (!BoxVisible(planes, bounds.low, bounds.high))
-			return;
-		const auto& mesh = meshes[index];
-		glUniform3fv(colorLocation, 1, glm::value_ptr(mesh.color));
-		glUniform3fv(emissionLocation, 1, glm::value_ptr(mesh.emission));
-		glUniform3fv(specularLocation, 1, glm::value_ptr(mesh.specular));
-		glUniform1f(shininessLocation, mesh.shininess);
-		mesh.Draw();
-	};
+	const std::array<glm::vec4, 6> planes = FrustumPlanes(scene);
 	// 닫힌 격납고 뒤의 전투 구역은 첫 복도까지만 그린다.
 	if (entryOnly && !entryMeshes.empty())
 	{
-		for (const auto i : entryMeshes)
-			draw(i);
+		for (std::size_t meshIndex : entryMeshes)
+			DrawVisibleMesh(meshIndex, planes);
 	}
 	else
 	{
-		for (std::size_t i = 0; i < meshes.size(); ++i)
-			draw(i);
+		for (std::size_t meshIndex = 0; meshIndex < meshes.size(); ++meshIndex)
+			DrawVisibleMesh(meshIndex, planes);
 	}
 	if (renderFacade)
 		glBindTexture(GL_TEXTURE_2D, 0);
 	glBindVertexArray(0);
+}
+
+void CombatMap::DrawVisibleMesh(std::size_t meshIndex, const std::array<glm::vec4, 6>& planes) const
+{
+	const MeshBounds& bounds = meshBounds[meshIndex];
+	if (!BoxVisible(planes, bounds.low, bounds.high))
+		return;
+
+	const RenderMesh& mesh = meshes[meshIndex];
+	glUniform3fv(colorLocation, 1, glm::value_ptr(mesh.color));
+	glUniform3fv(emissionLocation, 1, glm::value_ptr(mesh.emission));
+	glUniform3fv(specularLocation, 1, glm::value_ptr(mesh.specular));
+	glUniform1f(shininessLocation, mesh.shininess);
+	mesh.Draw();
 }
 
 void CombatMap::Clear()

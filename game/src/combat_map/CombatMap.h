@@ -2,6 +2,7 @@
 
 #include "main/Common.h"
 #include "loader/RenderMesh.h"
+#include <array>
 
 class CombatMap
 {
@@ -12,6 +13,8 @@ public:
 	void Clear();
 
 private:
+	void DrawVisibleMesh(std::size_t meshIndex, const std::array<glm::vec4, 6>& planes) const;
+
 	// 메시별 월드 경계 상자. 화면 밖 메시를 그리지 않을 때 쓴다(meshes와 같은 순서).
 	struct MeshBounds
 	{

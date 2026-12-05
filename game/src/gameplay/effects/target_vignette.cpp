@@ -91,7 +91,7 @@ void TargetVignetteView::Reset()
     level = pulse = beatTime = 0.f;
 }
 
-void TargetVignetteView::Update(float gameDeltaTime, std::span<const LaserTarget> lasers)
+void TargetVignetteView::Update(float gameDeltaTime, const std::vector<LaserTarget>& lasers)
 {
     if (!std::isfinite(gameDeltaTime) || gameDeltaTime <= 0.f)
         return;

@@ -1,8 +1,8 @@
 // 제자리 포탑의 조준 경고와 사격 간격을 세계 시간으로 갱신한다.
 #include "fixed_turret.h"
 #include "main/GameMath.h"
-#include <glm/gtc/constants.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/trigonometric.hpp>
 #include <algorithm>
 #include <cmath>
 
@@ -65,7 +65,7 @@ float LockAngle(float current, float target, float& velocity, float lock)
 // 좌우 각도 차이를 -π~π로 감아 짧은 쪽으로 돌게 한다.
 float WrapAngle(float angle)
 {
-    return std::remainder(angle, 2.f * glm::pi<float>());
+    return std::remainder(angle, glm::radians(360.f));
 }
 } // namespace
 
@@ -76,23 +76,26 @@ glm::vec3 FixedTurret::Pivot() const
 
 void FixedTurret::TurnToward(const glm::vec3& target, float gameDeltaTime)
 {
-    const auto delta = target - Pivot();
-    if (glm::dot(delta, delta) < 1e-8f)
+    const glm::vec3 toTarget = target - Pivot();
+    if (glm::dot(toTarget, toTarget) < 1e-8f)
         return;
-    const auto toward = glm::normalize(delta);
-    const float targetYaw = std::atan2(toward.x, toward.z);
-    const float targetPitch = std::clamp(std::asin(std::clamp(toward.y, -1.f, 1.f)),
-                                         glm::radians(TurretAim.pitchMin), glm::radians(TurretAim.pitchMax));
-    // 좌우는 목표를 현재 각도 기준 ±π 안으로 옮겨 짧은 쪽으로 돈다.
-    const float nearYaw = yaw + WrapAngle(targetYaw - yaw);
-    const float lock = glm::radians(TurretAim.lockAngle);
-    float nextYaw = DampAngle(yaw, nearYaw, yawVelocity, TurretAim.turnTime, glm::radians(TurretAim.yawSpeed),
-                              gameDeltaTime);
-    nextYaw = LockAngle(nextYaw, nearYaw, yawVelocity, lock);
-    float nextPitch = DampAngle(pitch, targetPitch, pitchVelocity, TurretAim.turnTime,
-                                glm::radians(TurretAim.pitchSpeed), gameDeltaTime);
-    pitch = LockAngle(nextPitch, targetPitch, pitchVelocity, lock);
-    yaw = WrapAngle(nextYaw);
+    const glm::vec3 targetDirection = glm::normalize(toTarget);
+    const float targetRotY = std::atan2(targetDirection.x, targetDirection.z);
+    const float height = std::clamp(targetDirection.y, -1.f, 1.f);
+    const float minRotX = glm::radians(TurretAim.pitchMin);
+    const float maxRotX = glm::radians(TurretAim.pitchMax);
+    const float targetRotX = std::clamp(std::asin(height), minRotX, maxRotX);
+
+    // Y축은 현재 각도에서 목표까지 짧은 방향으로 돌린다.
+    const float nearRotY = yaw + WrapAngle(targetRotY - yaw);
+    const float lockAngle = glm::radians(TurretAim.lockAngle);
+    const float rotYSpeed = glm::radians(TurretAim.yawSpeed);
+    const float rotXSpeed = glm::radians(TurretAim.pitchSpeed);
+    const float nextRotY = DampAngle(yaw, nearRotY, yawVelocity, TurretAim.turnTime, rotYSpeed, gameDeltaTime);
+    const float lockedRotY = LockAngle(nextRotY, nearRotY, yawVelocity, lockAngle);
+    const float nextRotX = DampAngle(pitch, targetRotX, pitchVelocity, TurretAim.turnTime, rotXSpeed, gameDeltaTime);
+    pitch = LockAngle(nextRotX, targetRotX, pitchVelocity, lockAngle);
+    yaw = WrapAngle(lockedRotY);
     direction = AimDirection(yaw, pitch);
 }
 

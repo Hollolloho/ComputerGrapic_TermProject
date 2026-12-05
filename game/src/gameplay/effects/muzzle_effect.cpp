@@ -66,12 +66,16 @@ void MuzzleEffect::Update(float gameDeltaTime)
         return;
 
     flashRemaining = std::max(0.f, flashRemaining - gameDeltaTime);
-    for (auto& particle : smokeParticles)
+    for (SmokeParticle& particle : smokeParticles)
     {
         particle.position += particle.velocity * gameDeltaTime;
         particle.age += gameDeltaTime;
     }
-    std::erase_if(smokeParticles, [](const SmokeParticle& particle) { return particle.age >= SmokeLifetime; });
+    // 같은 수명인 연기가 생성 순서로 쌓이므로, 끝난 연기는 앞에서 한 번에 지운다.
+    auto firstAlive = smokeParticles.begin();
+    while (firstAlive != smokeParticles.end() && firstAlive->age >= SmokeLifetime)
+        ++firstAlive;
+    smokeParticles.erase(smokeParticles.begin(), firstAlive);
 }
 
 void MuzzleEffect::DrawFlash(const glm::mat4& projection, const glm::vec3& center, const glm::vec3& forward) const

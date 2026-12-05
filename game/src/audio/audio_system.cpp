@@ -370,8 +370,12 @@ LoopHandle AudioSystem::StartLoop(SoundId id, const glm::vec3& position)
     auto& slot = impl->slots[static_cast<std::size_t>(id)];
     if (!slot.prototype || !entry.loop)
         return NoLoop;
-    const auto playing = std::count_if(impl->loops.begin(), impl->loops.end(),
-                                       [&](const Impl::Loop& loop) { return loop.id == id && !loop.stopping; });
+    int playing = 0;
+    for (const Impl::Loop& loop : impl->loops)
+    {
+        if (loop.id == id && !loop.stopping)
+            ++playing;
+    }
     if (playing >= entry.maxInstances)
         return NoLoop;
 
@@ -541,16 +545,26 @@ int AudioSystem::ActiveVoices(SoundId id) const
     if (!impl || id >= SoundId::Count)
         return 0;
     const auto& voices = impl->slots[static_cast<std::size_t>(id)].voices;
-    return static_cast<int>(std::count_if(voices.begin(), voices.end(),
-                                          [](const Impl::Voice& v) { return ma_sound_is_playing(v.sound.get()); }));
+    int playing = 0;
+    for (const Impl::Voice& voice : voices)
+    {
+        if (ma_sound_is_playing(voice.sound.get()))
+            ++playing;
+    }
+    return playing;
 }
 
 int AudioSystem::ActiveLoops() const
 {
     if (!impl)
         return 0;
-    return static_cast<int>(std::count_if(impl->loops.begin(), impl->loops.end(),
-                                          [](const Impl::Loop& loop) { return !loop.stopping; }));
+    int playing = 0;
+    for (const Impl::Loop& loop : impl->loops)
+    {
+        if (!loop.stopping)
+            ++playing;
+    }
+    return playing;
 }
 
 int AudioSystem::MissingFiles() const

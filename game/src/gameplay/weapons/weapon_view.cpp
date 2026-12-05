@@ -2,8 +2,8 @@
 #include "weapon_view.h"
 #include "cw01c_layout.generated.h"
 #include "gameplay/player/player_view.h"
-#include <glm/gtc/constants.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <glm/trigonometric.hpp>
 #include <cmath>
 
 namespace aegis
@@ -62,11 +62,16 @@ void WeaponView::Update(double realDeltaTime, double gameDeltaTime, float strafe
 
 glm::mat4 WeaponView::ViewmodelTransform() const
 {
-    glm::mat4 mount = glm::translate(glm::mat4(1), glm::vec3(0.16f, -0.16f, -0.50f) +
-                                                       glm::vec3(0, -0.008f * recoil, 0.035f * recoil));
+    const glm::vec3 restPosition(0.16f, -0.16f, -0.50f);
+    const glm::vec3 recoilOffset(0, -0.008f * recoil, 0.035f * recoil);
+    glm::mat4 mount = glm::translate(glm::mat4(1), restPosition + recoilOffset);
+    // 모델의 기본 방향을 180도 돌리고, 손에 든 각도 0.25라디안을 더한다.
+    const float rotY = glm::radians(180.f) + 0.25f;
+    const float rotX = glm::radians(-4.f + recoil * 5.f);
     mount = glm::rotate(mount, glm::radians(tiltZ), glm::vec3(0, 0, 1));
-    mount = glm::rotate(mount, glm::pi<float>() + 0.25f, glm::vec3(0, 1, 0));
-    return glm::rotate(mount, glm::radians(-4.0f + recoil * 5.0f), glm::vec3(1, 0, 0));
+    mount = glm::rotate(mount, rotY, glm::vec3(0, 1, 0));
+    mount = glm::rotate(mount, rotX, glm::vec3(1, 0, 0));
+    return mount;
 }
 
 glm::vec3 WeaponView::MuzzleWorld(const PlayerView& player) const
@@ -109,8 +114,8 @@ void WeaponView::DrawWorldEffects(const glm::mat4& projection, const glm::mat4& 
 void WeaponView::DrawWorld(const glm::mat4& projection, const glm::mat4& view, const glm::vec3& position,
                            float rotYDegrees) const
 {
-    const auto model =
-        glm::rotate(glm::translate(glm::mat4(1), position), glm::radians(rotYDegrees), glm::vec3(0, 1, 0));
+    glm::mat4 model = glm::translate(glm::mat4(1), position);
+    model = glm::rotate(model, glm::radians(rotYDegrees), glm::vec3(0, 1, 0));
     DrawMeshes(projection, view * model, 0);
 }
 

@@ -95,7 +95,7 @@ void CombatView::Reset()
     targetVignette.Reset();
 }
 
-void CombatView::UpdateTargetWarning(double gameDeltaTime, std::span<const LaserTarget> lasers)
+void CombatView::UpdateTargetWarning(double gameDeltaTime, const std::vector<LaserTarget>& lasers)
 {
     targetVignette.Update(static_cast<float>(gameDeltaTime), lasers);
 }
@@ -163,18 +163,10 @@ void CombatView::DrawEncounterEnemies(const glm::mat4& viewProjection, const glm
                                       const combat::DestructionEffects* destruction) const
 {
     const auto& power = encounter.PowerOn();
-    const auto drawDrone = [&](const combat::DroneBehavior& droneState, std::size_t slot)
-    {
-        const auto phase = droneState.Phase();
-        if (phase == combat::DronePhase::Destroyed)
-            return;
-        const bool acquired = phase == combat::DronePhase::Tracking || phase == combat::DronePhase::Warning;
-        drone.Draw(viewProjection, droneState.WorldTransform(), acquired, droneState.Armed(), false, power.Light(slot));
-    };
     if (encounter.IsDroneMode() && encounter.EnemyAlive())
-        drawDrone(encounter.DroneState(), 0);
+        DrawDrone(viewProjection, encounter.DroneState(), power.Light(0));
     for (std::size_t i = 0; i < encounter.ExtraDrones().size(); ++i)
-        drawDrone(encounter.ExtraDrones()[i], 1 + i);
+        DrawDrone(viewProjection, encounter.ExtraDrones()[i], power.Light(1 + i));
     for (std::size_t i = 0; i < encounter.Turrets().size(); ++i)
     {
         const auto& turret = encounter.Turrets()[i];
@@ -190,14 +182,7 @@ void CombatView::DrawCoreEnemies(const glm::mat4& viewProjection, const glm::vec
 {
     const auto& power = core.PowerOn();
     for (std::size_t i = 0; i < core.Drones().size(); ++i)
-    {
-        const auto& droneState = core.Drones()[i];
-        const auto phase = droneState.Phase();
-        if (phase == combat::DronePhase::Destroyed)
-            continue;
-        const bool acquired = phase == combat::DronePhase::Tracking || phase == combat::DronePhase::Warning;
-        drone.Draw(viewProjection, droneState.WorldTransform(), acquired, droneState.Armed(), false, power.Light(i));
-    }
+        DrawDrone(viewProjection, core.Drones()[i], power.Light(i));
     for (std::size_t i = 0; i < core.Turrets().size(); ++i)
     {
         const auto slot = core.Drones().size() + i;
@@ -209,6 +194,15 @@ void CombatView::DrawCoreEnemies(const glm::mat4& viewProjection, const glm::vec
                               : core.Phase() == combat::MagneticPhase::Pulse ? 2 : 0;
     coreView.Draw(viewProjection, eye, core.CoreAlive(), magneticStage,
                   core.PhaseProgress(), core.Config().radius);
+}
+
+void CombatView::DrawDrone(const glm::mat4& viewProjection, const combat::DroneBehavior& droneState, float light) const
+{
+    const combat::DronePhase phase = droneState.Phase();
+    if (phase == combat::DronePhase::Destroyed)
+        return;
+    const bool acquired = phase == combat::DronePhase::Tracking || phase == combat::DronePhase::Warning;
+    drone.Draw(viewProjection, droneState.WorldTransform(), acquired, droneState.Armed(), false, light);
 }
 
 void CombatView::DrawMidboss(const glm::mat4& projection, const glm::mat4& view,
@@ -260,27 +254,30 @@ void CombatView::DrawDroneDebris(const glm::mat4& viewProjection, const CombatVi
 
 void CombatView::DrawDroneAimLines(const glm::mat4& viewProjection, const CombatViewState& state) const
 {
-    const auto drawAimLine = [&](const combat::DroneBehavior& droneState)
-    {
-        if (droneState.Phase() == combat::DronePhase::Warning)
-        {
-            const float reach = glm::mix(0.12f, 1.f, glm::smoothstep(0.f, 0.1f, droneState.WarningElapsed()));
-            drone.DrawAimLine(viewProjection, droneState.Muzzle(), droneState.AimPoint(), state.player.eye, reach);
-        }
-    };
+    const glm::vec3& eye = state.player.eye;
     if (state.core)
     {
-        for (const auto& droneState : state.core->Drones())
-            drawAimLine(droneState);
+        for (const combat::DroneBehavior& droneState : state.core->Drones())
+            DrawDroneAimLine(viewProjection, eye, droneState);
     }
     else if (!state.boss)
     {
         const auto& encounter = state.encounter;
         if (encounter.IsDroneMode() && encounter.EnemyAlive())
-            drawAimLine(encounter.DroneState());
-        for (const auto& droneState : encounter.ExtraDrones())
-            drawAimLine(droneState);
+            DrawDroneAimLine(viewProjection, eye, encounter.DroneState());
+        for (const combat::DroneBehavior& droneState : encounter.ExtraDrones())
+            DrawDroneAimLine(viewProjection, eye, droneState);
     }
+}
+
+void CombatView::DrawDroneAimLine(const glm::mat4& viewProjection, const glm::vec3& eye,
+                                 const combat::DroneBehavior& droneState) const
+{
+    if (droneState.Phase() != combat::DronePhase::Warning)
+        return;
+    const float progress = glm::smoothstep(0.f, 0.1f, droneState.WarningElapsed());
+    const float reach = glm::mix(0.12f, 1.f, progress);
+    drone.DrawAimLine(viewProjection, droneState.Muzzle(), droneState.AimPoint(), eye, reach);
 }
 
 void CombatView::DrawDebugSegment(const glm::mat4& viewProjection, const glm::vec3& start,
@@ -312,13 +309,6 @@ void CombatView::DrawShotDebug(const glm::mat4& viewProjection, const ShotPath& 
 {
     const glm::vec3 sightColor(.1f, .95f, 1.f);
     const glm::vec3 muzzleColor(1.f, .42f, .06f);
-    const auto pointMarker = [&](const glm::vec3& point, const glm::vec3& color)
-    {
-        const float distance = glm::length(point - path.eye);
-        const glm::vec3 halfSize(std::clamp(distance * .009f, .007f, .11f));
-        DrawBox(viewProjection, point - halfSize, point + halfSize, color);
-    };
-
     glDepthMask(GL_FALSE);
     const auto sightDelta = path.target - path.eye;
     const float sightLength = glm::length(sightDelta);
@@ -327,7 +317,7 @@ void CombatView::DrawShotDebug(const glm::mat4& viewProjection, const ShotPath& 
         const auto sightDirection = sightDelta / sightLength;
         const auto sightEnd = path.target - sightDirection * .02f;
         DrawDebugSegment(viewProjection, path.eye + sightDirection * .15f, sightEnd, sightColor);
-        pointMarker(sightEnd, sightColor);
+        DrawShotMarker(viewProjection, path.eye, sightEnd, sightColor);
     }
 
     if (path.canSpawn)
@@ -340,16 +330,24 @@ void CombatView::DrawShotDebug(const glm::mat4& viewProjection, const ShotPath& 
             end = path.muzzle + delta * (std::max(0.f, length - .015f) / length);
             DrawDebugSegment(viewProjection, path.muzzle, end, muzzleColor);
             if (glm::distance(end, path.target) > .04f)
-                pointMarker(end, muzzleColor);
+                DrawShotMarker(viewProjection, path.eye, end, muzzleColor);
         }
     }
     else
     {
         // 포구가 이미 벽을 넘은 경우 벽의 가까운 면에 차단 위치만 표시한다.
         const auto front = glm::mix(path.muzzleEnd, path.eye, .02f);
-        pointMarker(front, muzzleColor);
+        DrawShotMarker(viewProjection, path.eye, front, muzzleColor);
     }
     glDepthMask(GL_TRUE);
+}
+
+void CombatView::DrawShotMarker(const glm::mat4& viewProjection, const glm::vec3& eye,
+                               const glm::vec3& point, const glm::vec3& color) const
+{
+    const float distance = glm::length(point - eye);
+    const glm::vec3 halfSize(std::clamp(distance * .009f, .007f, .11f));
+    DrawBox(viewProjection, point - halfSize, point + halfSize, color);
 }
 
 void CombatView::DrawCollisionBoxes(const glm::mat4& viewProjection, const CombatViewState& state) const
@@ -421,17 +419,16 @@ void CombatView::DrawTurretFire(const glm::mat4& projection, const glm::mat4& vi
 {
     if (state.boss)
         return;
-    const auto drawAll = [&](const auto& turrets)
-    {
-        for (const auto& turret : turrets)
-        {
-            twinFire.Draw(projection, view, turret);
-        }
-    };
     if (state.core)
-        drawAll(state.core->Turrets());
+    {
+        for (const combat::FixedTurret& turret : state.core->Turrets())
+            twinFire.Draw(projection, view, turret);
+    }
     else
-        drawAll(state.encounter.Turrets());
+    {
+        for (const combat::FixedTurret& turret : state.encounter.Turrets())
+            twinFire.Draw(projection, view, turret);
+    }
 }
 
 void CombatView::DrawWeaponFragments(const glm::mat4& viewProjection, const combat::CombatFeedback& feedback) const
@@ -456,9 +453,11 @@ void CombatView::DrawWeaponFragments(const glm::mat4& viewProjection, const comb
 void CombatView::DrawBox(const glm::mat4& viewProjection, const glm::vec3& minimum, const glm::vec3& maximum,
                           const glm::vec3& color) const
 {
-    const auto model =
-        glm::scale(glm::translate(glm::mat4(1), (minimum + maximum) * 0.5f), maximum - minimum);
-    const auto transform = viewProjection * model;
+    const glm::vec3 center = (minimum + maximum) * 0.5f;
+    const glm::vec3 size = maximum - minimum;
+    glm::mat4 model = glm::translate(glm::mat4(1), center);
+    model = glm::scale(model, size);
+    const glm::mat4 transform = viewProjection * model;
     glUniformMatrix4fv(transformLocation, 1, GL_FALSE, glm::value_ptr(transform));
     glUniform3fv(colorLocation, 1, glm::value_ptr(color));
     glDrawArrays(GL_TRIANGLES, 0, 36);

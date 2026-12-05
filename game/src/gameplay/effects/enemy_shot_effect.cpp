@@ -38,9 +38,13 @@ void EnemyShotEffect::Update(float gameDeltaTime)
 {
     if (!std::isfinite(gameDeltaTime) || gameDeltaTime <= 0.f)
         return;
-    for (auto& ring : rings)
+    for (Ring& ring : rings)
         ring.age += gameDeltaTime;
-    std::erase_if(rings, [this](const Ring& ring) { return ring.age >= settings.lifetime; });
+    // 먼저 생성된 고리부터 수명이 끝난다.
+    auto firstAlive = rings.begin();
+    while (firstAlive != rings.end() && firstAlive->age >= settings.lifetime)
+        ++firstAlive;
+    rings.erase(rings.begin(), firstAlive);
 }
 
 void EnemyShotEffect::Draw(const glm::mat4& viewProjection) const

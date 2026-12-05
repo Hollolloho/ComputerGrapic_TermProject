@@ -1,7 +1,7 @@
 #pragma once
 #include "gameplay/rendering/primitive_view.h"
 #include <glm/vec3.hpp>
-#include <span>
+#include <vector>
 
 namespace aegis
 {
@@ -75,7 +75,7 @@ class TargetVignetteView : private PrimitiveView
 public:
     bool Init(const std::filesystem::path& root, const TargetVignetteSettings& settings = TargetVignette);
     void Reset();
-    void Update(float gameDeltaTime, std::span<const LaserTarget> lasers);
+    void Update(float gameDeltaTime, const std::vector<LaserTarget>& lasers);
     void Draw(float aspect) const;
     void Clear();
     float Level() const { return level; }
