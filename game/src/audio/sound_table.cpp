@@ -11,14 +11,14 @@ using enum SoundId;
 // 순서는 SoundId와 같아야 한다(FindSound가 번호로 찾는다).
 const std::array<SoundEntry, static_cast<std::size_t>(Count)> Sounds{{
     //  id                 path                                     vol   jitter max  interval loop   spatial bus
-    {PlayerShot,         "asset/audio/candidates/gun_3.wav",        .90f, .05f, 3, .05f, false, false, SoundBus::Sfx},
+    {PlayerShot,         GunCandidates[DefaultGunCandidate],        .90f, .05f, 3, .05f, false, false, SoundBus::Sfx},
     {DryFire,            "asset/audio/sfx/click_003.ogg",           .90f, .00f, 1, .15f, false, false, SoundBus::Sfx},
     {WeaponPickup,       "asset/audio/sfx/confirmation_001.ogg",    .70f, .00f, 1, .10f, false, false, SoundBus::Sfx},
     {WeaponDrop,         "asset/audio/sfx/drop_002.ogg",            .70f, .00f, 1, .10f, false, false, SoundBus::Sfx},
     {WeaponBreak,        "asset/audio/sfx/glass_002.ogg",           .90f, .00f, 1, .10f, false, false, SoundBus::Sfx},
     {FootstepLeft,       "asset/audio/sfx/footstep_concrete_000.ogg", .55f, .04f, 2, .08f, false, false, SoundBus::Sfx},
     {FootstepRight,      "asset/audio/sfx/footstep_concrete_001.ogg", .55f, .04f, 2, .08f, false, false, SoundBus::Sfx},
-    {DroneShot,         "asset/audio/sfx/laserSmall_000.ogg",      .70f, .08f, 4, .03f, false, true,  SoundBus::Sfx},
+    {DroneShot,          "asset/audio/sfx/aegis_drone_tuned.wav",   .70f, .08f, 4, .03f, false, true,  SoundBus::Sfx},
     {TurretShot,         "asset/audio/sfx/laserLarge_000.ogg",      .75f, .06f, 4, .03f, false, true,  SoundBus::Sfx},
     {TurretAimWarning,   nullptr, 0, 0, 0, 0, false, true, SoundBus::Sfx}, // no sound yet: 짧은 조준 경고음이 팩에 없다
     {EnemyPowerOn,       "asset/audio/sfx/forceField_001.ogg",      .55f, .06f, 4, .08f, false, true,  SoundBus::Sfx},

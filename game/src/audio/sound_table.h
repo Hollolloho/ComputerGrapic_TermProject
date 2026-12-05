@@ -141,6 +141,7 @@ inline constexpr MusicId StageMusic[] = {
 inline constexpr const char* GunCandidates[] = {
     "asset/audio/candidates/gun_1.wav", "asset/audio/candidates/gun_2.wav", "asset/audio/candidates/gun_3.wav",
     "asset/audio/candidates/gun_4.wav", "asset/audio/candidates/gun_5.wav", "asset/audio/candidates/gun_6.wav",
+    "asset/audio/sfx/aegis_pistol_tuned.wav",
 };
 inline constexpr const char* ClickCandidates[] = {
     "asset/audio/candidates/click_1.wav", "asset/audio/candidates/click_2.wav", "asset/audio/candidates/click_3.wav",
@@ -150,7 +151,7 @@ inline constexpr const char* HoverCandidates[] = {
     "asset/audio/candidates/hover_1.wav", "asset/audio/candidates/hover_2.wav", "asset/audio/candidates/hover_3.wav",
     "asset/audio/candidates/hover_4.wav", "asset/audio/candidates/hover_5.wav", "asset/audio/candidates/hover_6.wav",
 };
-inline constexpr int DefaultGunCandidate = 2; // gun_3: 표의 PlayerShot과 같다
+inline constexpr int DefaultGunCandidate = 6; // AEGIS용으로 조정한 권총 실녹음
 inline constexpr int DefaultClickCandidate = 0; // click_1·hover_1: 표의 메뉴 소리와 같다
 inline constexpr SoundId ClickCandidateSounds[] = {SoundId::UiSelect, SoundId::UiBack, SoundId::UiPause};
 inline constexpr SoundId HoverCandidateSounds[] = {SoundId::UiMove, SoundId::UiSliderTick};

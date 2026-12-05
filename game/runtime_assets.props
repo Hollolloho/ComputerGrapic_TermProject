@@ -133,6 +133,8 @@
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\explosionCrunch_004.ogg" TargetPath="asset\audio\sfx\explosionCrunch_004.ogg" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\footstep_concrete_000.ogg" TargetPath="asset\audio\sfx\footstep_concrete_000.ogg" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\footstep_concrete_001.ogg" TargetPath="asset\audio\sfx\footstep_concrete_001.ogg" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_pistol_tuned.wav" TargetPath="asset\audio\sfx\aegis_pistol_tuned.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_drone_tuned.wav" TargetPath="asset\audio\sfx\aegis_drone_tuned.wav" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\forceField_000.ogg" TargetPath="asset\audio\sfx\forceField_000.ogg" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\forceField_001.ogg" TargetPath="asset\audio\sfx\forceField_001.ogg" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\forceField_002.ogg" TargetPath="asset\audio\sfx\forceField_002.ogg" />
