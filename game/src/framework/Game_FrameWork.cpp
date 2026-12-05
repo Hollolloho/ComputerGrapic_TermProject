@@ -330,11 +330,6 @@ void GameFrameWork::KeyCallBack(GLFWwindow* window, int key, int, int action, in
 		// 디버그: 권총음 후보를 다음 것으로 바꾸고 한 번 들려준다.
 		game.scene.CycleGunCandidate();
 	}
-	else if (key == GLFW_KEY_F6)
-	{
-		// 디버그: 메뉴 클릭음 후보를 다음 것으로 바꾸고 한 번 들려준다.
-		game.scene.CycleClickCandidate();
-	}
 	else if (key == GLFW_KEY_F9)
 	{
 		// 치트: 무적과 무한 탄약을 켜고 끈다.

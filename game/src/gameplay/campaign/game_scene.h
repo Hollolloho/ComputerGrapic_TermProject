@@ -56,9 +56,8 @@ public:
     const audio::AudioSystem& Audio() const { return audio; }
     // 한 걸음 디딜 때 발소리를 낸다. 걸음 수의 홀짝으로 왼발·오른발 소리를 번갈아 쓴다.
     void PlayFootstep(int stepCount);
-    // 디버그: F5 권총음, F6 메뉴 클릭음 후보를 다음 것으로 바꾸고 한 번 들려준다.
+    // 디버그: F5로 권총 발사음 후보를 바꾸고 한 번 들려준다.
     void CycleGunCandidate();
-    void CycleClickCandidate();
 
 private:
     // 스테이지 상태에 들어갈 때의 처리. 진행(continuing)은 체력·무기·시점을 이어받고,
@@ -81,7 +80,6 @@ private:
     CombatScene combatScene;
     audio::AudioSystem audio;
     int gunCandidate{audio::DefaultGunCandidate};
-    int clickCandidate{audio::DefaultClickCandidate};
     float auditionLabelTime{};
     std::wstring AuditionLabel() const;
     std::uint64_t playerSpawnRevision{};

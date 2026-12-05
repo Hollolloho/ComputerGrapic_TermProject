@@ -348,11 +348,12 @@ UiPage CampaignMenu::Page(const CampaignFlow& flow, const GameSettings& settings
     {
         page.title = L"설정";
         page.settingsMenu = true;
-        page.body = L"볼륨은 저장만 됩니다. 소리 재생 기능은 아직 없습니다.";
-        const wchar_t* labels[] = {L"마우스 감도", L"마스터 볼륨", L"배경음(BGM) 볼륨", L"효과음 볼륨"};
-        for (int i = 0; i < static_cast<int>(GameSetting::Count); ++i)
+        page.body = L"볼륨은 총성과 발소리에 적용됩니다.";
+        const GameSetting visibleSettings[] = {GameSetting::MouseSensitivity, GameSetting::MasterVolume, GameSetting::SfxVolume};
+        const wchar_t* labels[] = {L"마우스 감도", L"마스터 볼륨", L"효과음 볼륨"};
+        for (int i = 0; i < 3; ++i)
         {
-            const auto setting = static_cast<GameSetting>(i);
+            const auto setting = visibleSettings[i];
             page.buttons.push_back({UiAction::None, labels[i], SettingsLayout::Left,
                 SettingsLayout::RowY + SettingsLayout::RowGap * i, SettingsLayout::Width,
                 SettingsLayout::RowHeight, true, setting, settings.Value(setting)});

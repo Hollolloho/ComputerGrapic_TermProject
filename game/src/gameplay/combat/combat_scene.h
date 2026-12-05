@@ -258,7 +258,6 @@ private:
     bool midbossAlive{};
     combat::MagneticPhase corePhase{};
     std::array<DoorState, 4> doorStates{};
-    int lastBursts{};
     void ObserveDestruction();
     // 지금 화면에 있는 레이저마다 플레이어를 겨누는지 모은다(붉은 가장자리 경고용).
     std::vector<LaserTarget> CollectLaserTargets(float gameDeltaTime) const;

@@ -117,37 +117,11 @@
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\core.frag" TargetPath="shaders\core.frag" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\turret_model.vert" TargetPath="shaders\turret_model.vert" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\turret_model.frag" TargetPath="shaders\turret_model.frag" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\bgm\bilwe.mp3" TargetPath="asset\audio\bgm\bilwe.mp3" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\bgm\boss_battle_9_metal_loop.wav" TargetPath="asset\audio\bgm\boss_battle_9_metal_loop.wav" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\bgm\boss_battle_9_metal_opening.wav" TargetPath="asset\audio\bgm\boss_battle_9_metal_opening.wav" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\bgm\pondering_the_cosmos.mp3" TargetPath="asset\audio\bgm\pondering_the_cosmos.mp3" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\bgm\tecnological_messup_v2.ogg" TargetPath="asset\audio\bgm\tecnological_messup_v2.ogg" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\click_003.ogg" TargetPath="asset\audio\sfx\click_003.ogg" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\explosionCrunch_000.ogg" TargetPath="asset\audio\sfx\explosionCrunch_000.ogg" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\explosionCrunch_002.ogg" TargetPath="asset\audio\sfx\explosionCrunch_002.ogg" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\explosionCrunch_004.ogg" TargetPath="asset\audio\sfx\explosionCrunch_004.ogg" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\footstep_concrete_000.ogg" TargetPath="asset\audio\sfx\footstep_concrete_000.ogg" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\footstep_concrete_001.ogg" TargetPath="asset\audio\sfx\footstep_concrete_001.ogg" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_pistol_tuned.wav" TargetPath="asset\audio\sfx\aegis_pistol_tuned.wav" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_drone_tuned.wav" TargetPath="asset\audio\sfx\aegis_drone_tuned.wav" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_beam_loop.wav" TargetPath="asset\audio\sfx\aegis_beam_loop.wav" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_door_slide.wav" TargetPath="asset\audio\sfx\aegis_door_slide.wav" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_drone_lock_on.wav" TargetPath="asset\audio\sfx\aegis_drone_lock_on.wav" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_drone_rotor.wav" TargetPath="asset\audio\sfx\aegis_drone_rotor.wav" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_enemy_start.wav" TargetPath="asset\audio\sfx\aegis_enemy_start.wav" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_midboss_charge.wav" TargetPath="asset\audio\sfx\aegis_midboss_charge.wav" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_turret_recorded.wav" TargetPath="asset\audio\sfx\aegis_turret_recorded.wav" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_weapon_drop.wav" TargetPath="asset\audio\sfx\aegis_weapon_drop.wav" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_weapon_pickup.wav" TargetPath="asset\audio\sfx\aegis_weapon_pickup.wav" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\glass_002.ogg" TargetPath="asset\audio\sfx\glass_002.ogg" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\impactMetal_000.ogg" TargetPath="asset\audio\sfx\impactMetal_000.ogg" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\impactMetal_003.ogg" TargetPath="asset\audio\sfx\impactMetal_003.ogg" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\lowFrequency_explosion_000.ogg" TargetPath="asset\audio\sfx\lowFrequency_explosion_000.ogg" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\lowFrequency_explosion_001.ogg" TargetPath="asset\audio\sfx\lowFrequency_explosion_001.ogg" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\click_5.wav" TargetPath="asset\audio\candidates\click_5.wav" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\click_6.wav" TargetPath="asset\audio\candidates\click_6.wav" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\hover_5.wav" TargetPath="asset\audio\candidates\hover_5.wav" />
-    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\candidates\hover_6.wav" TargetPath="asset\audio\candidates\hover_6.wav" />
   </ItemGroup>
   <Target Name="CopyRuntimeAssets" AfterTargets="Build">
     <Copy SourceFiles="@(RuntimeAsset)" DestinationFiles="@(RuntimeAsset->'$(OutDir)%(TargetPath)')" SkipUnchangedFiles="true" />

@@ -472,6 +472,8 @@ bool AudioSystem::ReplaceSound(SoundId id, const char* path)
     if (!impl || id >= SoundId::Count || !path)
         return false;
     const auto& entry = FindSound(id);
+    if (!entry.path)
+        return false;
     auto& slot = impl->slots[static_cast<std::size_t>(id)];
     for (auto& voice : slot.voices)
         ma_sound_uninit(voice.sound.get());

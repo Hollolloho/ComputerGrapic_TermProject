@@ -55,8 +55,7 @@ void GameScene::PlayFootstep(int stepCount)
 
 std::wstring GameScene::AuditionLabel() const
 {
-    return L"권총음 " + std::to_wstring(gunCandidate + 1) + L"/" + std::to_wstring(std::size(audio::GunCandidates)) +
-           L" · 클릭음 " + std::to_wstring(clickCandidate + 1) + L"/" + std::to_wstring(std::size(audio::ClickCandidates));
+    return L"권총음 " + std::to_wstring(gunCandidate + 1) + L"/" + std::to_wstring(std::size(audio::GunCandidates));
 }
 
 void GameScene::CycleGunCandidate()
@@ -68,15 +67,4 @@ void GameScene::CycleGunCandidate()
     std::cout << "gun candidate " << gunCandidate + 1 << ": " << audio::GunCandidates[gunCandidate] << '\n';
 }
 
-void GameScene::CycleClickCandidate()
-{
-    clickCandidate = (clickCandidate + 1) % static_cast<int>(std::size(audio::ClickCandidates));
-    for (const auto id : audio::ClickCandidateSounds)
-        audio.ReplaceSound(id, audio::ClickCandidates[clickCandidate]);
-    for (const auto id : audio::HoverCandidateSounds)
-        audio.ReplaceSound(id, audio::HoverCandidates[clickCandidate]);
-    audio.Play(audio::SoundId::UiSelect);
-    auditionLabelTime = audio::AuditionLabelSeconds;
-    std::cout << "click candidate " << clickCandidate + 1 << ": " << audio::ClickCandidates[clickCandidate] << '\n';
-}
 } // namespace aegis

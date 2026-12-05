@@ -142,7 +142,7 @@ UiPage GameScene::Page() const
         page.footer.clear();
         page.timeStatus.clear();
     }
-    // F5/F6으로 소리 후보를 바꾼 직후에는 지금 번호를 잠깐 보여 준다.
+    // F5로 권총 발사음 후보를 바꾸면 지금 번호를 잠깐 보여 준다.
     if (auditionLabelTime > 0 && page.warning.empty())
     {
         page.warning = AuditionLabel();

@@ -1,7 +1,6 @@
 // 전투 장면에서 일어난 일을 효과음 요청으로 모은다. 소리는 내지 않고 GameScene이 가져가 재생한다.
 // 매 프레임 상태를 다시 울리지 않도록, 기록(발사·충돌·켜짐)과 상태가 바뀐 순간만 요청으로 만든다.
 #include "combat_scene.h"
-#include <algorithm>
 
 namespace aegis
 {
@@ -25,7 +24,6 @@ void CombatScene::RememberSoundStates()
     corePhase = core.Phase();
     for (std::size_t i = 0; i < campaignDoors.size(); ++i)
         doorStates[i] = campaignDoors[i].State();
-    lastBursts = destruction.Bursts();
     sounds.clear();
 }
 
@@ -72,23 +70,6 @@ void CombatScene::CollectSounds()
         if (state != doorStates[i] && state == DoorState::Opening)
             PushSound(SoundId::DoorOpen, glm::vec3(campaignDoors[i].PanelModel(0)[3]));
         doorStates[i] = state;
-    }
-
-    // 새로 생긴 파편 수만큼, 가장 최근에 생긴 파편 자리에서 파괴음을 낸다.
-    int fresh = destruction.Bursts() - lastBursts;
-    lastBursts = destruction.Bursts();
-    std::vector<std::size_t> slots;
-    for (std::size_t slot = 0; slot < destruction.EnemyCount(); ++slot)
-    {
-        if (destruction.Debris(slot).active)
-            slots.push_back(slot);
-    }
-    std::sort(slots.begin(), slots.end(), [&](std::size_t a, std::size_t b)
-              { return destruction.Debris(a).age < destruction.Debris(b).age; });
-    for (std::size_t i = 0; i < slots.size() && fresh > 0; ++i, --fresh)
-    {
-        const auto& debris = destruction.Debris(slots[i]);
-        PushSound(debris.drone ? SoundId::DroneDestroyed : SoundId::TurretDestroyed, glm::vec3(debris.world[3]));
     }
 }
 
