@@ -305,7 +305,8 @@ UiPage CampaignMenu::Page(const CampaignFlow& flow, const GameSettings& settings
     {
         page.title = L"제작 · 출처";
         page.body = L"제작: 홍준호 · 윤형균\n시간 전투 참고: SUPERHOT\n라이브러리: GLEW · GLFW · GLM · "
-                    L"Assimp · miniaudio\n사운드: Kenney · OpenGameArt (CC0)\n한글: Windows 맑은 고딕 (폰트 파일 미배포)\n"
+                    L"Assimp · miniaudio\n효과음: Kenney · OpenGameArt (CC0)\n배경음: ElevenLabs Music\n"
+                    L"한글: Windows 맑은 고딕 (폰트 파일 미배포)\n"
                     L"모델·텍스처 제작: Codex · Tripo AI "
                     L"활용\n라이선스 원문: external 폴더의 각 라이브러리";
         page.buttons.push_back({UiAction::Title, L"시작 화면으로", 218, 558, 588, 52, true});

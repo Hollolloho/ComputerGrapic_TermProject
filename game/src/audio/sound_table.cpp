@@ -14,7 +14,7 @@ SoundEntry SilentSound(SoundId id)
     return {id, nullptr, 0.f, 0.f, 0, 0.f, false, false, SoundBus::Sfx};
 }
 
-// 게임에서는 총성과 발소리만 재생한다. 나머지는 파일을 읽지 않는다.
+// 효과음은 총성과 발소리만 재생한다. 나머지는 파일을 읽지 않는다.
 // 순서는 SoundId와 같아야 한다(FindSound가 번호로 찾는다).
 const std::array<SoundEntry, static_cast<std::size_t>(Count)> Sounds{{
     //  id                 path                                     vol   jitter max  interval loop   spatial bus
@@ -51,13 +51,16 @@ const std::array<SoundEntry, static_cast<std::size_t>(Count)> Sounds{{
     SilentSound(UiPause),
 }};
 
+// 원본마다 다른 음량을 맞추고 전투에서는 발소리와 총성이 들리도록 배경음을 낮춘다.
 const std::array<MusicEntry, static_cast<std::size_t>(MusicId::Count)> Music{{
-    {MusicId::None, nullptr, 0.f, false, MusicId::None},
-    {MusicId::Title, nullptr, 0.f, false, MusicId::None},
-    {MusicId::Explore, nullptr, 0.f, false, MusicId::None},
-    {MusicId::Combat, nullptr, 0.f, false, MusicId::None},
-    {MusicId::BossIntro, nullptr, 0.f, false, MusicId::None},
-    {MusicId::BossLoop, nullptr, 0.f, false, MusicId::None},
+    {MusicId::None,        nullptr,                                0.f,  false, MusicId::None},
+    {MusicId::Title,       "asset/audio/bgm/aegis_title.mp3",       .60f, true,  MusicId::None},
+    {MusicId::Explore,     "asset/audio/bgm/aegis_briefing.mp3",    .45f, true,  MusicId::None},
+    {MusicId::Combat,      "asset/audio/bgm/aegis_corridor.mp3",    .36f, true,  MusicId::None},
+    {MusicId::Interlock,   "asset/audio/bgm/aegis_interlock.mp3",   .09f, true,  MusicId::None},
+    {MusicId::Maintenance, "asset/audio/bgm/aegis_maintenance.mp3", .13f, true,  MusicId::None},
+    {MusicId::BossIntro,   "asset/audio/bgm/aegis_core_intro.mp3",  .30f, false, MusicId::BossLoop},
+    {MusicId::BossLoop,    "asset/audio/bgm/aegis_core_loop.mp3",   .10f, true,  MusicId::None},
 }};
 } // namespace
 

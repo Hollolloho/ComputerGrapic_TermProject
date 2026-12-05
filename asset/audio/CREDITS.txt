@@ -1,8 +1,19 @@
 AEGIS 사운드 출처
 
-이 폴더의 모든 소리는 CC0 1.0(퍼블릭 도메인 헌정)이다. 상업적 사용이 가능하고 출처 표기는 필요하지 않지만, 고마움을 담아 적어 둔다.
+아래에서 CC0로 표기한 음원은 CC0 1.0(퍼블릭 도메인 헌정)이다. 출처 표기는 필요하지 않지만 기록해 둔다.
 CC0 1.0 원문: https://creativecommons.org/publicdomain/zero/1.0/
-받은 날: 2026-12-05. 각 페이지에서 CC0 표시를 확인했다. 편집한 소리는 해당 항목에 적었다.
+CC0 음원 확인일: 2026-12-05. 편집한 소리는 해당 항목에 적었다.
+
+[게임 배경음악] ElevenLabs Music v2
+  2026-12-05 생성, Starter 플랜에서 MP3 다운로드.
+  이용 조건: https://elevenlabs.io/music-terms
+  bgm/aegis_title.mp3: AEGIS 01 타이틀
+  bgm/aegis_briefing.mp3: AEGIS 02 작전 준비
+  bgm/aegis_corridor.mp3: AEGIS 03 첫 복도
+  bgm/aegis_interlock.mp3: AEGIS 04 사각방
+  bgm/aegis_maintenance.mp3: AEGIS 05 정비 복도
+  bgm/aegis_core_intro.mp3: AEGIS 06 코어실 도입
+  bgm/aegis_core_loop.mp3: AEGIS 07 코어실 반복
 
 [권총·드론·포탑 발사음] The Free Firearm Sound Library
   녹음: Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney

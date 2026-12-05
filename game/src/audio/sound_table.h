@@ -55,6 +55,8 @@ enum class MusicId
     Title,
     Explore,
     Combat,
+    Interlock,
+    Maintenance,
     BossIntro,
     BossLoop,
     Count
@@ -124,14 +126,13 @@ struct LoopSource
     glm::vec3 position{};
 };
 
-// 구역별 배경음. CampaignStage 순서(입구, 복도, 연동실, 정비 복도, 코어실)와 같다.
-// 입구까지 음악을 재생하고, 첫 복도부터는 전투 효과음으로 진행한다.
+// 구역별 배경음. CampaignStage 순서(작전 준비, 첫 복도, 사각방, 정비 복도, 코어실)와 같다.
 inline constexpr MusicId StageMusic[] = {
     MusicId::Explore,
-    MusicId::None,
-    MusicId::None,
-    MusicId::None,
-    MusicId::None,
+    MusicId::Combat,
+    MusicId::Interlock,
+    MusicId::Maintenance,
+    MusicId::BossIntro,
 };
 
 // F5로 권총 발사음 후보를 바꿔 들을 수 있다.

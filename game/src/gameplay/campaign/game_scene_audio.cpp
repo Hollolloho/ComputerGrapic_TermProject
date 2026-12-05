@@ -25,7 +25,7 @@ void GameScene::UpdateAudio(double realDeltaTime)
     audio.SetVolumes(settings.EffectiveSfxVolume(), settings.EffectiveBgmVolume());
     const bool worldPaused = !flow.WorldRuns() || transition.Active() || AnalysisActive();
     audio.SetPaused(worldPaused);
-    // 일시정지·설정에서는 곡을 유지하고, 전투 구역의 None은 재생 중인 곡을 페이드아웃한다.
+    // 일시정지·설정에서는 곡을 유지하고, 구역을 옮기면 재생 중인 곡과 다음 곡을 겹쳐 넘긴다.
     if (flow.Screen() != CampaignScreen::Paused && flow.Screen() != CampaignScreen::Settings)
         audio.PlayMusic(ChooseMusic());
 

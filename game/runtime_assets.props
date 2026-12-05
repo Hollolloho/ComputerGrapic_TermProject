@@ -117,6 +117,14 @@
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\core.frag" TargetPath="shaders\core.frag" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\turret_model.vert" TargetPath="shaders\turret_model.vert" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)shaders\turret_model.frag" TargetPath="shaders\turret_model.frag" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\bgm\aegis_title.mp3" TargetPath="asset\audio\bgm\aegis_title.mp3" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\bgm\aegis_briefing.mp3" TargetPath="asset\audio\bgm\aegis_briefing.mp3" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\bgm\aegis_corridor.mp3" TargetPath="asset\audio\bgm\aegis_corridor.mp3" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\bgm\aegis_interlock.mp3" TargetPath="asset\audio\bgm\aegis_interlock.mp3" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\bgm\aegis_maintenance.mp3" TargetPath="asset\audio\bgm\aegis_maintenance.mp3" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\bgm\aegis_core_intro.mp3" TargetPath="asset\audio\bgm\aegis_core_intro.mp3" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\bgm\aegis_core_loop.mp3" TargetPath="asset\audio\bgm\aegis_core_loop.mp3" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\CREDITS.txt" TargetPath="asset\audio\CREDITS.txt" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\footstep_concrete_000.ogg" TargetPath="asset\audio\sfx\footstep_concrete_000.ogg" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\footstep_concrete_001.ogg" TargetPath="asset\audio\sfx\footstep_concrete_001.ogg" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_pistol_tuned.wav" TargetPath="asset\audio\sfx\aegis_pistol_tuned.wav" />
