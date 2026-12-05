@@ -112,7 +112,6 @@ void GameFrameWork::Update(double deltaTime)
 		// 마우스와 WASD는 렌더 프레임마다 한 번만 읽는다.
 		camera.Rotate(-static_cast<float>(mouseDeltaY) * scene.Settings().MouseSensitivity(),
 			-static_cast<float>(mouseDeltaX) * scene.Settings().MouseSensitivity());
-		camera.UpdateView();
 		SendPlayerView();
 		direction = ReadMovementDirection();
 	}
@@ -152,9 +151,7 @@ float GameFrameWork::MovePlayer(const glm::vec3& direction, float step)
 	const glm::vec3 desired = direction * (aegis::player::MoveSpeed * step);
 	const auto walls = scene.PlayerObstacles();
 	const auto movement = aegis::combat::MovePlayer(camera.camPos, desired, walls);
-	camera.camPos = movement.eye;
-	camera.camTarget += movement.displacement;
-	camera.UpdateView();
+	camera.MovePlayerRoot(movement.displacement);
 	actualTravel += glm::length(glm::vec2(movement.displacement.x, movement.displacement.z));
 	movementTimeScale = aegis::combat::MovementTimeScale(movement.displacement, step, aegis::player::MoveSpeed);
 	scene.SetMovementTimeScale(movementTimeScale);
@@ -189,12 +186,8 @@ void GameFrameWork::SyncPlayerCamera(bool inputActive)
 		!scene.HasExternalPlayerView()))
 	{
 		const aegis::PlayerView view = scene.CurrentPlayerView();
-		camera.camPos = view.eye;
 		camera.camUp = view.up;
-		camera.rotX = glm::degrees(std::asin(std::clamp(view.forward.y, -1.f, 1.f)));
-		camera.rotY = glm::degrees(std::atan2(-view.forward.x, -view.forward.z));
-		camera.Rotate(0.f, 0.f);
-		camera.UpdateView();
+		camera.SetPlayerPose(view.eye, view.forward);
 		movementTimeScale = 0.05;
 		actualTravel = 0.f;
 		stepCycle.Reset();

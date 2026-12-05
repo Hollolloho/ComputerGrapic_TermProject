@@ -1,28 +1,41 @@
 #include "Camera.h"
 #include <algorithm>
+#include <cmath>
 
 void Camera::Init()
 {
-	camPos = glm::vec3(0.f, aegis::player::EyeHeight, -1.5f);
-	camTarget = camPos + glm::vec3(0.f, 0.f, -1.f);
 	camUp = glm::vec3(0.f, 1.f, 0.f);
-	rotX = 0.f;
-	rotY = 0.f;
+	playerCamera.SetPose(glm::vec3(0.f, 0.f, -1.5f), 0.f, 0.f);
+	UpdatePlayerView();
+}
 
-	UpdateView();
+void Camera::SetPlayerPose(const glm::vec3& eye, const glm::vec3& forward)
+{
+	const glm::vec3 root = eye - glm::vec3(0.f, aegis::player::EyeHeight, 0.f);
+	const float rotX = glm::degrees(std::asin(std::clamp(forward.y, -1.f, 1.f)));
+	const float rotY = glm::degrees(std::atan2(-forward.x, -forward.z));
+	playerCamera.SetPose(root, rotY, rotX);
+	UpdatePlayerView();
+}
+
+void Camera::MovePlayerRoot(const glm::vec3& displacement)
+{
+	playerCamera.MoveRoot(displacement);
+	UpdatePlayerView();
 }
 
 void Camera::Rotate(float deltaRotX, float deltaRotY)
 {
-	rotX = std::clamp(rotX + deltaRotX, -89.f, 89.f);
-	rotY += deltaRotY;
+	playerCamera.Rotate(deltaRotX, deltaRotY);
+	UpdatePlayerView();
+}
 
-	// 시선 벡터에는 오른쪽의 X축 회전부터 적용된다.
-	glm::mat4 rotation(1.f);
-	rotation = glm::rotate(rotation, glm::radians(rotY), camUp);
-	rotation = glm::rotate(rotation, glm::radians(rotX), glm::vec3(1.f, 0.f, 0.f));
-	const glm::vec3 forward(rotation * glm::vec4(0.f, 0.f, -1.f, 0.f));
-	camTarget = camPos + forward;
+void Camera::UpdatePlayerView()
+{
+	// 바닥 위치와 Y축 회전을 가진 부모에서 눈 위치와 시선 방향을 구한다.
+	camPos = playerCamera.EyePosition();
+	camTarget = camPos + playerCamera.ViewDirection();
+	UpdateView();
 }
 
 void Camera::UpdateView()

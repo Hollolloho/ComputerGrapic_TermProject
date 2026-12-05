@@ -26,6 +26,16 @@ void PlayerCamera::SetPose(const glm::vec3& position, float rotYDegrees, float r
     rotX = std::clamp(rotXDegrees, -89.0f, 89.0f);
 }
 
+void PlayerCamera::MoveRoot(const glm::vec3& displacement)
+{
+    rootPosition += displacement;
+}
+
+void PlayerCamera::Rotate(float deltaRotX, float deltaRotY)
+{
+    SetPose(rootPosition, rotY + deltaRotY, rotX + deltaRotX);
+}
+
 // Pratice24의 model * local eye/target 방식으로 부모 위치와 회전을 적용한다.
 glm::mat4 PlayerCamera::ParentTransform() const
 {
