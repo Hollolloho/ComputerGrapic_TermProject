@@ -1,39 +1,45 @@
-// 보급·분석·다음 구역 안내판의 위치와 문구를 지정한다.
+// 분석 단말과 출구에 월드 좌표의 한글 안내판을 그린다.
 #include "world_signs.h"
+#include "gameplay/campaign/campaign_door.h"
 
 namespace aegis
 {
 bool WorldSigns::Init(const std::filesystem::path& shaderDirectory)
 {
     Clear();
-    for (auto& sign : signs)
+    if (!analysisSign.Init(shaderDirectory) || !exitSign.Init(shaderDirectory))
     {
-        if (!sign.Init(shaderDirectory))
-        {
-            Clear();
-            return false;
-        }
+        Clear();
+        return false;
     }
     return true;
 }
 
 void WorldSigns::Clear()
 {
-    for (auto& sign : signs)
-    {
-        sign.Clear();
-    }
+    analysisSign.Clear();
+    exitSign.Clear();
 }
 
-void WorldSigns::Draw(const glm::mat4& viewProjection, const glm::vec3& supply, const glm::vec3& terminal,
-                      bool safe, const wchar_t* nextArea, const glm::vec3& exitSign) const
+void WorldSigns::Draw(const glm::mat4& viewProjection, const glm::vec3& terminal, bool canAnalyze,
+                      const CampaignDoor* exit, float exitSignFrontOffset) const
 {
-    signs[0].DrawWorld(L"무기 보급", L"빈손으로 조준 + E", viewProjection, supply + glm::vec3(0, .68f, -.02f),
-                       {.45f, .18f});
-    signs[1].DrawWorld(L"드론 분석", safe ? L"가까이서 조준 + E" : L"적과 적탄 정리 후 사용", viewProjection,
-                       terminal + glm::vec3(0, 1.95f, -.02f), {.45f, .18f});
-    signs[2].DrawWorld(std::wstring(nextArea) + L" 진행",
-                       safe ? L"Enter: 다음 구역으로 이동" : L"안전 확보 후 Enter", viewProjection,
-                       exitSign, {2.8f, .8f});
+    analysisSign.DrawWorld(L"드론 분석", canAnalyze ? L"단말을 보고 E" : L"적·적탄 정리 후", viewProjection,
+                           terminal + glm::vec3(0, 1.52f, .30f), {.84f, .42f});
+    if (!exit)
+        return;
+
+    const wchar_t* instruction = L"적·적탄 정리 후";
+    if (exit->State() == DoorState::Closed)
+        instruction = L"문을 보고 E";
+    else if (exit->State() == DoorState::Opening)
+        instruction = L"개방 중";
+    else if (exit->State() == DoorState::Open)
+        instruction = L"통과 가능";
+
+    // 오른쪽 문틀 앞에 고정해 위로 올라가는 문짝과 겹치지 않게 둔다.
+    const auto bounds = exit->Collider();
+    const glm::vec3 position(bounds.maximum.x + .63f, 1.88f, bounds.maximum.z + exitSignFrontOffset);
+    exitSign.DrawWorld(L"다음 구역", instruction, viewProjection, position, {.84f, .42f});
 }
 } // namespace aegis

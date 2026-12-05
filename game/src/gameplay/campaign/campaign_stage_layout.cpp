@@ -81,7 +81,8 @@ const CampaignStageLayout Maintenance{
     },
     .pistolCarriers = {{EnemySlot::PatrolDrone, 0}, {EnemySlot::Turret, 2}},
     .clearShots = 6,
-    .exit = {63002, 7.8f, -48.345f},
+    // 코어실의 둥근 벽이 문 앞쪽으로 나와 있으므로 안내판을 그 앞에 놓는다.
+    .exit = {63002, 7.8f, -48.345f, .365f},
 };
 
 // 코어실

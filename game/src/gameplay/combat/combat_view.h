@@ -11,6 +11,7 @@
 #include "gameplay/effects/turret_fire_effect.h"
 #include "gameplay/rendering/mesh_renderer.h"
 #include "gameplay/turret/turret.h"
+#include "gameplay/ui/world_signs.h"
 #include "gameplay/weapons/bullet.h"
 #include "gameplay/weapons/weapon_view.h"
 #include <array>
@@ -46,6 +47,7 @@ struct CombatViewState
     bool corridorMode;
     glm::vec3 terminalPosition;
     const std::array<CampaignDoor, 4>& doors;
+    const CampaignDoor* exit;
     const combat::CombatEncounter& battle;
     const combat::TurretEncounter& encounter;
     const combat::CoreEncounter* core;
@@ -111,6 +113,7 @@ private:
     BulletView bulletView;
     MeshRenderer terminalRenderer;
     std::vector<DrawMesh> terminalMeshes;
+    WorldSigns worldSigns;
     Drone drone;
     BossView bossView;
     MidbossView midbossView;

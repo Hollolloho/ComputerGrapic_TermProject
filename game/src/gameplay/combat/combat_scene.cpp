@@ -202,7 +202,7 @@ void CombatScene::Draw(int width, int height, const CampaignEnvironment* environ
     const bool showPreview = preview.Active() && exit &&
         (exit->State() == DoorState::Opening || exit->State() == DoorState::Open);
     const CombatViewState state{
-        player, stage, IsCorridorMode(), TerminalPosition(), campaignDoors,
+        player, stage, IsCorridorMode(), TerminalPosition(), campaignDoors, exit,
         *activeBattle, encounter, IsCoreMode() ? &core : nullptr, IsBossMode() ? &boss : nullptr,
         analysis, feedback, destruction, showPreview ? &preview : nullptr
     };

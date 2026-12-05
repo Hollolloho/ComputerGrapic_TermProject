@@ -1,18 +1,20 @@
 #pragma once
 #include "korean_ui.h"
-#include <array>
 
 namespace aegis
 {
+class CampaignDoor;
+
 class WorldSigns
 {
 public:
     bool Init(const std::filesystem::path& shaderDirectory = "shaders");
-    void Draw(const glm::mat4& viewProjection, const glm::vec3& supply, const glm::vec3& terminal, bool safe,
-              const wchar_t* nextArea, const glm::vec3& exitSign) const;
+    void Draw(const glm::mat4& viewProjection, const glm::vec3& terminal, bool canAnalyze,
+              const CampaignDoor* exit, float exitSignFrontOffset) const;
     void Clear();
 
 private:
-    mutable std::array<KoreanUi, 3> signs;
+    mutable KoreanUi analysisSign;
+    mutable KoreanUi exitSign;
 };
 } // namespace aegis

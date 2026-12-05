@@ -4,6 +4,7 @@
 #include "combat_feedback.h"
 #include "combat_map/terminal_layout.generated.h"
 #include "gameplay/campaign/campaign_environment.h"
+#include "gameplay/campaign/campaign_stage_layout.h"
 #include "gameplay/core/core_encounter.h"
 #include "gameplay/effects/destruction_effects.h"
 #include "gameplay/player/player_view.h"
@@ -51,6 +52,7 @@ bool CombatView::Init(const std::filesystem::path& projectDirectory)
     glBindVertexArray(0);
     if (!deathView.Init(projectDirectory) || !enemyShotEffect.Init(projectDirectory) ||
         !weapon.Init(projectDirectory) || !bulletView.Init(projectDirectory) || !terminalRenderer.Init(shaderDirectory) ||
+        !worldSigns.Init(shaderDirectory) ||
         !drone.Init(projectDirectory) || !InitTerminal(projectDirectory) || !bossView.Init(projectDirectory) ||
         !midbossView.Init(projectDirectory) ||
         !coreView.Init(projectDirectory) || !singleModel.Init(projectDirectory, combat::TurretType::SingleC, &TwinFire) ||
@@ -443,6 +445,9 @@ void CombatView::Draw(int width, int height, const CombatViewState& state,
     {
         terminalRenderer.Begin(eye, {0.45f, 0.9f, 0.7f}, {1, 1, 1}, 3, 0.3f);
         terminalRenderer.Draw(terminalMeshes, scene, glm::translate(glm::mat4(1), state.terminalPosition));
+        const auto& exitPlacement = GetCampaignStageLayout(state.stage).exit;
+        worldSigns.Draw(scene, state.terminalPosition, state.encounter.CanAnalyze(), state.exit,
+                        exitPlacement.signFrontOffset);
     }
     DrawEnemies(scene, state);
     const auto& midboss = state.encounter.MidbossState();
@@ -572,6 +577,7 @@ void CombatView::Clear()
     targetVignette.Clear();
     drone.Clear();
     terminalRenderer.Clear();
+    worldSigns.Clear();
     weapon.Clear();
     bulletView.Clear();
     if (vbo)

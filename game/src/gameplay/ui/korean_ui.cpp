@@ -541,8 +541,8 @@ bool KoreanUi::Rasterize(const UiPage& page, int width, int height, int hover, U
         canvas.Fill(0, 0, 1024, 768, RGB(25, 27, 30));
         canvas.Frame(2, 3, 1020, 762, Rule);
         canvas.Fill(6, 12, 12, 744, RGB(153, 65, 60));
-        canvas.Text(page.title, 58, 107, 914, 215, 127, true, RGB(241, 242, 243));
-        canvas.Text(page.body, 58, 376, 914, 308, 72, true, RGB(207, 210, 214));
+        canvas.Text(page.title, 58, 107, 914, 215, 142, true, RGB(241, 242, 243));
+        canvas.Text(page.body, 58, 376, 914, 270, 112, true, RGB(207, 210, 214));
     }
     else if (page.panel)
     {

@@ -22,6 +22,7 @@ struct StageExitPlacement
     combat::ObjectId id{};
     float x{};
     float z{};
+    float signFrontOffset{.055f}; // 문 충돌 상자의 앞면에서 안내판까지 거리
 };
 
 struct CampaignStageLayout
