@@ -75,6 +75,8 @@ public:
     void OnShot(const glm::vec3& muzzle, const glm::vec3& direction);
     void OnDroneShot(const glm::vec3& muzzle, const glm::vec3& direction);
     void OnBossFire(const glm::vec3& muzzle, const glm::vec3& direction);
+    void ObserveTurretDestruction(combat::DestructionEffects& destruction, std::size_t slot,
+                                  const combat::FixedTurret& turret) const;
     void Draw(int width, int height, const CombatViewState& state,
               const CampaignEnvironment* environment, const Camera* playerCamera,
               bool showPlayer, float weaponRaise) const;
@@ -83,16 +85,16 @@ public:
 private:
     bool InitTerminal(const std::filesystem::path& root);
     void DrawEnemies(const glm::mat4& viewProjection, const CombatViewState& state) const;
-    // 드론·포탑을 켜짐 밝기(encounter의 PowerOn)대로 그린다. destruction이 없으면 파편 없이 그린다.
+    // 드론·포탑을 켜짐 밝기(encounter의 PowerOn)대로 그린다.
     void DrawEncounterEnemies(const glm::mat4& viewProjection, const glm::vec3& eye,
-                              const combat::TurretEncounter& encounter,
-                              const combat::DestructionEffects* destruction) const;
-    void DrawCoreEnemies(const glm::mat4& viewProjection, const glm::vec3& eye, const combat::CoreEncounter& core,
-                         const combat::DestructionEffects* destruction) const;
+                              const combat::TurretEncounter& encounter) const;
+    void DrawCoreEnemies(const glm::mat4& viewProjection, const glm::vec3& eye, const combat::CoreEncounter& core) const;
+    const Turret& TurretModel(const combat::FixedTurret& turret) const;
     void DrawMidboss(const glm::mat4& projection, const glm::mat4& view,
                      const combat::TurretEncounter& encounter) const;
     void DrawDrone(const glm::mat4& viewProjection, const combat::DroneBehavior& droneState, float light) const;
     void DrawDroneDebris(const glm::mat4& viewProjection, const CombatViewState& state) const;
+    void DrawTurretDebris(const glm::mat4& viewProjection, const CombatViewState& state) const;
     void DrawDroneAimLines(const glm::mat4& viewProjection, const CombatViewState& state) const;
     void DrawDroneAimLine(const glm::mat4& viewProjection, const glm::vec3& eye,
                           const combat::DroneBehavior& droneState) const;

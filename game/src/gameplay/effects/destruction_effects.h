@@ -1,5 +1,4 @@
 #pragma once
-#include "drone/drone_debris.generated.h"
 #include <cstddef>
 #include <vector>
 #include <glm/glm.hpp>
@@ -17,10 +16,12 @@ struct CrystalShard
 
 void UpdateShards(std::vector<CrystalShard>& shards, float gameDeltaTime);
 
-struct DroneFragment
+struct DebrisFragment
 {
     glm::vec3 position{}, velocity{};
+    glm::vec3 halfSize{};
     glm::mat4 rotation{1};
+    glm::mat4 localModel{1}; // 메시를 파편의 회전 중심에 맞춘다.
     float spin{}, scale{1};
     float alpha{1};
     bool grounded{};
@@ -28,23 +29,20 @@ struct DroneFragment
 
 struct EnemyDebris
 {
-    glm::mat4 world{1};
     float age{};
     bool active{};
-    bool drone{};
-    std::array<DroneFragment, drone_debris_asset::pieceCount> pieces{};
+    std::vector<DebrisFragment> pieces;
 };
 
 // Visual state only. It never owns a gun, collider or damage event.
 class DestructionEffects
 {
 public:
-    static constexpr float DebrisLifetime = 1.4f, DeathDuration = .8f;
-    static constexpr float DroneDebrisLifetime = 6.f;
-    static constexpr float DroneFadeDuration = 1.2f;
-    static constexpr int DronePieceCount = static_cast<int>(drone_debris_asset::pieceCount);
+    static constexpr float DebrisLifetime = 6.f, DeathDuration = .8f;
+    static constexpr float DebrisFadeDuration = 1.2f;
     void Reset(std::size_t enemyCount = 3);
-    void ObserveEnemy(std::size_t slot, bool alive, const glm::mat4& world);
+    // 파괴된 프레임에만 새 파편을 채울 자리를 돌려준다.
+    EnemyDebris* ObserveEnemy(std::size_t slot, bool alive);
     void ObserveDrone(std::size_t slot, bool alive, const glm::mat4& world, const glm::vec3& direction);
     void UpdateWorld(float gameDeltaTime);
     void ObserveHealth(int health);
@@ -85,8 +83,7 @@ public:
         return deathAge / DeathDuration;
     }
 
-    static glm::mat4 DronePieceTransform(const EnemyDebris& debris, std::size_t piece);
-    static glm::mat4 PieceTransform(const glm::mat4& world, int piece, float age);
+    static glm::mat4 PieceTransform(const DebrisFragment& piece);
 
 private:
     struct EnemyState

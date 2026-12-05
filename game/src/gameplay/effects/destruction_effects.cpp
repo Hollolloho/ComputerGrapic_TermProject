@@ -1,5 +1,6 @@
 // 확정된 파괴·사망을 관찰해 효과를 한 번만 시작한다. 피해나 무기는 생성하지 않는다.
 #include "destruction_effects.h"
+#include "drone/drone_debris.generated.h"
 #include <glm/gtc/matrix_transform.hpp>
 #include <algorithm>
 #include <cmath>
@@ -35,40 +36,42 @@ void DestructionEffects::Reset(std::size_t enemyCount)
     deathAge = 0;
 }
 
-void DestructionEffects::ObserveEnemy(std::size_t slot, bool alive, const glm::mat4& world)
+EnemyDebris* DestructionEffects::ObserveEnemy(std::size_t slot, bool alive)
 {
     if (slot >= enemies.size())
     {
-        return;
+        return nullptr;
     }
     auto& enemy = enemies[slot];
-    if (enemy.known && enemy.wasAlive && !alive)
-    {
-        enemy.debris = {world, 0, true};
-        ++bursts;
-    }
+    const bool destroyed = enemy.known && enemy.wasAlive && !alive;
     enemy.known = true;
     enemy.wasAlive = alive;
+    if (destroyed)
+    {
+        enemy.debris = {};
+        enemy.debris.active = true;
+        ++bursts;
+        return &enemy.debris;
+    }
+    return nullptr;
 }
 
 void DestructionEffects::ObserveDrone(std::size_t slot, bool alive, const glm::mat4& world,
                                        const glm::vec3& direction)
 {
-    if (slot >= enemies.size()) return;
-    const bool destroyed = enemies[slot].known && enemies[slot].wasAlive && !alive;
-    ObserveEnemy(slot, alive, world);
-    if (!destroyed) return;
-    auto& debris = enemies[slot].debris;
-    debris.drone = true;
+    auto* debris = ObserveEnemy(slot, alive);
+    if (!debris) return;
+    debris->pieces.resize(drone_debris_asset::pieceCount);
     const float scale = glm::length(glm::vec3(world[0]));
     const glm::mat4 rotation(glm::vec4(glm::vec3(world[0]) / scale, 0),
                              glm::vec4(glm::vec3(world[1]) / scale, 0),
                              glm::vec4(glm::vec3(world[2]) / scale, 0), glm::vec4(0, 0, 0, 1));
-    for (std::size_t i = 0; i < debris.pieces.size(); ++i)
+    for (std::size_t i = 0; i < debris->pieces.size(); ++i)
     {
         const float angle = static_cast<float>(i) * 2.39996323f;
-        auto& piece = debris.pieces[i];
+        auto& piece = debris->pieces[i];
         piece.position = glm::vec3(world * glm::vec4(drone_debris_asset::pieces[i].origin, 1));
+        piece.halfSize = drone_debris_asset::pieces[i].halfSize;
         // 실제 피격 방향에 흩어지는 힘을 더한다. 코어 정지 명령은 방향 없이 흩어진다.
         piece.velocity = direction * 2.8f + glm::vec3(std::cos(angle) * 1.6f,
             1.1f + .2f * static_cast<float>(i % 3), std::sin(angle) * 1.6f);
@@ -85,49 +88,42 @@ void DestructionEffects::UpdateWorld(float gameDeltaTime)
     {
         auto& item = enemy.debris;
         if (!item.active) continue;
-        const float lifetime = item.drone ? DroneDebrisLifetime : DebrisLifetime;
-        const float dt = std::min(gameDeltaTime, lifetime - item.age);
-        if (item.drone)
+        const float dt = std::min(gameDeltaTime, DebrisLifetime - item.age);
+        // 회전한 충돌 상자로 바닥 Y=0 접촉을 근사한다.
+        const int steps = std::max(1, static_cast<int>(std::ceil(dt * 120.f)));
+        const float step = dt / steps;
+        for (int j = 0; j < steps; ++j)
         {
-            // 바닥 Y=0만 처리한다. 벽·개체·탄환용 Collider에는 파편을 등록하지 않는다.
-            // ponytail: 회전 상자 높이로 바닥을 근사한다. 정밀 접촉이 필요하면 메시 지지점으로 교체한다.
-            const int steps = std::max(1, static_cast<int>(std::ceil(dt * 120.f)));
-            const float step = dt / steps;
-            for (int j = 0; j < steps; ++j)
+            for (std::size_t i = 0; i < item.pieces.size(); ++i)
             {
-                for (std::size_t i = 0; i < item.pieces.size(); ++i)
+                auto& piece = item.pieces[i];
+                if (piece.alpha <= 0.f) continue;
+                // 첫 착지 뒤에는 다시 튀어도 페이드를 이어 간다.
+                if (piece.grounded)
+                    piece.alpha = std::max(0.f, piece.alpha - step / DebrisFadeDuration);
+                const glm::vec3 axis = glm::normalize(glm::vec3(1, .4f + static_cast<float>(i % 8), .7f));
+                piece.rotation = glm::rotate(piece.rotation, piece.spin * step, axis);
+                const auto half = piece.halfSize * piece.scale;
+                const float height = std::abs(piece.rotation[0].y) * half.x +
+                    std::abs(piece.rotation[1].y) * half.y + std::abs(piece.rotation[2].y) * half.z;
+                piece.position += piece.velocity * step + glm::vec3(0, -4.9f * step * step, 0);
+                piece.velocity.y -= 9.8f * step;
+                if (piece.position.y <= height)
                 {
-                    auto& piece = item.pieces[i];
-                    if (piece.alpha <= 0.f) continue;
-                    // 첫 착지 뒤에는 다시 튀어도 페이드를 이어 간다. 느린 세계 시간을 쓴다.
-                    if (piece.grounded)
-                        piece.alpha = std::max(0.f, piece.alpha - step / DroneFadeDuration);
-                    const glm::vec3 axis = glm::normalize(glm::vec3(1, .4f + static_cast<float>(i), .7f));
-                    piece.rotation = glm::rotate(piece.rotation, piece.spin * step, axis);
-                    const auto half = drone_debris_asset::pieces[i].halfSize * piece.scale;
-                    const float height = std::abs(piece.rotation[0].y) * half.x +
-                        std::abs(piece.rotation[1].y) * half.y + std::abs(piece.rotation[2].y) * half.z;
-                    piece.position += piece.velocity * step + glm::vec3(0, -4.9f * step * step, 0);
-                    piece.velocity.y -= 9.8f * step;
-                    if (piece.position.y <= height)
-                    {
-                        piece.grounded = true;
-                        piece.position.y = height;
-                        piece.velocity.y = piece.velocity.y < -1.f ? -piece.velocity.y * .18f : 0.f;
-                        piece.velocity.x *= std::exp(-6.f * step);
-                        piece.velocity.z *= std::exp(-6.f * step);
-                        piece.spin *= std::exp(-8.f * step);
-                    }
+                    piece.grounded = true;
+                    piece.position.y = height;
+                    piece.velocity.y = piece.velocity.y < -1.f ? -piece.velocity.y * .18f : 0.f;
+                    piece.velocity.x *= std::exp(-6.f * step);
+                    piece.velocity.z *= std::exp(-6.f * step);
+                    piece.spin *= std::exp(-8.f * step);
                 }
             }
         }
-        item.age = std::min(lifetime, item.age + gameDeltaTime);
-        item.active = item.age < lifetime;
-        if (item.active && item.drone)
+        item.age += dt;
+        item.active = false;
+        if (item.age < DebrisLifetime)
         {
-            // 드론 파편이 모두 사라졌으면 수명이 남아 있어도 그리지 않는다.
-            item.active = false;
-            for (const DroneFragment& piece : item.pieces)
+            for (const DebrisFragment& piece : item.pieces)
             {
                 if (piece.alpha > 0.f)
                 {
@@ -139,11 +135,10 @@ void DestructionEffects::UpdateWorld(float gameDeltaTime)
     }
 }
 
-glm::mat4 DestructionEffects::DronePieceTransform(const EnemyDebris& debris, std::size_t piece)
+glm::mat4 DestructionEffects::PieceTransform(const DebrisFragment& fragment)
 {
-    const auto& fragment = debris.pieces.at(piece);
     return glm::scale(glm::translate(glm::mat4(1), fragment.position) * fragment.rotation,
-                      glm::vec3(fragment.scale));
+                      glm::vec3(fragment.scale)) * fragment.localModel;
 }
 
 void DestructionEffects::ObserveHealth(int health)
@@ -163,19 +158,4 @@ void DestructionEffects::UpdateDeath(float realDeltaTime)
     }
 }
 
-glm::mat4 DestructionEffects::PieceTransform(const glm::mat4& world, int piece, float age)
-{
-    if (!std::isfinite(age))
-    {
-        age = 0;
-    }
-    const float t = std::clamp(age, 0.0f, DebrisLifetime), angle = piece * 2.39996323f;
-    const glm::vec3 velocity(std::cos(angle) * (1.2f + .2f * piece), 1.4f + .25f * (piece % 3),
-                             std::sin(angle) * 1.3f);
-    const auto offset = velocity * t + glm::vec3(0, -2.2f * t * t, 0);
-    const float scale = std::clamp((DebrisLifetime - t) / .4f, 0.0f, 1.0f);
-    return glm::scale(glm::rotate(glm::translate(world, offset), t * (2 + piece),
-                                  glm::normalize(glm::vec3(1, .4f + piece, .7f))),
-                      glm::vec3(scale));
-}
 } // namespace aegis::combat

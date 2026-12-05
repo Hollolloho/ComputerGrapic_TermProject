@@ -133,36 +133,36 @@ void CombatView::OnBossFire(const glm::vec3& muzzle, const glm::vec3& direction)
     bossFire.OnFire(muzzle, direction);
 }
 
-namespace
+const Turret& CombatView::TurretModel(const combat::FixedTurret& turret) const
 {
-float DebrisAge(const combat::DestructionEffects* destruction, std::size_t slot)
-{
-    if (!destruction)
-        return -1.f;
-    const auto& debris = destruction->Debris(slot);
-    return debris.active ? debris.age : -1.f;
+    return turret.Type() == combat::TurretType::Twin ? twinModel : singleModel;
 }
-} // namespace
+
+void CombatView::ObserveTurretDestruction(combat::DestructionEffects& destruction, std::size_t slot,
+                                         const combat::FixedTurret& turret) const
+{
+    if (auto* debris = destruction.ObserveEnemy(slot, turret.Alive()))
+        TurretModel(turret).BreakApart(turret, *debris);
+}
 
 void CombatView::DrawEnemies(const glm::mat4& viewProjection, const CombatViewState& state) const
 {
     const auto& eye = state.player.eye;
     if (state.core)
-        DrawCoreEnemies(viewProjection, eye, *state.core, &state.destruction);
+        DrawCoreEnemies(viewProjection, eye, *state.core);
     else if (!state.boss)
-        DrawEncounterEnemies(viewProjection, eye, state.encounter, &state.destruction);
+        DrawEncounterEnemies(viewProjection, eye, state.encounter);
     if (!state.preview)
         return;
     // 문 너머 다음 구역의 적. 파편은 없고 모두 꺼진 밝기로 그린다.
     if (state.preview->IsCore())
-        DrawCoreEnemies(viewProjection, eye, state.preview->Core(), nullptr);
+        DrawCoreEnemies(viewProjection, eye, state.preview->Core());
     else
-        DrawEncounterEnemies(viewProjection, eye, state.preview->Encounter(), nullptr);
+        DrawEncounterEnemies(viewProjection, eye, state.preview->Encounter());
 }
 
 void CombatView::DrawEncounterEnemies(const glm::mat4& viewProjection, const glm::vec3& eye,
-                                      const combat::TurretEncounter& encounter,
-                                      const combat::DestructionEffects* destruction) const
+                                      const combat::TurretEncounter& encounter) const
 {
     const auto& power = encounter.PowerOn();
     if (encounter.IsDroneMode() && encounter.EnemyAlive())
@@ -172,15 +172,13 @@ void CombatView::DrawEncounterEnemies(const glm::mat4& viewProjection, const glm
     for (std::size_t i = 0; i < encounter.Turrets().size(); ++i)
     {
         const auto& turret = encounter.Turrets()[i];
-        const auto& model = turret.Type() == combat::TurretType::Twin ? twinModel : singleModel;
         const auto slot = encounter.TurretSlot(i);
-        model.Draw(viewProjection, eye, turret, DebrisAge(destruction, slot), power.Light(slot));
+        TurretModel(turret).Draw(viewProjection, eye, turret, power.Light(slot));
     }
 }
 
 void CombatView::DrawCoreEnemies(const glm::mat4& viewProjection, const glm::vec3& eye,
-                                 const combat::CoreEncounter& core,
-                                 const combat::DestructionEffects* destruction) const
+                                 const combat::CoreEncounter& core) const
 {
     const auto& power = core.PowerOn();
     for (std::size_t i = 0; i < core.Drones().size(); ++i)
@@ -189,8 +187,7 @@ void CombatView::DrawCoreEnemies(const glm::mat4& viewProjection, const glm::vec
     {
         const auto slot = core.Drones().size() + i;
         const auto& turret = core.Turrets()[i];
-        const auto& model = turret.Type() == combat::TurretType::Twin ? twinModel : singleModel;
-        model.Draw(viewProjection, eye, turret, DebrisAge(destruction, slot), power.Light(slot));
+        TurretModel(turret).Draw(viewProjection, eye, turret, power.Light(slot));
     }
     const int magneticStage = core.Phase() == combat::MagneticPhase::Warning ? 1
                               : core.Phase() == combat::MagneticPhase::Pulse ? 2 : 0;
@@ -241,7 +238,7 @@ void CombatView::DrawDroneDebris(const glm::mat4& viewProjection, const CombatVi
     for (std::size_t slot = 0; slot < count; ++slot)
     {
         const auto& debris = state.destruction.Debris(slot);
-        if (!debris.active || !debris.drone) continue;
+        if (!debris.active) continue;
         for (std::size_t i = 0; i < debris.pieces.size(); ++i)
         {
             const auto& piece = debris.pieces[i];
@@ -253,6 +250,24 @@ void CombatView::DrawDroneDebris(const glm::mat4& viewProjection, const CombatVi
     std::sort(order.begin(), order.end(), [](const DrawPiece& a, const DrawPiece& b) { return a.depth > b.depth; });
     for (const auto& item : order)
         drone.DrawDebris(viewProjection, *item.debris, item.piece);
+}
+
+void CombatView::DrawTurretDebris(const glm::mat4& viewProjection, const CombatViewState& state) const
+{
+    const auto& eye = state.player.eye;
+    if (state.core)
+    {
+        std::size_t slot = state.core->Drones().size();
+        for (const auto& turret : state.core->Turrets())
+            TurretModel(turret).DrawDebris(viewProjection, eye, state.destruction.Debris(slot++));
+        return;
+    }
+    if (state.boss) return;
+    for (std::size_t i = 0; i < state.encounter.Turrets().size(); ++i)
+    {
+        const auto& turret = state.encounter.Turrets()[i];
+        TurretModel(turret).DrawDebris(viewProjection, eye, state.destruction.Debris(state.encounter.TurretSlot(i)));
+    }
 }
 
 void CombatView::DrawDroneAimLines(const glm::mat4& viewProjection, const CombatViewState& state) const
@@ -470,6 +485,7 @@ void CombatView::Draw(int width, int height, const CombatViewState& state,
     }
     // 불투명 월드 물체를 먼저 그린 뒤, 파편과 조준선을 합성한다.
     DrawDroneDebris(scene, state);
+    DrawTurretDebris(scene, state);
     DrawDroneAimLines(scene, state);
     enemyShotEffect.Draw(scene);
     if (state.stage == CampaignStage::Interlock && !deathStarted)

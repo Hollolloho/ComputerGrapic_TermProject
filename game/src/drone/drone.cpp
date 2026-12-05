@@ -1,4 +1,5 @@
 #include "drone.h"
+#include "drone_debris.generated.h"
 #include "loader/Shader.h"
 #include "loader/model_loader.h"
 #include "gameplay/effects/destruction_effects.h"
@@ -204,7 +205,7 @@ void Drone::Draw(const glm::mat4& scene, const glm::mat4& model, bool targetAcqu
 
 void Drone::DrawDebris(const glm::mat4& scene, const aegis::combat::EnemyDebris& debris, std::size_t piece) const
 {
-	if (!shaderProgram || !debris.active || !debris.drone || piece >= debrisMeshes.size()) return;
+	if (!shaderProgram || !debris.active || piece >= debrisMeshes.size() || piece >= debris.pieces.size()) return;
 	const float alpha = debris.pieces[piece].alpha;
 	if (alpha <= 0.f) return;
 	const AimBlend blend;
@@ -214,7 +215,7 @@ void Drone::DrawDebris(const glm::mat4& scene, const aegis::combat::EnemyDebris&
 	glUseProgram(shaderProgram);
 	glUniform1i(beamLocation, GL_FALSE);
 	glUniform1f(opacityLocation, alpha);
-	const glm::mat4 model = aegis::combat::DestructionEffects::DronePieceTransform(debris, piece);
+	const glm::mat4 model = aegis::combat::DestructionEffects::PieceTransform(debris.pieces[piece]);
 	const glm::mat4 transform = scene * model;
 	glUniformMatrix4fv(transformLocation, 1, GL_FALSE, glm::value_ptr(transform));
 	glUniformMatrix4fv(modelLocation, 1, GL_FALSE, glm::value_ptr(model));

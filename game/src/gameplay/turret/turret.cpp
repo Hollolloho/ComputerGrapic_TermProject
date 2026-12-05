@@ -30,8 +30,10 @@ bool Turret::Init(const std::filesystem::path& root, combat::TurretType type,
     heatCenterLocation = glGetUniformLocation(program, "uHeatCenter");
     heatRadiusLocation = glGetUniformLocation(program, "uHeatRadius");
     lightLocation = glGetUniformLocation(program, "uLight");
+    opacityLocation = glGetUniformLocation(program, "uOpacity");
     if (colorLocation < 0 || transformLocation < 0 || modelLocation < 0 || eyeLocation < 0 || warningLocation < 0 ||
-        heatColorLocation < 0 || heatCenterLocation < 0 || heatRadiusLocation < 0 || lightLocation < 0)
+        heatColorLocation < 0 || heatCenterLocation < 0 || heatRadiusLocation < 0 || lightLocation < 0 ||
+        opacityLocation < 0)
     {
         std::cerr << "Turret shader uniforms are missing\n";
         Clear();
@@ -61,6 +63,15 @@ bool Turret::Init(const std::filesystem::path& root, combat::TurretType type,
             Clear();
             return false;
         }
+        auto minimum = source.vertices.front().position;
+        auto maximum = minimum;
+        for (const auto& vertex : source.vertices)
+        {
+            minimum = glm::min(minimum, vertex.position);
+            maximum = glm::max(maximum, vertex.position);
+        }
+        draw.center = (minimum + maximum) * .5f;
+        draw.halfSize = (maximum - minimum) * .5f;
         const auto& name = source.name;
         draw.weapon = name.find("Barrel") != std::string::npos ||
                       name.find("Bore") != std::string::npos || name.find("Mantlet") != std::string::npos;
@@ -70,12 +81,9 @@ bool Turret::Init(const std::filesystem::path& root, combat::TurretType type,
                           name.find("Anchor") != std::string::npos || name.find("Slope") != std::string::npos ||
                           name.find("Upper_base") != std::string::npos || name.find("Bearing") != std::string::npos;
         draw.group = base ? 0 : (rotatesOnX ? 2 : 1);
-        draw.piece = base ? 0 : 1;
-        if (draw.weapon)
-        {
-            // Twin?????ъ떊? OBJ X異뺤쓽 ?쒕줈 ?ㅻⅨ 履쎌뿉 ?덈떎. 寃뚯엫 X異뺤? 諛섎???
-            draw.piece = type == combat::TurretType::Twin && source.vertices.front().position.x < 0 ? 3 : 2;
-        }
+        // 게임으로 가져올 때 X축이 반전되므로 OBJ 음수 X 쪽이 두 번째 포신이다.
+        if (draw.weapon && type == combat::TurretType::Twin && source.vertices.front().position.x < 0)
+            draw.barrel = 1;
     }
 
     glUseProgram(program);
@@ -131,80 +139,142 @@ float Turret::SensorGlow(const combat::FixedTurret& turret) const
     return glow;
 }
 
-void Turret::Draw(const glm::mat4& viewProjection, const glm::vec3& eye,
-                  const combat::FixedTurret& turret, float debrisAge, float light) const
+std::array<glm::mat4, 5> Turret::Transforms(const combat::FixedTurret& turret) const
 {
-    if (!program || (!turret.Alive() && debrisAge < 0))
-    {
-        return;
-    }
-    // 諛고룷 OBJ??Z ?곹뼢, +Y ?뺣㈃?대떎. (-x, z, y)濡??뚯쟾??寃뚯엫 異뺤뿉 留욎텣??
+    // OBJ의 좌표를 게임 좌표 (-x, z, y)로 바꾼다.
     const auto turn = glm::rotate(glm::mat4(1), glm::radians(180.0f), glm::vec3(0, 1, 0));
     const auto axes = glm::rotate(turn, glm::radians(-90.0f), glm::vec3(1, 0, 0));
-    const auto position = glm::translate(glm::mat4(1), turret.Position());
-    const auto base = position;
-    const auto barrel = turret.BarrelTransform();
-    const auto head = turret.HeadTransform();
-    const std::array<glm::mat4, 3> transforms{
-        base * axes, head * axes, glm::translate(barrel, glm::vec3(0, -1.62f, 0)) * axes};
-
-    std::array<glm::mat4, 4> pieces;
-    if (debrisAge >= 0)
+    const glm::vec3 pivotOffset(0, -1.62f, 0);
+    const auto base = glm::translate(glm::mat4(1), turret.Position()) * axes;
+    const auto head = turret.HeadTransform() * axes;
+    const auto barrel = glm::translate(turret.BarrelTransform(), pivotOffset) * axes;
+    std::array<glm::mat4, 5> transforms{base, head, barrel, barrel, barrel};
+    if (fire)
     {
-        const glm::vec3 centers[] = {
-            turret.Position() + glm::vec3(0, .38f, 0),
-            turret.Position() + glm::vec3(0, 1.6f, 0),
-            glm::vec3(barrel * glm::vec4(turret.BarrelOffset(0), 0, .86f, 1)),
-            glm::vec3(barrel * glm::vec4(turret.BarrelOffset(1), 0, .86f, 1))};
-        for (int i = 0; i < static_cast<int>(pieces.size()); ++i)
-        {
-            const auto pivot = glm::translate(glm::mat4(1), centers[i]);
-            pieces[i] = glm::translate(combat::DestructionEffects::PieceTransform(pivot, i, debrisAge), -centers[i]);
-        }
+        for (int i = 0; i < 2; ++i)
+            transforms[3 + i] = glm::translate(RecoiledBarrel(turret, i, *fire), pivotOffset) * axes;
     }
+    return transforms;
+}
 
+int Turret::TransformIndex(const TurretMesh& mesh) const
+{
+    return mesh.weapon ? 3 + mesh.barrel : mesh.group;
+}
+
+void Turret::BreakApart(const combat::FixedTurret& turret, combat::EnemyDebris& debris) const
+{
+    const auto transforms = Transforms(turret);
+    debris.pieces.resize(meshes.size());
+    for (std::size_t i = 0; i < meshes.size(); ++i)
+    {
+        const auto& mesh = meshes[i];
+        auto& piece = debris.pieces[i];
+        if (mesh.weapon && !turret.HasBarrels())
+        {
+            piece.alpha = 0;
+            continue;
+        }
+        const auto& model = transforms[TransformIndex(mesh)];
+        piece.position = glm::vec3(model * glm::vec4(mesh.center, 1));
+        piece.rotation = glm::mat4(glm::mat3(model));
+        piece.localModel = glm::translate(glm::mat4(1), -mesh.center);
+        piece.halfSize = mesh.halfSize;
+
+        const float angle = static_cast<float>(i) * 2.39996323f;
+        glm::vec3 outward = piece.position - turret.Position();
+        outward.y = 0;
+        const float force = mesh.group == 0 ? .65f : 1.f;
+        piece.velocity = (outward * 1.5f + glm::vec3(std::cos(angle) * .9f,
+            1.4f + .2f * static_cast<float>(i % 3), std::sin(angle) * .9f)) * force;
+        piece.spin = 1.7f + .35f * static_cast<float>(i % 6);
+    }
+}
+
+void Turret::BeginDraw(const glm::vec3& eye, float glow, float light) const
+{
     glEnable(GL_DEPTH_TEST);
-    glDisable(GL_BLEND);
     glDisable(GL_CULL_FACE);
     glUseProgram(program);
     glUniform3fv(eyeLocation, 1, glm::value_ptr(eye));
-    glUniform1f(heatRadiusLocation, fire ? fire->heatRadius : 0.f);
-    glUniform1f(warningLocation, SensorGlow(turret));
-    // 꺼진 포탑(light < 1)은 어둡게 그린다.
+    glUniform1f(heatRadiusLocation, fire ? fire->heatRadius : .001f);
+    glUniform1f(warningLocation, glow);
     glUniform1f(lightLocation, light);
     for (std::size_t i = 0; i < textures.size(); ++i)
     {
         glActiveTexture(GL_TEXTURE0 + static_cast<GLenum>(i));
         glBindTexture(GL_TEXTURE_2D, textures[i]);
     }
-    for (const auto& draw : meshes)
+}
+
+void Turret::DrawMeshPart(const TurretMesh& part, const glm::mat4& viewProjection,
+                          const glm::mat4& model, float opacity) const
+{
+    glUniform3fv(colorLocation, 1, glm::value_ptr(part.mesh.baseColor));
+    glUniform1f(opacityLocation, opacity);
+    const auto transform = viewProjection * model;
+    glUniformMatrix4fv(modelLocation, 1, GL_FALSE, glm::value_ptr(model));
+    glUniformMatrix4fv(transformLocation, 1, GL_FALSE, glm::value_ptr(transform));
+    part.mesh.Draw();
+}
+
+void Turret::Draw(const glm::mat4& viewProjection, const glm::vec3& eye,
+                  const combat::FixedTurret& turret, float light) const
+{
+    if (!program || !turret.Alive()) return;
+    const auto transforms = Transforms(turret);
+    glDisable(GL_BLEND);
+    BeginDraw(eye, SensorGlow(turret), light);
+    for (const auto& mesh : meshes)
     {
-        if (draw.weapon && !turret.HasBarrels())
-        {
-            continue;
-        }
-        glUniform3fv(colorLocation, 1, glm::value_ptr(draw.mesh.baseColor));
-        auto model = transforms[draw.group];
+        if (mesh.weapon && !turret.HasBarrels()) continue;
         glm::vec3 heat(0);
-        if (debrisAge >= 0)
+        if (mesh.weapon && fire)
         {
-            model = pieces[draw.piece] * model;
-        }
-        else if (draw.weapon && fire)
-        {
-            // 諛⑷툑 ???ъ떊留??ㅻ줈 諛由ш퀬 ?앹씠 ?ъ븘?ㅻⅨ?? piece 2쨌3???ъ떊 0쨌1?대떎.
-            const int index = draw.piece - 2;
-            model = glm::translate(RecoiledBarrel(turret, index, *fire), glm::vec3(0, -1.62f, 0)) * axes;
-            heat = fire->heatColor * fire->heatStrength * TurretHeat(*fire, turret.ShotAge(index));
-            const auto center = RecoiledMuzzle(turret, index, *fire);
+            heat = fire->heatColor * fire->heatStrength * TurretHeat(*fire, turret.ShotAge(mesh.barrel));
+            const auto center = RecoiledMuzzle(turret, mesh.barrel, *fire);
             glUniform3fv(heatCenterLocation, 1, glm::value_ptr(center));
         }
         glUniform3fv(heatColorLocation, 1, glm::value_ptr(heat));
-        const auto transform = viewProjection * model;
-        glUniformMatrix4fv(modelLocation, 1, GL_FALSE, glm::value_ptr(model));
-        glUniformMatrix4fv(transformLocation, 1, GL_FALSE, glm::value_ptr(transform));
-        draw.mesh.Draw();
+        DrawMeshPart(mesh, viewProjection, transforms[TransformIndex(mesh)], 1.f);
     }
+    EndDraw();
+}
+
+void Turret::DrawDebris(const glm::mat4& viewProjection, const glm::vec3& eye,
+                        const combat::EnemyDebris& debris) const
+{
+    if (!program || !debris.active) return;
+    struct VisiblePiece { std::size_t index; float depth; };
+    std::vector<VisiblePiece> order;
+    order.reserve(debris.pieces.size());
+    for (std::size_t i = 0; i < debris.pieces.size(); ++i)
+    {
+        const auto& piece = debris.pieces[i];
+        if (piece.alpha > 0)
+            order.push_back({i, (viewProjection * glm::vec4(piece.position, 1)).w});
+    }
+    std::sort(order.begin(), order.end(), [](const VisiblePiece& a, const VisiblePiece& b) {
+        return a.depth > b.depth;
+    });
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDepthMask(GL_FALSE);
+    BeginDraw(eye, 0, 1);
+    glUniform3f(heatColorLocation, 0, 0, 0);
+    for (const auto& visible : order)
+    {
+        const auto& piece = debris.pieces[visible.index];
+        DrawMeshPart(meshes[visible.index], viewProjection, combat::DestructionEffects::PieceTransform(piece), piece.alpha);
+    }
+    EndDraw();
+    glDepthMask(GL_TRUE);
+    glDisable(GL_BLEND);
+}
+
+void Turret::EndDraw() const
+{
     glBindVertexArray(0);
     glUseProgram(0);
     for (std::size_t i = 0; i < textures.size(); ++i)

@@ -170,7 +170,7 @@ void CombatScene::ObserveDestruction()
             destruction.ObserveDrone(slot++, state.Phase() != combat::DronePhase::Destroyed,
                                      state.WorldTransform(), state.DestructionDirection());
         for (const auto& turret : core.Turrets())
-            destruction.ObserveEnemy(slot++, turret.Alive(), turret.BarrelTransform());
+            combatView.ObserveTurretDestruction(destruction, slot++, turret);
         return;
     }
     const auto& state = encounter.DroneState();
@@ -185,7 +185,7 @@ void CombatScene::ObserveDestruction()
     }
     for (const auto& turret : encounter.Turrets())
     {
-        destruction.ObserveEnemy(slot++, turret.Alive(), turret.BarrelTransform());
+        combatView.ObserveTurretDestruction(destruction, slot++, turret);
     }
 }
 

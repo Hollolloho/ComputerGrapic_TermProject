@@ -7,6 +7,7 @@
 namespace aegis
 {
 struct TurretFireSettings;
+namespace combat { struct EnemyDebris; }
 
 class Turret
 {
@@ -15,7 +16,9 @@ public:
     bool Init(const std::filesystem::path& root, combat::TurretType type,
               const TurretFireSettings* fireSettings = nullptr);
     void Draw(const glm::mat4& viewProjection, const glm::vec3& eye,
-              const combat::FixedTurret& turret, float debrisAge = -1.f, float light = 1.f) const;
+              const combat::FixedTurret& turret, float light = 1.f) const;
+    void BreakApart(const combat::FixedTurret& turret, combat::EnemyDebris& debris) const;
+    void DrawDebris(const glm::mat4& viewProjection, const glm::vec3& eye, const combat::EnemyDebris& debris) const;
     void Clear();
 
 private:
@@ -25,15 +28,22 @@ private:
     struct TurretMesh
     {
         DrawMesh mesh;
+        glm::vec3 center{}, halfSize{};
         int group{};
-        int piece{};
+        int barrel{};
         bool weapon{};
     };
+    std::array<glm::mat4, 5> Transforms(const combat::FixedTurret& turret) const;
+    int TransformIndex(const TurretMesh& mesh) const;
+    void BeginDraw(const glm::vec3& eye, float glow, float light) const;
+    void DrawMeshPart(const TurretMesh& part, const glm::mat4& viewProjection, const glm::mat4& model, float opacity) const;
+    void EndDraw() const;
     std::vector<TurretMesh> meshes;
     std::array<GLuint, 4> textures{};
     GLuint program{};
     GLint transformLocation{-1}, modelLocation{-1}, eyeLocation{-1}, warningLocation{-1}, colorLocation{-1};
     GLint heatColorLocation{-1}, heatCenterLocation{-1}, heatRadiusLocation{-1}, lightLocation{-1};
+    GLint opacityLocation{-1};
     const TurretFireSettings* fire{};
 };
 } // namespace aegis
