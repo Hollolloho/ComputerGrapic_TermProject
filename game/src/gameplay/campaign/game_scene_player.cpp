@@ -22,12 +22,6 @@ bool GameScene::PlayerControlsActive() const
     return flow.WorldRuns() && !transition.Active() && !AnalysisActive() && !combatScene.DeathStarted();
 }
 
-void GameScene::ToggleShotDebug()
-{
-    if (PlayerControlsActive())
-        combatScene.ToggleShotDebug();
-}
-
 void GameScene::ToggleCheat()
 {
     if (PlayerControlsActive())

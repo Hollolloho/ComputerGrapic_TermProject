@@ -68,7 +68,7 @@ bool GameFrameWork::Init()
 	glewExperimental = GL_TRUE;
 	if (glewInit() != GLEW_OK)
 		return false;
-	glfwSwapInterval(vsync ? 1 : 0);
+	glfwSwapInterval(1);
 	glEnable(GL_DEPTH_TEST);
 	glClearColor(0.08f, 0.11f, 0.15f, 1.0f);
 
@@ -86,7 +86,7 @@ bool GameFrameWork::Init()
 	WindowFocusCallback(window, glfwGetWindowAttrib(window, GLFW_FOCUSED));
 
 	std::cout << "WASD: move | mouse: aim | LMB: fire | E: use | G: drop | Shift: normal time\n"
-		"E at unlocked door: open | F7: vsync | F8: shot debug | R: restart campaign | Esc/Space: pause | Q: quit\n";
+		"E at unlocked door: open | R: restart campaign | Esc/Space: pause | Q: quit\n";
 	return true;
 }
 
@@ -332,14 +332,6 @@ void GameFrameWork::KeyCallBack(GLFWwindow* window, int key, int, int action, in
 		game.scene.TogglePause();
 		game.restartFrameTime = true;
 	}
-	else if (key == GLFW_KEY_F7)
-	{
-		// 수직 동기화를 켜고 끈다(끄면 모니터 주사율보다 빠르게 그린다).
-		game.vsync = !game.vsync;
-		glfwSwapInterval(game.vsync ? 1 : 0);
-		game.restartFrameTime = true;
-		std::cout << "VSync " << (game.vsync ? "on" : "off") << '\n';
-	}
 	else if (key == GLFW_KEY_F5)
 	{
 		// 디버그: 권총음 후보를 다음 것으로 바꾸고 한 번 들려준다.
@@ -349,10 +341,6 @@ void GameFrameWork::KeyCallBack(GLFWwindow* window, int key, int, int action, in
 	{
 		// 디버그: 메뉴 클릭음 후보를 다음 것으로 바꾸고 한 번 들려준다.
 		game.scene.CycleClickCandidate();
-	}
-	else if (key == GLFW_KEY_F8)
-	{
-		game.scene.ToggleShotDebug();
 	}
 	else if (key == GLFW_KEY_F9)
 	{

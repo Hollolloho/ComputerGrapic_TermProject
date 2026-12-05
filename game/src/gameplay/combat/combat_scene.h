@@ -82,7 +82,6 @@ public:
     void StartPowerOn() { activeBattle->StartPowerOn(PlayerEye()); }
 
     void PopulateHud(UiPage& page) const;
-    void ToggleShotDebug() { shotDebug = !shotDebug; }
     // F9 치트(무적·무한 탄약). 스테이지를 바꿔도 유지되도록 모든 전투에 같은 값을 넣는다.
     void ToggleCheat()
     {
@@ -206,8 +205,12 @@ private:
     void PrepareCore();
     void UpdateBattle(double realDeltaTime, double gameDeltaTime);
     void UpdateVisualEffects(double realDeltaTime, double gameDeltaTime, float strafeAmount);
+    struct ShotPath
+    {
+        glm::vec3 target, muzzle;
+        bool canSpawn{};
+    };
     ShotPath AimShot(const glm::vec3& direction) const;
-    ShotPath BuildShotDebug(const glm::vec3& direction) const;
     bool CanFire() const;
     bool Fire(const glm::vec3& direction);
     glm::vec3 CameraRoot() const;
@@ -245,7 +248,6 @@ private:
     bool Interact(const glm::vec3& direction);
     combat::CombatTime time;
     bool forceNormal{};
-    bool shotDebug{};
     bool cheat{};
     bool movementTimeAvailable{};
     double movementScale{0.05};

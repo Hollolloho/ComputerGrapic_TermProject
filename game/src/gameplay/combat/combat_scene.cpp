@@ -197,13 +197,6 @@ void CombatScene::Draw(int width, int height, const CampaignEnvironment* environ
         return;
 
     const auto player = CurrentPlayerView();
-    ShotPath path{};
-    const ShotPath* debugPath = nullptr;
-    if (!analysis.Active() && shotDebug && Inventory().Armed() && BattleResult() == combat::EncounterResult::Running)
-    {
-        path = BuildShotDebug(player.forward);
-        debugPath = &path;
-    }
 
     // 출구 문이 열리기 시작한 뒤에만 문 너머의 다음 구역 적을 그린다(닫힌 문 뒤는 보이지 않는다).
     const auto* exit = ActiveExit();
@@ -212,7 +205,7 @@ void CombatScene::Draw(int width, int height, const CampaignEnvironment* environ
     const CombatViewState state{
         player, stage, IsCorridorMode(), TerminalPosition(), campaignDoors,
         *activeBattle, encounter, IsCoreMode() ? &core : nullptr, IsBossMode() ? &boss : nullptr,
-        analysis, feedback, destruction, debugPath, showPreview ? &preview : nullptr
+        analysis, feedback, destruction, showPreview ? &preview : nullptr
     };
     combatView.Draw(width, height, state, environment, playerCamera, showPlayer, weaponRaise);
 }

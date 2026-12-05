@@ -6,43 +6,24 @@
 
 namespace aegis
 {
-ShotPath CombatScene::AimShot(const glm::vec3& direction) const
+CombatScene::ShotPath CombatScene::AimShot(const glm::vec3& direction) const
 {
     const auto player = CurrentPlayerView();
     ShotPath path{};
-    path.eye = player.eye;
     path.muzzle = combatView.MuzzleWorld(player);
     const auto forward = glm::normalize(direction);
-    path.target = path.eye + forward * (combat::PlayerBulletSpeed * combat::BulletLifetime);
+    path.target = player.eye + forward * (combat::PlayerBulletSpeed * combat::BulletLifetime);
 
     combat::Hit hit;
-    if (activeBattle->FindShotHit(path.eye, path.target, hit))
+    if (activeBattle->FindShotHit(player.eye, path.target, hit))
         path.target = hit.position;
 
     // 포구가 벽 안이나 벽 뒤에 있으면 그 자리에서 탄을 만들 수 없다.
-    if (activeBattle->FindShotHit(path.eye, path.muzzle, hit))
-    {
-        path.muzzleEnd = hit.position;
+    if (activeBattle->FindShotHit(player.eye, path.muzzle, hit))
         return path;
-    }
 
     // 조준점이 포구보다 가까울 때 역방향 발사를 막는다.
     path.canSpawn = glm::dot(path.target - path.muzzle, forward) > 0.001f;
-    path.muzzleEnd = path.target;
-    return path;
-}
-
-ShotPath CombatScene::BuildShotDebug(const glm::vec3& direction) const
-{
-    ShotPath path = AimShot(direction);
-
-    if (!path.canSpawn)
-        return path;
-
-    combat::Hit hit;
-    if (activeBattle->FindShotHit(path.muzzle, path.target, hit))
-        path.muzzleEnd = hit.position;
-
     return path;
 }
 

@@ -38,12 +38,6 @@ class DroneBehavior;
 class TurretEncounter;
 }
 
-struct ShotPath
-{
-    glm::vec3 eye, target, muzzle, muzzleEnd;
-    bool canSpawn{};
-};
-
 // 한 프레임을 그릴 때 필요한 상태를 CombatScene에서 읽기 전용으로 받는다.
 struct CombatViewState
 {
@@ -59,7 +53,6 @@ struct CombatViewState
     const combat::AnalysisSession& analysis;
     const combat::CombatFeedback& feedback;
     const combat::DestructionEffects& destruction;
-    const ShotPath* shotDebug;
     // 출구 문이 열리는 동안만 있다. 다음 구역 적을 꺼진 채로 그린다.
     const StagePreview* preview{};
 };
@@ -101,11 +94,6 @@ private:
     void DrawDroneAimLines(const glm::mat4& viewProjection, const CombatViewState& state) const;
     void DrawDroneAimLine(const glm::mat4& viewProjection, const glm::vec3& eye,
                           const combat::DroneBehavior& droneState) const;
-    void DrawDebugSegment(const glm::mat4& viewProjection, const glm::vec3& start,
-                          const glm::vec3& end, const glm::vec3& color) const;
-    void DrawShotDebug(const glm::mat4& viewProjection, const ShotPath& path) const;
-    void DrawShotMarker(const glm::mat4& viewProjection, const glm::vec3& eye,
-                        const glm::vec3& point, const glm::vec3& color) const;
     void DrawCollisionBoxes(const glm::mat4& viewProjection, const CombatViewState& state) const;
     void DrawBullets(const glm::mat4& projection, const glm::mat4& view, const combat::CombatEncounter& battle) const;
     void DrawTurretFire(const glm::mat4& projection, const glm::mat4& view, const CombatViewState& state) const;

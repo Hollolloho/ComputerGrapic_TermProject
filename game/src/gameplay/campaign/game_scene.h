@@ -31,7 +31,6 @@ public:
     void Reset();
     void Clear();
     bool TogglePause();
-    void ToggleShotDebug();
     void ToggleCheat();
     // F1~F4 바로가기 전이. 입구 연출 중에는 받지 않는다.
     bool JumpToStage(CampaignStage target);
