@@ -30,7 +30,7 @@ enum class SoundId
     MidbossBeamLoop,
     MidbossCoreOpen,
     MidbossDestroyed,
-    CorePulseBoom,
+    CorePulse,
     CoreDestroyed,
     CoreDestroyedBoom,
     // 충돌·피해

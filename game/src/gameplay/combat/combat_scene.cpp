@@ -117,7 +117,8 @@ void CombatScene::UpdateVisualEffects(double realDeltaTime, double gameDeltaTime
     for (const auto& shot : activeBattle->TakeBossShots())
     {
         combatView.OnBossFire(shot.origin, shot.direction);
-        PushSound(audio::SoundId::CorePulseBoom);
+        if (IsCoreMode())
+            PushSound(audio::SoundId::CorePulse, shot.origin);
     }
     // 모든 레이저(포탑·드론 조준선, 중간 보스 빔)가 플레이어를 겨누는지로 화면 가장자리 붉은 경고를 갱신한다.
     combatView.UpdateTargetWarning(gameDeltaTime, CollectLaserTargets(static_cast<float>(gameDeltaTime)));

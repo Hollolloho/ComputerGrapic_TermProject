@@ -137,6 +137,7 @@
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_el_midboss_charge.wav" TargetPath="asset\audio\sfx\aegis_el_midboss_charge.wav" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_el_midboss_beam.wav" TargetPath="asset\audio\sfx\aegis_el_midboss_beam.wav" />
     <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_el_door_open.wav" TargetPath="asset\audio\sfx\aegis_el_door_open.wav" />
+    <RuntimeAsset Include="$(MSBuildThisFileDirectory)..\asset\audio\sfx\aegis_el_core_pulse.wav" TargetPath="asset\audio\sfx\aegis_el_core_pulse.wav" />
   </ItemGroup>
   <Target Name="CopyRuntimeAssets" AfterTargets="Build">
     <Copy SourceFiles="@(RuntimeAsset)" DestinationFiles="@(RuntimeAsset->'$(OutDir)%(TargetPath)')" SkipUnchangedFiles="true" />

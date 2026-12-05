@@ -25,6 +25,7 @@ CC0 음원 확인일: 2026-12-05. 편집한 소리는 해당 항목에 적었다
   sfx/aegis_el_midboss_charge.wav: E형 충전 시작, 원본보다 8 dB 증폭
   sfx/aegis_el_midboss_beam.wav: E형 레이저 발사 중 반복음
   sfx/aegis_el_door_open.wav: 출구 문 열림, 원본보다 14 dB 증폭
+  sfx/aegis_el_core_pulse.wav: 코어 자기장 방출, 원본보다 16 dB 증폭
 
 [발사음 비교 후보] The Free Firearm Sound Library
   녹음: Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney

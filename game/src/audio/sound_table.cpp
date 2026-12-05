@@ -36,7 +36,7 @@ const std::array<SoundEntry, static_cast<std::size_t>(Count)> Sounds{{
     {MidbossBeamLoop,    "asset/audio/sfx/aegis_el_midboss_beam.wav", .25f, 0.f, 1, 0.f, true, true, SoundBus::Sfx},
     SilentSound(MidbossCoreOpen),
     SilentSound(MidbossDestroyed),
-    SilentSound(CorePulseBoom),
+    {CorePulse,          "asset/audio/sfx/aegis_el_core_pulse.wav", .85f, 0.f, 1, 0.f, false, true, SoundBus::Sfx},
     SilentSound(CoreDestroyed),
     SilentSound(CoreDestroyedBoom),
     SilentSound(BulletImpact),
